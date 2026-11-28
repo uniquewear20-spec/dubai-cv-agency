@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Hero, Logo } from "./Hero";
-import { Film } from "./Film";
 import { CHAPTERS, goTo } from "./timeline";
 import { Figures, Light, Plans, Rule, Sheet, Viewing } from "./Sections";
 
@@ -37,7 +36,7 @@ function Menu({ onClose }: { onClose: () => void }) {
                     goTo(c.at + 0.02);
                   }}
                 >
-                  {c.name}
+                  <span className="ve-menu-n">{c.n}</span> {c.name}
                 </button>
               </li>
             ))}
@@ -75,7 +74,6 @@ export default function VillaEclat() {
       {menu && <Menu onClose={() => setMenu(false)} />}
       <main>
         <Hero />
-        <Film />
         <Figures />
         <Plans />
         <Light />

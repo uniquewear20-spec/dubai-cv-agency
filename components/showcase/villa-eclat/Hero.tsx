@@ -1,20 +1,20 @@
 "use client";
 
-// The opening, built the way Son Daven builds theirs and carried on through the house without a
-// cut. A sticky stage holds one canvas and the scroll position picks the frame: the drone circles
-// the villa; the camera dives through the colonnade to the bronze door, goes through it, looks up
-// in the hall, passes under the stair into the salon, through the bronze arch to the dining room
-// and on through its far arch into the kitchen, where the film below takes over on the same frame.
-// Every move is a real camera move (the Kling clips) drawn frame by frame from sheets of stills,
-// two neighbouring frames blended, so it glides forwards and backwards alike. Where two clips meet
-// they share a frame; where they do not, the camera pushes on through an opening under a zoom blur.
-// When the scroll comes to rest the camera settles on a whole frame, so nothing is left ghosted.
-// Only the sheets near the camera are kept in memory; the rest load ahead of it in turn.
+// The film. A sticky stage holds one canvas and the scroll position picks the frame, the way Son
+// Daven builds theirs, carried on through the whole house without a cut: down from the sky to the
+// pool, around the house, across the forecourt and through the colonnade, through the bronze door
+// into the hall, under the stair into the salon, through the arch to the dining room and on into
+// the kitchen. Every move is a real camera move (a generated clip) drawn frame by frame from sheets
+// of stills, two neighbouring frames blended, so it plays forwards and backwards alike. Where two
+// moves meet they share a frame: each joining clip was generated from the last frame of the move
+// before it and the first frame of the move after it. When the scroll comes to rest the camera
+// settles on a whole frame, so nothing is ever left ghosted. Only the sheets near the camera are
+// kept in memory; the rest load ahead of it in turn.
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { CLIPS, HERO, IMG, OPENING, type ClipKey, type Seq } from "@/lib/showcase/villa-eclat";
+import { CLIPS, IMG, OPENING, type ClipKey, type Seq } from "@/lib/showcase/villa-eclat";
 import { sized } from "@/lib/showcase/media";
-import { CHAPTERS, DRONE_LEN, HERO_LEN, SCENE_AT, TOTAL, UNIT, WALK_CAPS, chapterAt, placeHero, timecode } from "./timeline";
+import { CHAPTERS, HERO_LEN, SCENE_AT, TOTAL, UNIT, chapterAt, placeHero, timecode } from "./timeline";
 
 const RAYS = [
   "M72.6 62.6L91.9 57.5", "M71.3 59.5L88.6 49.5", "M69.2 56.8L83.3 42.7", "M66.5 54.7L76.5 37.4", "M63.4 53.4L68.5 34.1", "M60 53L60 33",
@@ -66,6 +66,12 @@ const sceneAt = (h: number) => {
   while (i < OPENING.length - 1 && h >= SCENE_AT[i + 1]) i++;
   return i;
 };
+/** The share of a scene over which it dissolves in from the frame it shares with the scene before. */
+const JOIN = 0.05;
+/** Where each chapter's title is on screen (film units): it arrives just after the chapter starts. */
+const TITLE_IN = 0.06, TITLE_LEN = 1.25;
+/** The closing card: in over the last stretch of the kitchen, held to the end. */
+const END_AT = HERO_LEN - 0.85;
 
 type Sheet = { url: string; bytes: number; img: HTMLImageElement | null; busy: boolean; fails: number; t0: number; t1: number };
 type Track = { seq: Seq; per: number; warp?: number[]; look?: [number, number][]; sheets: Sheet[]; px: Sheet | null };
@@ -74,8 +80,9 @@ export function Hero() {
   const sec = useRef<HTMLElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const veil = useRef<HTMLDivElement>(null);
-  const caps = useRef<(HTMLParagraphElement | null)[]>([]);
-  const hud = useRef<{ ch: HTMLSpanElement | null; tc: HTMLSpanElement | null; bar: HTMLSpanElement | null }>({ ch: null, tc: null, bar: null });
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const end = useRef<HTMLDivElement>(null);
+  const hud = useRef<{ n: HTMLSpanElement | null; ch: HTMLSpanElement | null; tc: HTMLSpanElement | null; bar: HTMLSpanElement | null }>({ n: null, ch: null, tc: null, bar: null });
 
   useEffect(() => {
     const el = sec.current, canvas = cv.current;
@@ -90,20 +97,24 @@ export function Hero() {
     let gone = false, dirty = true, live = false, raf = 0, last = performance.now();
     let top = 0, span = 1, p = -1, ps = 0, shown = false;
 
-    // ── The tracks: the drone shot and the four walks, as sheets of frames.
+    // ── The tracks: every move of the film, as sheets of frames.
     const sheet = (url: string, bytes: number): Sheet => ({ url, bytes, img: null, busy: false, fails: 0, t0: Infinity, t1: -Infinity });
     const track = (seq: Seq, warp?: number[], look?: [number, number][]): Track => {
       const per = seq.cols * seq.rows;
+      // A move kept at fewer frames on phones takes every k-th position of its pace.
+      const k = warp && warp.length !== seq.n ? (warp.length - 1) / (seq.n - 1) : 1;
       return {
-        seq, per, warp, look: phone ? undefined : look, // phone frames are already cropped along the turn
+        seq, per,
+        warp: warp && (k === 1 ? warp : Array.from({ length: seq.n }, (_v, i) => warp[Math.round(i * k)])),
+        look: phone ? undefined : look, // phone frames are already cropped along the turn
         sheets: seq.sheets.map((url, j) => sheet(url, seq.cols * seq.fw * Math.ceil(Math.min(per, seq.n - j * per) / seq.cols) * seq.fh * 4)),
         px: seq.proxy ? sheet(seq.proxy.url, 0) : null,
       };
     };
-    const T = { drone: track(phone ? HERO.seq.phone : HERO.seq.desk) } as Record<ClipKey | "drone", Track>;
-    for (const k of Object.keys(CLIPS) as ClipKey[]) {
-      const c: { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][] } = CLIPS[k];
-      T[k] = track(phone ? c.phone : c.desk, c.warp, c.track);
+    const T = {} as Record<ClipKey, Track>;
+    for (const key of Object.keys(CLIPS) as ClipKey[]) {
+      const c: { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][] } = CLIPS[key];
+      T[key] = track(phone ? c.phone : c.desk, c.warp, c.track);
     }
     /** Where frame i falls along its scene (0 to 1). */
     const posOf = (tk: Track, i: number) => (tk.warp ? tk.warp[i] : i / (tk.seq.n - 1));
@@ -126,21 +137,13 @@ export function Hero() {
       s.t1 = Math.max(s.t1, b);
     };
     OPENING.forEach((sc, i) => {
-      const s0 = SCENE_AT[i], L = sc.len;
-      if (sc.kind === "drone" || sc.kind === "clip") {
-        const tk = sc.kind === "drone" ? T.drone : T[sc.clip], n = tk.seq.n;
-        tk.sheets.forEach((_s, j) => {
-          const f0 = j * tk.per, f1 = Math.min(n - 1, f0 + tk.per);
-          use(tk, j, s0 + posOf(tk, f0) * L, s0 + posOf(tk, f1) * L);
-        });
-        const prev = OPENING[i - 1];
-        if (sc.kind === "clip" && prev?.kind === "clip") use(T[prev.clip], T[prev.clip].sheets.length - 1, s0, s0 + 0.05 * L);
-      } else if (sc.kind === "look") use(T[sc.clip], 0, s0, s0 + L);
-      else {
-        const a = T[sc.from];
-        use(a, a.sheets.length - 1, s0, s0 + L);
-        use(T[sc.to], 0, s0, s0 + L);
-      }
+      const s0 = SCENE_AT[i], L = sc.len, tk = T[sc.clip], n = tk.seq.n;
+      tk.sheets.forEach((_s, j) => {
+        const f0 = j * tk.per, f1 = Math.min(n - 1, f0 + tk.per);
+        use(tk, j, s0 + posOf(tk, f0) * L, s0 + posOf(tk, f1) * L);
+      });
+      const prev = OPENING[i - 1];
+      if (prev) use(T[prev.clip], T[prev.clip].sheets.length - 1, s0, s0 + JOIN * L);
     });
     const sheets = Object.values(T).flatMap((t) => t.sheets).filter((s) => s.t1 >= s.t0);
     const proxies = Object.values(T).flatMap((t) => (t.px ? [t.px] : []));
@@ -149,7 +152,7 @@ export function Hero() {
     // count as nearer), two at a time, within the memory budget.
     const warm: HTMLImageElement[] = [];
     let inflight = 0, dir = 1, planned = -9, replan = true;
-    const first = T.drone.sheets[0];
+    const first = T[OPENING[0].clip].sheets[0];
     const decoded = (im: HTMLImageElement) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve());
     const drop = (s: Sheet) => {
       if (!s.img) return;
@@ -197,8 +200,8 @@ export function Hero() {
       }
     };
 
-    // The veil lifts once the drone's first frames are on hand (never sooner than the emblem
-    // needs to draw itself, never later than five seconds), and the crest makes its entrance.
+    // The veil lifts once the first frames are on hand (never sooner than the emblem needs to draw
+    // itself, never later than five seconds), and the crest makes its entrance.
     const t0 = performance.now();
     let lifted = false;
     const lift = () => {
@@ -219,44 +222,33 @@ export function Hero() {
       const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
     };
-    /** Covers the canvas with a region of a picture, zoomed by z around a point given in its uv. */
-    const cover = (im: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, z: number, fx: number, fy: number) => {
+    /** Covers the canvas with a region of a picture, centred on a point given in its uv. */
+    const cover = (im: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, fx: number, fy: number) => {
       const cw = canvas.width, ch = canvas.height, ca = cw / ch;
       let vw = sw, vh = sh;
       if (sw / sh > ca) vw = sh * ca; else vh = sw / ca;
-      vw /= z;
-      vh /= z;
       const x = Math.min(sx + sw - vw, Math.max(sx, sx + fx * sw - vw / 2));
       const y = Math.min(sy + sh - vh, Math.max(sy, sy + fy * sh - vh / 2));
       ctx.drawImage(im, x, y, vw, vh, 0, 0, cw, ch);
     };
     const has = (tk: Track, i: number) => !!tk.sheets[Math.floor(i / tk.per)]?.img;
     let sharp = false; // whether this render drew a full frame (the canvas replaces the poster only then)
-    const frame = (tk: Track, i: number, z: number, fx: number, fy: number) => {
+    const frame = (tk: Track, i: number, fx: number) => {
       const q = tk.seq, c = i % tk.per;
-      cover(tk.sheets[Math.floor(i / tk.per)].img!, (c % q.cols) * q.fw, Math.floor(c / q.cols) * q.fh, q.fw, q.fh, z, fx, fy);
+      cover(tk.sheets[Math.floor(i / tk.per)].img!, (c % q.cols) * q.fw, Math.floor(c / q.cols) * q.fh, q.fw, q.fh, fx, 0.5);
       sharp = true;
     };
     /** The small soft preview of frame i (every second frame is in it); false if not loaded yet. */
-    const soft = (tk: Track, i: number, z: number, fx: number, fy: number) => {
+    const soft = (tk: Track, i: number, fx: number) => {
       const g = tk.seq.proxy, im = tk.px?.img;
       if (!g || !im) return false;
       const k = Math.min(Math.ceil(tk.seq.n / 2) - 1, Math.max(0, Math.round(i / 2)));
-      cover(im, (k % g.cols) * g.fw, Math.floor(k / g.cols) * g.fh, g.fw, g.fh, z, fx, fy);
+      cover(im, (k % g.cols) * g.fw, Math.floor(k / g.cols) * g.fh, g.fw, g.fh, fx, 0.5);
       return true;
     };
     const nearest = (tk: Track, i: number) => {
       for (let d = 0; d < tk.seq.n; d++) for (const j of [i - d, i + d]) if (j >= 0 && j < tk.seq.n && has(tk, j)) return j;
       return -1;
-    };
-    /** Frame i, else its soft preview, else the nearest loaded frame; false if nothing at all. */
-    const pic = (tk: Track, i: number, z: number, fx: number, fy: number) => {
-      if (has(tk, i)) { frame(tk, i, z, fx, fy); return true; }
-      if (soft(tk, i, z, fx, fy)) return true;
-      const j = nearest(tk, i);
-      if (j < 0) return false;
-      frame(tk, j, z, fx, fy);
-      return true;
     };
     const lookAt = (tk: Track, f: number) => {
       const l = tk.look;
@@ -264,68 +256,49 @@ export function Hero() {
       for (let k = 1; k < l.length; k++) if (f <= l[k][0]) return lerp(l[k - 1][1], l[k][1], (f - l[k - 1][0]) / (l[k][0] - l[k - 1][0]));
       return l[l.length - 1][1];
     };
+    /** Frame i, else its soft preview, else the nearest loaded frame; false if nothing at all. */
+    const pic = (tk: Track, i: number) => {
+      const fx = lookAt(tk, i);
+      if (has(tk, i)) { frame(tk, i, fx); return true; }
+      if (soft(tk, i, fx)) return true;
+      const j = nearest(tk, i);
+      if (j < 0) return false;
+      frame(tk, j, fx);
+      return true;
+    };
     /** Frame position f of a track, blending the two frames either side. A frame not yet loaded is
      *  stood in for by its soft preview, so a fast jump shows the right room at once, then sharpens. */
-    const shot = (tk: Track, f: number, z = 1, fy = 0.5, alpha = 1, fx?: number) => {
+    const shot = (tk: Track, f: number, alpha = 1) => {
       const n = tk.seq.n;
       f = clamp(f, 0, n - 1);
-      const k = Math.floor(f), a = f - k, x = fx ?? lookAt(tk, f);
+      const k = Math.floor(f), a = f - k, x = lookAt(tk, f);
       ctx.globalAlpha = alpha;
       if (!has(tk, k)) {
         const i = nearest(tk, k);
         let ok = true;
-        if (i >= 0 && Math.abs(i - k) <= 1) frame(tk, i, z, x, fy);
-        else if (!soft(tk, k + Math.round(a), z, x, fy)) {
-          if (i >= 0) frame(tk, i, z, x, fy);
+        if (i >= 0 && Math.abs(i - k) <= 1) frame(tk, i, x);
+        else if (!soft(tk, k + Math.round(a), x)) {
+          if (i >= 0) frame(tk, i, x);
           else ok = false;
         }
         ctx.globalAlpha = 1;
         return ok;
       }
-      frame(tk, k, z, x, fy);
-      if (alpha === 1 && a > 0.004 && k + 1 < n && has(tk, k + 1)) {
-        ctx.globalAlpha = a;
-        frame(tk, k + 1, z, x, fy);
+      frame(tk, k, x);
+      if (a > 0.004 && k + 1 < n && has(tk, k + 1)) {
+        ctx.globalAlpha = alpha * a;
+        frame(tk, k + 1, x);
       }
       ctx.globalAlpha = 1;
       return true;
     };
-    /** One frame rushing past: an even average of the frame and several softer, larger copies of it
-     *  around (fx, fy), spread by `smear` (a share of z), laid at `alpha` over what is drawn. */
-    const rush = (tk: Track, i: number, z: number, fx: number, fy: number, smear: number, alpha: number) => {
-      const N = smear < 0.004 ? 1 : phone ? 6 : 9;
-      for (let j = 0; j < N; j++) {
-        ctx.globalAlpha = alpha / N / (1 - ((N - 1 - j) * alpha) / N);
-        const zz = z * (1 + (smear * j) / Math.max(1, N - 1));
-        if (!(j && soft(tk, i, zz, fx, fy))) pic(tk, i, zz, fx, fy);
-      }
-      ctx.globalAlpha = 1;
-    };
-    const can = (tk: Track, i: number) => has(tk, i) || !!tk.px?.img || nearest(tk, i) >= 0;
-    const light = (k: number) => {
-      if (k < 0.01) return;
-      ctx.globalCompositeOperation = "screen";
-      ctx.fillStyle = `rgba(255, 238, 210, ${k.toFixed(3)})`;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.globalCompositeOperation = "source-over";
-    };
-    const edges = (k: number) => {
-      if (k < 0.01) return;
-      const cw = canvas.width, ch = canvas.height;
-      const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.hypot(cw, ch) / 2);
-      g.addColorStop(0, "rgba(14, 12, 10, 0)");
-      g.addColorStop(1, `rgba(14, 12, 10, ${(0.5 * k).toFixed(3)})`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, cw, ch);
-    };
     /** With reduced motion each move is two stills, crossfaded halfway. */
     const still = (tk: Track, u: number) => {
-      const b = tk.seq.n - 1;
-      if (!pic(tk, 0, 1, lookAt(tk, 0), 0.5)) return false;
+      if (!pic(tk, 0)) return false;
       const m = sstep(0.4, 0.6, u);
       if (m > 0) {
         ctx.globalAlpha = m;
-        pic(tk, b, 1, lookAt(tk, b), 0.5);
+        pic(tk, tk.seq.n - 1);
         ctx.globalAlpha = 1;
       }
       return true;
@@ -335,92 +308,54 @@ export function Hero() {
       sharp = false;
       ctx.imageSmoothingQuality = "high"; // reset whenever the canvas is resized
       for (const im of warm.splice(0)) ctx.drawImage(im, 0, 0, 2, 2, 0, 0, 1, 1);
-      const i = sceneAt(h), sc = OPENING[i], u = clamp((h - SCENE_AT[i]) / sc.len);
-
-      if (sc.kind === "drone") {
-        if (calm) return still(T.drone, u);
-        // Over its last stretch the drone starts to close in on the colonnade, the dive's mark.
-        const next = OPENING[i + 1], aim = next?.kind === "push" ? next.at[phone ? "phone" : "desk"] : ([0.5, 0.5] as [number, number]);
-        const k = sstep(0.62, 1, u);
-        return shot(T.drone, u * (T.drone.seq.n - 1), 1 + 0.07 * k * k, lerp(0.5, aim[1], k), 1, lerp(0.5, aim[0], k));
-      }
-
-      if (sc.kind === "look") {
-        // In the hall the camera lifts its eyes to the chandelier and the glass above, then walks on.
-        const tk = T[sc.clip], b = calm ? 0 : Math.sin(Math.PI * u) ** 2;
-        return shot(tk, 0, 1 + 0.15 * b, 0.5 - 0.32 * b);
-      }
-
-      if (sc.kind === "clip") {
-        const tk = T[sc.clip];
-        if (calm) return still(tk, u);
-        const f = frameAt(tk, u), prev = OPENING[i - 1];
-        // Where two clips meet they share a frame; a short dissolve hides the last few pixels of difference.
-        if (prev?.kind === "clip" && u < 0.05) {
-          const P = T[prev.clip], j = P.seq.n - 1;
-          if (pic(P, j, 1, lookAt(P, j), 0.5)) {
-            shot(tk, f, 1, 0.5, sstep(0, 0.05, u));
-            return true;
-          }
+      const i = sceneAt(h), sc = OPENING[i], u = clamp((h - SCENE_AT[i]) / sc.len), tk = T[sc.clip];
+      if (calm) return still(tk, u);
+      const f = frameAt(tk, u), prev = OPENING[i - 1];
+      // Where two moves meet they share a frame; a short dissolve hides the last pixels of difference.
+      if (prev && u < JOIN) {
+        const P = T[prev.clip];
+        if (pic(P, P.seq.n - 1)) {
+          shot(tk, f, sstep(0, JOIN, u));
+          return true;
         }
-        return shot(tk, f);
       }
-
-      // A push: the camera keeps travelling through an opening, rushing out of one picture and into
-      // the next, which arrives still blurred and settles into the next move's first frame.
-      const A = T[sc.from], B = T[sc.to], ia = A.seq.n - 1, okA = can(A, ia), okB = can(B, 0);
-      if (!okA && !okB) return false;
-      const aim = sc.at[phone ? "phone" : "desk"];
-      if (calm) {
-        if (okA) pic(A, ia, 1, 0.5, 0.5);
-        if (okB) {
-          ctx.globalAlpha = okA ? sstep(0.3, 0.7, u) : 1;
-          pic(B, 0, 1, 0.5, 0.5);
-          ctx.globalAlpha = 1;
-        }
-        return true;
-      }
-      // The drone has already turned towards its mark; a clip turns from wherever it was looking.
-      const z0 = sc.from === "drone" ? 1.07 : 1, turn = sc.from === "drone" ? 1 : sstep(0, 0.35, u);
-      const ax = lerp(lookAt(A, ia), aim[0], turn), ay = lerp(0.5, aim[1], turn);
-      const mix = okA ? sstep(0.42, 0.68, u) : 1;
-      if (okA && mix < 1) rush(A, ia, z0 * (1 + 2.8 * u * u), ax, ay, 0.2 * sstep(0.04, 0.55, u), 1);
-      if (okB && mix > 0) {
-        const s = 1 - sstep(0.42, 1, u);
-        rush(B, 0, 1 + 0.24 * s * s, lerp(lookAt(B, 0), sc.into[0], s), lerp(0.5, sc.into[1], s), 0.17 * (1 - sstep(0.45, 0.9, u)), mix);
-      }
-      const peak = Math.exp(-(((u - 0.55) / 0.17) ** 2));
-      edges(0.9 * peak);
-      light(0.3 * peak);
-      return true;
+      return shot(tk, f);
     };
 
-    // ── The words over the picture: the crest leaves, the walk's captions and clock come in.
-    const capKey = WALK_CAPS.map(() => "");
-    let lastCh = "", lastTc = "", lastBar = "";
+    // ── The words over the picture: the crest leaves, each chapter's title comes and goes with its
+    // room, and the closing card arrives in the kitchen. All of it runs on the scroll clock, so it
+    // plays the same forwards and backwards.
+    const cardKey = CHAPTERS.map(() => "");
+    let lastN = "", lastCh = "", lastTc = "", lastBar = "", lastEnd = "";
     const overlay = (h: number) => {
-      const g = h - DRONE_LEN;
-      const y = clamp((h - 1.85) / 0.4);
-      el.style.setProperty("--x", clamp(h / 0.63).toFixed(4));
-      el.style.setProperty("--y", y.toFixed(4));
-      el.style.setProperty("--foot", y > 0.999 ? "hidden" : "visible"); // its ring is a link: none unseen
-      el.style.setProperty("--s", clamp((h - 2.25) / 0.5).toFixed(4));
-      el.style.setProperty("--w", sstep(-0.25, 0.15, g).toFixed(3));
+      el.style.setProperty("--x", sstep(0.3, 1.05, h).toFixed(4));
+      el.style.setProperty("--y", sstep(0.2, 0.75, h).toFixed(4));
+      el.style.setProperty("--foot", h > 0.76 ? "hidden" : "visible"); // its ring is a link: none unseen
+      el.style.setProperty("--s", sstep(0.5, 1.2, h).toFixed(4));
+      el.style.setProperty("--w", sstep(0.85, 1.3, h).toFixed(3));
       // The name in the header appears as the crest leaves.
-      head?.style.setProperty("--name", clamp((h - 0.19) / 0.53).toFixed(3));
-      WALK_CAPS.forEach((c, k) => {
-        const node = caps.current[k];
+      head?.style.setProperty("--name", sstep(0.35, 0.95, h).toFixed(3));
+      CHAPTERS.forEach((c, k) => {
+        const node = cards.current[k];
         if (!node) return;
-        const o = sstep(c.a, c.a + 0.07, g) * (1 - sstep(c.b - 0.07, c.b, g));
-        const key = o.toFixed(3);
-        if (capKey[k] === key) return;
-        capKey[k] = key;
-        node.style.opacity = key;
-        node.style.transform = `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)`;
-        node.style.visibility = o > 0.001 ? "visible" : "hidden";
+        const a = c.at + TITLE_IN, b = Math.min(c.end - 0.05, a + TITLE_LEN);
+        const o = sstep(a, a + 0.22, h) * (1 - sstep(b - 0.3, b, h)), q = clamp((h - a) / (b - a));
+        const key = `${o.toFixed(3)}|${q.toFixed(3)}`;
+        if (cardKey[k] === key) return;
+        cardKey[k] = key;
+        node.style.setProperty("--o", o.toFixed(3));
+        node.style.setProperty("--p", q.toFixed(3));
+        node.style.visibility = o > 0.002 ? "visible" : "hidden";
       });
-      const x = hud.current, ch = chapterAt(Math.max(0, g)), tc = timecode(g), bar = (Math.max(0, g) / TOTAL).toFixed(4);
-      if (x.ch && ch !== lastCh) x.ch.textContent = lastCh = ch;
+      const e = sstep(END_AT, END_AT + 0.35, h), ek = e.toFixed(3);
+      if (end.current && ek !== lastEnd) {
+        lastEnd = ek;
+        end.current.style.setProperty("--o", ek);
+        end.current.style.visibility = e > 0.002 ? "visible" : "hidden";
+      }
+      const x = hud.current, c = CHAPTERS[chapterAt(h)], tc = timecode(h), bar = (clamp(h / TOTAL)).toFixed(4);
+      if (x.n && c.n !== lastN) x.n.textContent = lastN = c.n;
+      if (x.ch && c.name !== lastCh) x.ch.textContent = lastCh = c.name;
       if (x.tc && tc !== lastTc) x.tc.textContent = lastTc = tc;
       if (x.bar && bar !== lastBar) x.bar.style.transform = `scaleX(${(lastBar = bar)})`;
     };
@@ -428,12 +363,9 @@ export function Hero() {
     // ── The clock. Scroll is smoothed; when it comes to rest, the camera settles on a whole frame.
     let off = 0, idle = 0, aimed = -1;
     const restOf = (h: number) => {
-      const i = sceneAt(h), sc = OPENING[i];
-      if (sc.kind !== "drone" && sc.kind !== "clip") return h;
-      const tk = sc.kind === "drone" ? T.drone : T[sc.clip], u = clamp((h - SCENE_AT[i]) / sc.len);
-      if (sc.kind === "clip" && OPENING[i - 1]?.kind === "clip" && u < 0.05) return h;
-      const f = sc.kind === "drone" ? u * (tk.seq.n - 1) : frameAt(tk, u);
-      return SCENE_AT[i] + posOf(tk, Math.round(f)) * sc.len;
+      const i = sceneAt(h), sc = OPENING[i], tk = T[sc.clip], u = clamp((h - SCENE_AT[i]) / sc.len);
+      if (i > 0 && u < JOIN) return h;
+      return SCENE_AT[i] + posOf(tk, Math.round(frameAt(tk, u))) * sc.len;
     };
     const measure = () => {
       top = el.getBoundingClientRect().top + scrollY;
@@ -477,8 +409,8 @@ export function Hero() {
       if (!live) return;
       live = false;
       cancelAnimationFrame(raf);
-      // Out of sight, the walk's frames give their memory back to the film; the last room stays
-      // so that scrolling back up finds it at once.
+      // Out of sight, the film's frames give their memory back; the last room stays so that
+      // scrolling back up finds it at once.
       for (const s of sheets) if (s.t1 < HERO_LEN - 1.3) drop(s);
     };
     measure();
@@ -505,12 +437,12 @@ export function Hero() {
   return (
     <section ref={sec} className="ve-hero" id="top" style={{ height: `calc(${(HERO_LEN * UNIT * 100).toFixed(1)}svh + 100svh)` }}>
       <div className="ve-hero-stage">
-        {/* The drone shot's first frame, sharp, until the canvas has it. */}
+        {/* The film's first frame, sharp, until the canvas has it. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="ve-hero-poster"
-          src={sized(IMG.day, 1600)}
-          srcSet={[1200, 1600, 2400].map((w) => `${sized(IMG.day, w)} ${w}w`).join(", ")}
+          src={sized(IMG.reveal, 1600)}
+          srcSet={[960, 1280, 1600].map((w) => `${sized(IMG.reveal, w)} ${w}w`).join(", ")}
           sizes="100vw"
           alt=""
           fetchPriority="high"
@@ -548,15 +480,32 @@ export function Hero() {
           </dl>
           <a className="ve-ring" href="#viewing"><span>Book a private viewing</span></a>
         </div>
-        <div className="ve-caps">
-          {WALK_CAPS.map((c, k) => (
-            <p key={k} ref={(n) => { caps.current[k] = n; }} className="ve-cap" style={{ opacity: 0, visibility: "hidden" }}>
-              {c.text}
-            </p>
-          ))}
+        {/* One title per chapter, set into the picture where the room leaves space for it. The first
+            chapter's title is the crest itself. */}
+        <div className="ve-chs">
+          {CHAPTERS.map((c, k) =>
+            k === 0 ? null : (
+              <div key={c.name} ref={(n) => { cards.current[k] = n; }} className="ve-ch" data-place={c.place} style={{ visibility: "hidden" }}>
+                <span className="ve-ch-n">{c.n}</span>
+                <h2 className="ve-ch-t">
+                  <small>{c.name.split(" ")[0]}</small>
+                  {c.name.split(" ").slice(1).join(" ")}
+                </h2>
+                <p className="ve-ch-l">{c.line}</p>
+              </div>
+            ),
+          )}
+        </div>
+        <div className="ve-end" ref={end} style={{ visibility: "hidden" }}>
+          <Emblem className="ve-end-em" id="ve-em-end" />
+          <p className="ve-end-t">Shown by private appointment</p>
+          <a className="ve-ring" href="#viewing"><span>Book a private viewing</span></a>
         </div>
         <div className="ve-hud ve-walk-fade" aria-hidden>
-          <span className="ve-hud-ch" ref={(n) => { hud.current.ch = n; }}>{CHAPTERS[0].name}</span>
+          <span className="ve-hud-ch">
+            <b ref={(n) => { hud.current.n = n; }}>{CHAPTERS[0].n}</b>
+            <span ref={(n) => { hud.current.ch = n; }}>{CHAPTERS[0].name}</span>
+          </span>
           <span className="ve-hud-line">
             <span className="ve-hud-bar" ref={(n) => { hud.current.bar = n; }} />
             {CHAPTERS.map((c) => (
