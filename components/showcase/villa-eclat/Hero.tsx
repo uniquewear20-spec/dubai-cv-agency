@@ -95,8 +95,14 @@ export function Hero() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = matchMedia("(max-width: 760px)").matches;
     const head = document.querySelector<HTMLElement>(".ve-top");
-    // Decoded frames are kept up to this many bytes; the farthest from the camera go first.
-    const budget = (phone ? 190 : 460) * 1048576;
+    // Safari (and every browser on iPhone) decodes createImageBitmap on the main thread, a quarter
+    // of a second per sheet, which froze the film; it decodes an <img> off the main thread instead.
+    // Chrome and Firefox are the other way round. Each gets the path that keeps its thread free.
+    const ua = navigator.userAgent;
+    const webkit = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\/|OPR\/|Firefox/.test(ua));
+    // Decoded frames are kept up to this many bytes; the farthest from the camera go first. Safari
+    // is kept under its own cache of decoded pictures, so it never has to decode one again mid-scroll.
+    const budget = (phone ? (webkit ? 110 : 190) : webkit ? 240 : 460) * 1048576;
     let gone = false, dirty = true, live = false, raf = 0, last = performance.now();
     let top = 0, span = 1, p = -1, ps = 0, shown = false;
 
@@ -158,7 +164,7 @@ export function Hero() {
     // touches one frame's pixels, never the whole sheet, and nothing is decoded during a scroll.
     let inflight = 0, dir = 1, planned = -9, replan = true;
     const first = T[OPENING[0].clip].sheets[0];
-    const bitmaps = typeof createImageBitmap === "function";
+    const bitmaps = typeof createImageBitmap === "function" && !webkit;
     const release = (img: Pic[]) => {
       for (const im of img) {
         if ("close" in im) im.close();
@@ -256,12 +262,14 @@ export function Hero() {
     const size = () => {
       const r = canvas.getBoundingClientRect();
       const cw = Math.max(1, r.width), ch = Math.max(1, r.height), ca = cw / ch;
-      // The width of frame a picture of this shape uses, in frame pixels. The canvas gets 1.25 canvas
-      // pixels for each of those (its own smoothing does the first stretch), never more than the
-      // screen has; the compositor scales the rest on the GPU. More only redraws the same detail.
-      const nw = ca > FW / FH ? FW : FH * ca;
-      const k = Math.min((1.25 * nw) / cw, Math.min(devicePixelRatio || 1, 2));
-      const w = Math.max(1, Math.round(cw * k)), h = Math.max(1, Math.round(ch * k));
+      // Exactly the pixels of the part of a frame that fills this screen: each frame is then drawn
+      // as a straight copy, never resampled (resampling a full frame is what costs Safari most),
+      // and the compositor scales the canvas to the screen on the GPU. Never more than the screen.
+      let w = FW, h = Math.round(FW / ca);
+      if (h > FH) { h = FH; w = Math.round(FH * ca); }
+      const lim = Math.min(devicePixelRatio || 1, 2) * cw;
+      if (w > lim) { h = Math.round((h * lim) / w); w = Math.round(lim); }
+      w = Math.max(1, w); h = Math.max(1, h);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
     };
     /** Covers the canvas with a region of a picture, centred on a point given in its uv. */
@@ -269,8 +277,10 @@ export function Hero() {
       const cw = canvas.width, ch = canvas.height, ca = cw / ch;
       let vw = sw, vh = sh;
       if (sw / sh > ca) vw = sh * ca; else vh = sw / ca;
-      const x = Math.min(sx + sw - vw, Math.max(sx, sx + fx * sw - vw / 2));
-      const y = Math.min(sy + sh - vh, Math.max(sy, sy + fy * sh - vh / 2));
+      // A frame the canvas's own size is copied pixel for pixel, on whole pixels.
+      if (Math.abs(vw - cw) < 1.5 && Math.abs(vh - ch) < 1.5) { vw = cw; vh = ch; }
+      const x = Math.round(Math.min(sx + sw - vw, Math.max(sx, sx + fx * sw - vw / 2)));
+      const y = Math.round(Math.min(sy + sh - vh, Math.max(sy, sy + fy * sh - vh / 2)));
       ctx.drawImage(im, x, y, vw, vh, 0, 0, cw, ch);
     };
     const has = (tk: Track, i: number) => !!tk.sheets[Math.floor(i / tk.per)]?.img;
@@ -349,7 +359,7 @@ export function Hero() {
 
     const render = (h: number) => {
       sharp = false;
-      ctx.imageSmoothingQuality = "high"; // reset whenever the canvas is resized
+      ctx.imageSmoothingQuality = "low"; // frames are copied 1:1; only previews are stretched
       const i = sceneAt(h), sc = OPENING[i], u = clamp((h - SCENE_AT[i]) / sc.len), tk = T[sc.clip];
       if (calm) return still(tk, u);
       const f = frameAt(tk, u), prev = OPENING[i - 1];
