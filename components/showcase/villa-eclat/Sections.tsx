@@ -1,10 +1,11 @@
 "use client";
 
 // After the film: the villa in figures, the floor plans to explore room by room, a light study
-// (drag between afternoon and blue hour), every room on a contact sheet, and the viewing request.
+// (drag between afternoon and blue hour), every room on a contact sheet, the four materials close
+// up, and the viewing request.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { FIGURES, IMG, LEVELS, PAIRS, SHEET, type ImgKey } from "@/lib/showcase/villa-eclat";
+import { FIGURES, IMG, LEVELS, MATERIALS, PAIRS, SHEET, type ImgKey } from "@/lib/showcase/villa-eclat";
 import { Img } from "@/components/showcase/kit/Img";
 import { EnquiryForm } from "@/components/showcase/kit/EnquiryForm";
 import { sized } from "@/lib/showcase/media";
@@ -323,6 +324,30 @@ export function Sheet() {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/** The four materials, close up, each under the house's gold rule. */
+export function Materials() {
+  return (
+    <section className="ve-sec ve-mats" id="materials" aria-labelledby="ve-mats-h">
+      <header className="ve-sec-head">
+        <h2 id="ve-mats-h">Four materials</h2>
+        <p>Chosen to be touched every day, and to look better for it.</p>
+      </header>
+      <ul className="ve-mats-grid">
+        {MATERIALS.map((m) => (
+          <li key={m.img}>
+            <div className="ve-mat-pic">
+              <Big k={m.img} alt={m.name} sizes="(max-width: 760px) 46vw, 24vw" />
+            </div>
+            <h3>{m.name}</h3>
+            <Rule />
+            <p>{m.line}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

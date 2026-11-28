@@ -61,7 +61,7 @@ const pxTall = (id: string) => ({ url: `${UP}${id}.webp`, cols: 8, fw: 152, fh: 
  */
 export type Clip = { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][]; skip?: [number, number] };
 
-// ── The film: one camera, seven chapters, no cut ─────────────────────────────────────────────────
+// ── The film: one camera, nine chapters, no cut ─────────────────────────────────────────────────
 // Each move is a generated clip drawn frame by frame from sheets of stills: frames 1600 px wide in
 // sheets of 3 x 3 (the drone at 1916 px in sheets of 2 x 3) and, for phones, the same frames as
 // 608 x 1080 portrait crops in sheets of 4 x 2. Moves meet on a shared frame: every joining clip
@@ -81,9 +81,10 @@ export const CLIPS = {
     phone: { sheets: webp(["18e9ad72-0256-4b22-8c02-2276998c883e", "48c4fc01-6b14-4ffe-bf6c-7a4354905b91", "242c60aa-db2d-40d7-86cc-d749f17106de"]), cols: 4, rows: 2, n: 21, fw: 608, fh: 1080, proxy: pxTall("eed74d22-ab49-4f36-95c4-de8a57f46f44") },
     warp: [0.0,0.0087,0.0175,0.0277,0.0398,0.0537,0.0693,0.0864,0.1049,0.1247,0.1454,0.1667,0.1885,0.2107,0.2336,0.2573,0.2818,0.3071,0.3332,0.36,0.3876,0.4159,0.445,0.4748,0.5054,0.5364,0.568,0.5997,0.6316,0.6636,0.6956,0.7275,0.7592,0.7907,0.8217,0.8522,0.8824,0.9121,0.9416,0.9708,1.0],
   },
-  // III. The arrival: down from the terrace corner to the forecourt, facing the colonnade.
+  // III. The arrival: down from the terrace corner to the forecourt, facing the colonnade. On wide
+  // screens the forecourt frames close in on the colonnade, so the beach behind the house stays out.
   arr: {
-    desk: wide(["406a4675-6de3-4db2-931e-0db1ea36b33b", "7d81064a-f533-4344-bf6c-f170b6fc6ff3", "5f8b9375-cbb7-4197-bcc7-b5ffe8f51c8b", "2c1b0ed7-b542-490f-be0b-4993fe89a468", "354a5384-18e2-4d88-a5ff-9264dab60447", "42e0814c-db41-4681-b61b-46653519a71a", "0c40242f-982a-4359-806c-61141cd6ddc1", "66ae512c-bb88-4954-93d5-79d8d262028d"], 64, "aed2c84c-7d94-434a-818c-120cb83e6c0d"),
+    desk: wide(["c1ef9011-c807-42a5-ac11-98d283faa392", "0bfa9f25-42c6-40d4-ac0d-bc056bcb6ffe", "7bc41ab8-e056-4699-85be-17686d9be87a", "787b6bdc-512d-446d-b6d7-1feee0200168", "facde7a4-2a1b-4bee-bbde-fade55248e17", "3c156bc6-df63-4716-a506-944036402964", "1e4dd7b0-2c6c-43f0-89e6-65b13ef89b65", "9afe6255-1e65-45aa-8dc6-909a3b7f9219"], 64, "5b817288-bcf1-49f6-86cc-2b9ab874cc01"),
     phone: tall(["03a76a9f-d710-485b-b238-88741da0c896", "6b67c330-b5c0-43d6-95b0-28726158e15f", "1fdac747-edd8-4b78-af6e-ac715d654e7e", "98b2df3a-fff5-47ae-bdfe-63b2a17842bf", "2060b43f-9e3e-4a87-b0f0-5f89a461b552", "0c2ac45e-a3af-4db9-9e57-d4d231662a0b", "59748afb-f8a6-4079-bd48-7edf0a88de0c", "8d126e17-849c-4b98-aaf9-7c9386a60406"], 64, "5bad6f56-332a-41cf-9eb8-de7415359308"),
     // The model could not find a camera path between these two views and dissolves for about a
     // second (frames 18 to 32): that stretch passes in a twentieth of the move and is never rested on.
@@ -92,7 +93,7 @@ export const CLIPS = {
   },
   // III. On foot between the columns to the open bronze door.
   app: {
-    desk: wide(["8f7bebf9-0895-44d0-b2f5-e91b85e4e91f", "ceb9b4b3-308f-461e-af0d-085d24a7c2f3", "9dd3ae45-a592-41c1-b82a-42e2c3fe031c", "a8e0b8fc-23e0-44e8-b8d0-b66f586e22aa", "8329c47b-dc70-42f3-8ea8-ee48bbaa2b6c", "b849253e-d58d-4aa4-8a4b-63fb3ad49521", "20dd0410-a9b8-473e-ad82-56a864a51b7a", "8f8ff98c-1cff-4ab9-aca1-49fca9c6f2b3"], 64, "d5c2fbb7-9e1d-4f80-87cc-25c18bd8ed98"),
+    desk: wide(["39d74850-93f2-499b-a90c-6cd7ea9320c5", "4bee5cea-5527-4a30-b51a-3b7a9e6cb72e", "614fc690-8f5f-4f83-8a86-298e2cfc3f0f", "bfec039c-e612-4839-8ec0-66f144fe78c1", "65c2606b-47f7-46a1-9a43-a4ca2c7f6033", "f40e1e57-8dc2-4009-bf47-4344176fedb6", "c025b521-ffbf-4d04-a6a0-88c7d8695895", "98f9b895-1a3d-44cc-bdcb-20b01fca2221"], 64, "54458205-6070-4840-96ae-666d0ce43ee2"),
     phone: tall(["4b664535-fb3c-42e6-8959-1db076a223b5", "c2774895-c05b-4a90-9fc4-20024f51509f", "25189066-d54d-4435-a3aa-fd95d6b907b1", "72069910-360a-4092-8c85-69b11f9c146a", "0610a1f8-739e-40ff-8289-1cb66632d872", "f910b268-b45f-4a6c-8de7-db7e518f7eb1", "e9895c0a-6f92-4049-9de7-b8e6bcc3cc2f", "11ccd558-91b3-4d79-8a1f-b0f14f52e56b"], 64, "d899e568-cd04-4e3a-b83a-115108810d2f"),
     warp: [0.0,0.0077,0.0157,0.024,0.0329,0.0422,0.0519,0.0621,0.0727,0.0838,0.0952,0.1132,0.1259,0.1392,0.1532,0.1679,0.1832,0.1991,0.2154,0.232,0.2489,0.2659,0.2831,0.3005,0.3181,0.336,0.3544,0.3732,0.3923,0.4118,0.4316,0.4517,0.4823,0.503,0.5238,0.5448,0.5658,0.5868,0.6078,0.6289,0.6499,0.671,0.692,0.7128,0.7334,0.7536,0.7733,0.7924,0.8109,0.8288,0.8462,0.8631,0.8795,0.9032,0.9181,0.9323,0.9454,0.9573,0.9677,0.9765,0.9836,0.9892,0.9946,1.0],
   },
@@ -129,6 +130,17 @@ export const CLIPS = {
     phone: tall(["09c08f18-e113-42c3-87e4-af9db035e1de", "c6b051de-e758-4094-9044-ca13682a8855", "fbeb9612-68ee-41d2-b710-e086d4842815", "ff1664e5-ab25-4bc4-bae2-6fb10fa0c89f"], 31, "316d8578-1991-4ed7-ad6e-046a08ab7480"),
     warp: [0.0,0.0116,0.0233,0.036,0.0502,0.066,0.0834,0.1027,0.1243,0.1482,0.1745,0.203,0.2334,0.2654,0.2984,0.3317,0.3654,0.3995,0.4343,0.4704,0.5086,0.5494,0.5931,0.6394,0.6877,0.7373,0.7875,0.8382,0.89,0.9438,1.0],
   },
+  // VIII. Out of the kitchen to the bar: a slow push along the counter, opening on a dissolve from
+  // the kitchen's last frame (the dissolve is drawn into the frames).
+  bar: {
+    desk: wide(["215e1ca4-3d60-496f-9d9e-d492f83c7f87", "ab82c7ce-8931-409b-80b4-0bb0a280c409", "350a6c13-da92-4165-8bb3-879a7d16daed", "cf29fda5-8567-4762-86b8-0d3420f31513", "1db83822-e5eb-46eb-8ee7-14685f11d08e", "5e098429-25db-4b1c-a60a-c21c6b24e5da"], 48, "d891d789-e166-4c49-9777-0d2f0bf4bd69"),
+    phone: tall(["1d5c9b44-e684-4214-b9e7-b40ab1c96728", "a2bcd118-de89-4efd-a68a-4d48c5b88427", "3aa12cdf-957c-4c27-be2d-f2df1c63583e", "fefdf6de-70a1-4c72-b69d-49572ee702ce", "db3afb9d-6bde-4767-af8f-c0eeb7512e0e", "e58d89c1-644e-4fa9-a35e-61611f3457de"], 48, "04e1f978-856e-4210-afb2-c75076640684"),
+  },
+  // IX. Up to a suite: green marble behind the bed and doors to the garden terrace.
+  suite: {
+    desk: wide(["a726ab0a-f126-4ae4-8419-cef21fb3ece2", "53fb8763-e8de-4436-bcd9-64dcf2af6839", "84b78882-9a68-4c25-adf9-d6d13e312f8a", "8090dc6e-b733-42fa-8669-237770c98a31", "8c40e0b1-010f-4ac2-8e21-22f62715f066", "b2aed70c-4d6c-4931-95ce-0b788df6680e"], 48, "a4b9f3c4-95a7-47b6-8ca4-ed6fa5a8e41b"),
+    phone: tall(["b16aceaf-ac3c-43a3-8bd1-bf5e094015a1", "c7a3cbf2-7617-4d83-93bf-4efcdb07b5af", "ee8f1de6-758c-4652-9c4a-cf477ecac9ac", "29bd64cb-aa9a-49a8-bc9e-5ad6e6e39580", "b2406b08-4053-40c6-add2-ab6780353b32", "3d2047b1-94af-4368-a5df-8a53133182da"], 48, "202d7002-7f8f-430d-a298-63e2fd0b3fbc"),
+  },
 } satisfies Record<string, Clip>;
 export type ClipKey = keyof typeof CLIPS;
 
@@ -145,9 +157,11 @@ export const OPENING: Scene[] = [
   { clip: "sd", len: 1.7 },
   { clip: "dk", len: 1.6 },
   { clip: "kit", len: 1.0 },
+  { clip: "bar", len: 1.6 },
+  { clip: "suite", len: 2.4 },
 ];
 
-/** The seven chapters. Each starts at share `u` of a scene; `place` is where its title stands over
+/** The nine chapters. Each starts at share `u` of a scene; `place` is where its title stands over
  *  the picture on a wide screen (on a phone every title sits low, over the shade). */
 export type Place = "low-left" | "low-right" | "low-centre" | "mid-left" | "mid-right" | "top-left";
 export type Chapter = { n: string; name: string; line: string; scene: ClipKey; u: number; place: Place };
@@ -159,6 +173,8 @@ export const CHAPTERS: Chapter[] = [
   { n: "V", name: "The Salon", line: "Two steps down, so the sea sits at eye level from the sofas.", scene: "hs", u: 0.62, place: "low-right" },
   { n: "VI", name: "The Dining Room", line: "A table for fourteen, under four hundred glass rods.", scene: "sd", u: 0.55, place: "mid-right" },
   { n: "VII", name: "The Kitchen", line: "Green marble, a brass edge, and the sea at the sink.", scene: "dk", u: 0.58, place: "low-left" },
+  { n: "VIII", name: "After Dark", line: "Black lacquer, brass and mirror, for the late hours.", scene: "bar", u: 0.3, place: "low-left" },
+  { n: "IX", name: "The Suites", line: "Green marble behind the bed, and doors to a terrace of its own.", scene: "suite", u: 0.12, place: "mid-left" },
 ];
 
 // ── The residence, in figures (a fictional villa) ──────────────────────────────────────────────
@@ -214,8 +230,15 @@ export const SHEET: { img: ImgKey; name: string }[] = [
   { img: "cinema", name: "Cinema" }, { img: "suite", name: "Principal suite" }, { img: "bath", name: "Principal bath" },
   { img: "guest", name: "Suite two" }, { img: "library", name: "Library" }, { img: "spa", name: "Spa pool" },
   { img: "gym", name: "Gym" }, { img: "wine", name: "Wine room" }, { img: "roof", name: "Roof terrace" },
-  { img: "poolDay", name: "Pool terrace" }, { img: "aerial", name: "From the air" }, { img: "brass", name: "Brass in terrazzo" },
-  { img: "oak", name: "Fluted oak" }, { img: "marble", name: "Green marble" }, { img: "pull", name: "The bronze door" },
+  { img: "poolDay", name: "Pool terrace" }, { img: "aerial", name: "From the air" },
+];
+
+/** The four materials, close up. */
+export const MATERIALS: { img: ImgKey; name: string; line: string }[] = [
+  { img: "marble", name: "Green marble", line: "Book-matched slabs for the kitchen island and the salon fireplace, every edge bound in brass." },
+  { img: "oak", name: "Fluted oak", line: "Ribbed oak on the kitchen and library walls, crossed by a brass rail at the hand." },
+  { img: "brass", name: "Brass in terrazzo", line: "The house's sunburst, inlaid in the terrazzo of the entrance hall." },
+  { img: "pull", name: "Cast bronze", line: "The five-metre front door and every pull in the house, cast and left to darken." },
 ];
 
 export const PAIRS: { id: string; name: string; a: ImgKey; b: ImgKey; aName: string; bName: string }[] = [

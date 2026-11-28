@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Hero, Logo } from "./Hero";
 import { CHAPTERS, goTo } from "./timeline";
-import { Figures, Light, Plans, Rule, Sheet, Viewing } from "./Sections";
+import { Figures, Light, Materials, Plans, Rule, Sheet, Viewing } from "./Sections";
 
 const PAGES = [
   { id: "residence", name: "The residence" },
   { id: "plans", name: "Plans" },
   { id: "light", name: "The same view, later" },
   { id: "rooms", name: "Every room" },
+  { id: "materials", name: "Four materials" },
   { id: "viewing", name: "Private viewings" },
 ];
 
@@ -78,6 +79,7 @@ export default function VillaEclat() {
         <Plans />
         <Light />
         <Sheet />
+        <Materials />
         <Viewing />
       </main>
       <footer className="ve-foot">
