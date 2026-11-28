@@ -74,7 +74,7 @@ const TITLE_IN = 0.06, TITLE_LEN = 1.25;
 const END_AT = HERO_LEN - 0.85;
 
 type Sheet = { url: string; bytes: number; img: HTMLImageElement | null; busy: boolean; fails: number; t0: number; t1: number };
-type Track = { seq: Seq; per: number; warp?: number[]; look?: [number, number][]; sheets: Sheet[]; px: Sheet | null };
+type Track = { seq: Seq; per: number; warp?: number[]; look?: [number, number][]; skip?: [number, number]; sheets: Sheet[]; px: Sheet | null };
 
 export function Hero() {
   const sec = useRef<HTMLElement>(null);
@@ -99,7 +99,7 @@ export function Hero() {
 
     // ── The tracks: every move of the film, as sheets of frames.
     const sheet = (url: string, bytes: number): Sheet => ({ url, bytes, img: null, busy: false, fails: 0, t0: Infinity, t1: -Infinity });
-    const track = (seq: Seq, warp?: number[], look?: [number, number][]): Track => {
+    const track = (seq: Seq, warp?: number[], look?: [number, number][], skip?: [number, number]): Track => {
       const per = seq.cols * seq.rows;
       // A move kept at fewer frames on phones takes every k-th position of its pace.
       const k = warp && warp.length !== seq.n ? (warp.length - 1) / (seq.n - 1) : 1;
@@ -107,14 +107,15 @@ export function Hero() {
         seq, per,
         warp: warp && (k === 1 ? warp : Array.from({ length: seq.n }, (_v, i) => warp[Math.round(i * k)])),
         look: phone ? undefined : look, // phone frames are already cropped along the turn
+        skip: skip && (k === 1 ? skip : [Math.floor(skip[0] / k), Math.ceil(skip[1] / k)]),
         sheets: seq.sheets.map((url, j) => sheet(url, seq.cols * seq.fw * Math.ceil(Math.min(per, seq.n - j * per) / seq.cols) * seq.fh * 4)),
         px: seq.proxy ? sheet(seq.proxy.url, 0) : null,
       };
     };
     const T = {} as Record<ClipKey, Track>;
     for (const key of Object.keys(CLIPS) as ClipKey[]) {
-      const c: { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][] } = CLIPS[key];
-      T[key] = track(phone ? c.phone : c.desk, c.warp, c.track);
+      const c: { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][]; skip?: [number, number] } = CLIPS[key];
+      T[key] = track(phone ? c.phone : c.desk, c.warp, c.track, c.skip);
     }
     /** Where frame i falls along its scene (0 to 1). */
     const posOf = (tk: Track, i: number) => (tk.warp ? tk.warp[i] : i / (tk.seq.n - 1));
@@ -365,7 +366,10 @@ export function Hero() {
     const restOf = (h: number) => {
       const i = sceneAt(h), sc = OPENING[i], tk = T[sc.clip], u = clamp((h - SCENE_AT[i]) / sc.len);
       if (i > 0 && u < JOIN) return h;
-      return SCENE_AT[i] + posOf(tk, Math.round(frameAt(tk, u))) * sc.len;
+      const f = frameAt(tk, u), k = tk.skip;
+      // Never come to rest inside a stretch the clip dissolves through: settle on its nearer end.
+      const r = k && f > k[0] && f < k[1] ? (f - k[0] < k[1] - f ? k[0] : k[1]) : Math.round(f);
+      return SCENE_AT[i] + posOf(tk, r) * sc.len;
     };
     const measure = () => {
       top = el.getBoundingClientRect().top + scrollY;

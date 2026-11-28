@@ -59,7 +59,7 @@ const pxTall = (id: string) => ({ url: `${UP}${id}.webp`, cols: 8, fw: 152, fh: 
  * accelerations, and its speed carries straight across the join into the next room.
  * `track`: on screens narrower than the frame, where to look (frame index, share of the width).
  */
-export type Clip = { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][] };
+export type Clip = { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][]; skip?: [number, number] };
 
 // ── The film: one camera, seven chapters, no cut ─────────────────────────────────────────────────
 // Each move is a generated clip drawn frame by frame from sheets of stills: frames 1600 px wide in
@@ -85,7 +85,10 @@ export const CLIPS = {
   arr: {
     desk: wide(["406a4675-6de3-4db2-931e-0db1ea36b33b", "7d81064a-f533-4344-bf6c-f170b6fc6ff3", "5f8b9375-cbb7-4197-bcc7-b5ffe8f51c8b", "2c1b0ed7-b542-490f-be0b-4993fe89a468", "354a5384-18e2-4d88-a5ff-9264dab60447", "42e0814c-db41-4681-b61b-46653519a71a", "0c40242f-982a-4359-806c-61141cd6ddc1", "66ae512c-bb88-4954-93d5-79d8d262028d"], 64, "aed2c84c-7d94-434a-818c-120cb83e6c0d"),
     phone: tall(["03a76a9f-d710-485b-b238-88741da0c896", "6b67c330-b5c0-43d6-95b0-28726158e15f", "1fdac747-edd8-4b78-af6e-ac715d654e7e", "98b2df3a-fff5-47ae-bdfe-63b2a17842bf", "2060b43f-9e3e-4a87-b0f0-5f89a461b552", "0c2ac45e-a3af-4db9-9e57-d4d231662a0b", "59748afb-f8a6-4079-bd48-7edf0a88de0c", "8d126e17-849c-4b98-aaf9-7c9386a60406"], 64, "5bad6f56-332a-41cf-9eb8-de7415359308"),
-    warp: [0.0,0.0075,0.0159,0.0252,0.0354,0.0467,0.059,0.0723,0.0864,0.1014,0.1172,0.1423,0.1603,0.1793,0.1994,0.2207,0.243,0.2661,0.2899,0.3142,0.3386,0.3631,0.3874,0.4116,0.4356,0.4596,0.4834,0.5072,0.5307,0.5538,0.5765,0.5985,0.6301,0.6503,0.6696,0.6883,0.7065,0.7242,0.7415,0.7586,0.7753,0.7916,0.8074,0.8227,0.8372,0.851,0.8641,0.8764,0.8881,0.8991,0.9096,0.9195,0.9289,0.9418,0.9495,0.9565,0.9626,0.968,0.9733,0.9787,0.984,0.9893,0.9947,1.0],
+    // The model could not find a camera path between these two views and dissolves for about a
+    // second (frames 18 to 32): that stretch passes in a twentieth of the move and is never rested on.
+    skip: [18, 32],
+    warp: [0.0,0.0106,0.0224,0.0355,0.0499,0.0658,0.0831,0.1018,0.1217,0.1428,0.1651,0.2005,0.2259,0.2527,0.281,0.311,0.3424,0.3749,0.4084,0.4134,0.4185,0.4236,0.4286,0.4336,0.4386,0.4436,0.4485,0.4534,0.4583,0.4631,0.4678,0.4724,0.4789,0.5074,0.5346,0.5609,0.5865,0.6114,0.6358,0.6599,0.6834,0.7064,0.7287,0.7503,0.7707,0.7901,0.8086,0.8259,0.8424,0.8579,0.8727,0.8866,0.8998,0.918,0.9288,0.9387,0.9473,0.9549,0.9624,0.97,0.9775,0.985,0.9926,1.0],
   },
   // III. On foot between the columns to the open bronze door.
   app: {
