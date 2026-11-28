@@ -141,6 +141,12 @@ export const CLIPS = {
     desk: wide(["a726ab0a-f126-4ae4-8419-cef21fb3ece2", "53fb8763-e8de-4436-bcd9-64dcf2af6839", "84b78882-9a68-4c25-adf9-d6d13e312f8a", "8090dc6e-b733-42fa-8669-237770c98a31", "8c40e0b1-010f-4ac2-8e21-22f62715f066", "b2aed70c-4d6c-4931-95ce-0b788df6680e"], 48, "a4b9f3c4-95a7-47b6-8ca4-ed6fa5a8e41b"),
     phone: tall(["b16aceaf-ac3c-43a3-8bd1-bf5e094015a1", "c7a3cbf2-7617-4d83-93bf-4efcdb07b5af", "ee8f1de6-758c-4652-9c4a-cf477ecac9ac", "29bd64cb-aa9a-49a8-bc9e-5ad6e6e39580", "b2406b08-4053-40c6-add2-ab6780353b32", "3d2047b1-94af-4368-a5df-8a53133182da"], 48, "202d7002-7f8f-430d-a298-63e2fd0b3fbc"),
   },
+  // The close: out of the suite to the façade by afternoon; as the scroll goes on the camera draws
+  // back and the light falls to blue hour (the day and night pictures crossfade in the frames).
+  fin: {
+    desk: wide(["f0756125-f88f-4493-94e5-1c869ddc46e3", "a4e68a28-1c1b-4603-8337-953b347fc6b0", "d8bef1e5-1f7f-45a6-a4fc-7cbdcc1f06ea", "ef3e5e56-2845-4d3b-8d3a-ee2a2bce798a", "823c8daf-137a-422f-85bb-877aad64dd8b", "ec300655-73e9-4151-8c4e-44450f8e0eb6"], 48, "87598d25-f158-4f07-a2af-7682c3e77d05"),
+    phone: tall(["95dc49e6-9e2d-4b5c-ba2e-6100b87cd6fd", "30d393fa-70c7-4004-9cda-eaf16e3eba88", "d72d681a-6ed6-4b35-b683-16e345c28c16", "77fb257c-51a1-4e9a-b626-90cf5a140cb8", "d412256e-cc0f-4798-98c1-8df0ca244ed9", "aafd49f0-482b-4b5d-9efe-ff80213796fd"], 48, "cc5c5430-2b05-4cbc-9d46-6efc9355d66e"),
+  },
 } satisfies Record<string, Clip>;
 export type ClipKey = keyof typeof CLIPS;
 
@@ -159,6 +165,7 @@ export const OPENING: Scene[] = [
   { clip: "kit", len: 1.0 },
   { clip: "bar", len: 1.6 },
   { clip: "suite", len: 2.4 },
+  { clip: "fin", len: 2.0 },
 ];
 
 /** The nine chapters. Each starts at share `u` of a scene; `place` is where its title stands over

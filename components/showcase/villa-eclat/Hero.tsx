@@ -9,7 +9,8 @@
 // moves meet they share a frame: each joining clip was generated from the last frame of the move
 // before it and the first frame of the move after it. When the scroll comes to rest the camera
 // settles on a whole frame, so nothing is ever left ghosted. Only the sheets near the camera are
-// kept in memory; the rest load ahead of it in turn.
+// kept in memory; the rest load ahead of it in turn. Sheets are fetched and decoded off the main
+// thread and cut into one bitmap per frame, so scrolling never waits on a decode or a texture upload.
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { CLIPS, IMG, OPENING, type ClipKey, type Seq } from "@/lib/showcase/villa-eclat";
@@ -73,7 +74,9 @@ const TITLE_IN = 0.06, TITLE_LEN = 1.25;
 /** The closing card: in over the last stretch of the kitchen, held to the end. */
 const END_AT = HERO_LEN - 0.85;
 
-type Sheet = { url: string; bytes: number; img: HTMLImageElement | null; busy: boolean; fails: number; t0: number; t1: number };
+/** A loaded sheet: one bitmap per frame (`cut`), or the whole sheet as one picture. */
+type Pic = ImageBitmap | HTMLImageElement;
+type Sheet = { url: string; bytes: number; cells: number; img: Pic[] | null; cut: boolean; busy: boolean; fails: number; t0: number; t1: number };
 type Track = { seq: Seq; per: number; warp?: number[]; look?: [number, number][]; skip?: [number, number]; sheets: Sheet[]; px: Sheet | null };
 
 export function Hero() {
@@ -98,7 +101,7 @@ export function Hero() {
     let top = 0, span = 1, p = -1, ps = 0, shown = false;
 
     // ── The tracks: every move of the film, as sheets of frames.
-    const sheet = (url: string, bytes: number): Sheet => ({ url, bytes, img: null, busy: false, fails: 0, t0: Infinity, t1: -Infinity });
+    const sheet = (url: string, bytes: number, cells = 0): Sheet => ({ url, bytes, cells, img: null, cut: false, busy: false, fails: 0, t0: Infinity, t1: -Infinity });
     const track = (seq: Seq, warp?: number[], look?: [number, number][], skip?: [number, number]): Track => {
       const per = seq.cols * seq.rows;
       // A move kept at fewer frames on phones takes every k-th position of its pace.
@@ -108,7 +111,7 @@ export function Hero() {
         warp: warp && (k === 1 ? warp : Array.from({ length: seq.n }, (_v, i) => warp[Math.round(i * k)])),
         look: phone ? undefined : look, // phone frames are already cropped along the turn
         skip: skip && (k === 1 ? skip : [Math.floor(skip[0] / k), Math.ceil(skip[1] / k)]),
-        sheets: seq.sheets.map((url, j) => sheet(url, seq.cols * seq.fw * Math.ceil(Math.min(per, seq.n - j * per) / seq.cols) * seq.fh * 4)),
+        sheets: seq.sheets.map((url, j) => sheet(url, Math.min(per, seq.n - j * per) * seq.fw * seq.fh * 4, Math.min(per, seq.n - j * per))),
         px: seq.proxy ? sheet(seq.proxy.url, 0) : null,
       };
     };
@@ -150,36 +153,68 @@ export function Hero() {
     const proxies = Object.values(T).flatMap((t) => (t.px ? [t.px] : []));
 
     // ── Loading: the sheets nearest the camera first (those ahead of it in the direction of travel
-    // count as nearer), two at a time, within the memory budget.
-    const warm: HTMLImageElement[] = [];
+    // count as nearer), two at a time, within the memory budget. Each sheet is fetched and decoded
+    // off the main thread (createImageBitmap) and cut into a bitmap per frame: drawing a frame then
+    // touches one frame's pixels, never the whole sheet, and nothing is decoded during a scroll.
     let inflight = 0, dir = 1, planned = -9, replan = true;
     const first = T[OPENING[0].clip].sheets[0];
-    const decoded = (im: HTMLImageElement) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve());
+    const bitmaps = typeof createImageBitmap === "function";
+    const release = (img: Pic[]) => {
+      for (const im of img) {
+        if ("close" in im) im.close();
+        else { im.onload = im.onerror = null; im.src = ""; }
+      }
+    };
     const drop = (s: Sheet) => {
       if (!s.img) return;
-      s.img.onload = s.img.onerror = null;
-      s.img.src = "";
+      release(s.img);
       s.img = null;
     };
+    /** Decoded off the main thread and cut per frame; an <img> if this browser can't. */
+    const decode = async (s: Sheet, q: Seq | null): Promise<{ img: Pic[]; cut: boolean }> => {
+      if (bitmaps) {
+        try {
+          const r = await fetch(s.url, { mode: "cors", credentials: "omit" });
+          if (!r.ok) throw new Error(String(r.status));
+          const whole = await createImageBitmap(await r.blob());
+          if (!q || !s.cells) return { img: [whole], cut: false };
+          const out: ImageBitmap[] = [];
+          for (let c = 0; c < s.cells; c++) out.push(await createImageBitmap(whole, (c % q.cols) * q.fw, Math.floor(c / q.cols) * q.fh, q.fw, q.fh));
+          whole.close();
+          return { img: out, cut: true };
+        } catch {
+          /* fall through to an <img> */
+        }
+      }
+      const im = new Image();
+      im.decoding = "async";
+      await new Promise<void>((ok, no) => { im.onload = () => ok(); im.onerror = () => no(new Error("load")); im.src = s.url; });
+      if (im.decode) await im.decode().catch(() => {});
+      return { img: [im], cut: false };
+    };
+    const seqOf = new Map<Sheet, Seq>();
+    for (const t of Object.values(T)) for (const s of t.sheets) seqOf.set(s, t.seq);
     const fetchSheet = (s: Sheet) => {
       s.busy = true;
       inflight++;
-      const im = new Image();
-      im.decoding = "async";
-      const done = (ok: boolean) => {
-        s.busy = false;
-        inflight--;
-        replan = true;
-        if (gone) return;
-        if (!ok) { s.fails++; return; }
-        s.img = im;
-        warm.push(im);
-        dirty = true;
-        if (s === first) ready();
-      };
-      im.onload = () => void decoded(im).then(() => done(true));
-      im.onerror = () => done(false);
-      im.src = s.url;
+      decode(s, seqOf.get(s) ?? null).then(
+        (r) => {
+          s.busy = false;
+          inflight--;
+          replan = true;
+          if (gone) return release(r.img);
+          s.img = r.img;
+          s.cut = r.cut;
+          dirty = true;
+          if (s === first) ready();
+        },
+        () => {
+          s.busy = false;
+          inflight--;
+          replan = true;
+          s.fails++;
+        },
+      );
     };
     const plan = (h: number) => {
       const away = (s: Sheet) =>
@@ -217,10 +252,16 @@ export function Hero() {
     const fallback = setTimeout(lift, 5000);
 
     // ── Drawing.
+    const FW = phone ? 608 : 1600, FH = phone ? 1080 : 900;
     const size = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(6.2e6 / Math.max(1, r.width * r.height)));
-      const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+      const cw = Math.max(1, r.width), ch = Math.max(1, r.height), ca = cw / ch;
+      // The width of frame a picture of this shape uses, in frame pixels. The canvas gets 1.25 canvas
+      // pixels for each of those (its own smoothing does the first stretch), never more than the
+      // screen has; the compositor scales the rest on the GPU. More only redraws the same detail.
+      const nw = ca > FW / FH ? FW : FH * ca;
+      const k = Math.min((1.25 * nw) / cw, Math.min(devicePixelRatio || 1, 2));
+      const w = Math.max(1, Math.round(cw * k)), h = Math.max(1, Math.round(ch * k));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
     };
     /** Covers the canvas with a region of a picture, centred on a point given in its uv. */
@@ -235,13 +276,14 @@ export function Hero() {
     const has = (tk: Track, i: number) => !!tk.sheets[Math.floor(i / tk.per)]?.img;
     let sharp = false; // whether this render drew a full frame (the canvas replaces the poster only then)
     const frame = (tk: Track, i: number, fx: number) => {
-      const q = tk.seq, c = i % tk.per;
-      cover(tk.sheets[Math.floor(i / tk.per)].img!, (c % q.cols) * q.fw, Math.floor(c / q.cols) * q.fh, q.fw, q.fh, fx, 0.5);
+      const q = tk.seq, c = i % tk.per, s = tk.sheets[Math.floor(i / tk.per)];
+      if (s.cut) cover(s.img![c], 0, 0, q.fw, q.fh, fx, 0.5);
+      else cover(s.img![0], (c % q.cols) * q.fw, Math.floor(c / q.cols) * q.fh, q.fw, q.fh, fx, 0.5);
       sharp = true;
     };
     /** The small soft preview of frame i (every second frame is in it); false if not loaded yet. */
     const soft = (tk: Track, i: number, fx: number) => {
-      const g = tk.seq.proxy, im = tk.px?.img;
+      const g = tk.seq.proxy, im = tk.px?.img?.[0];
       if (!g || !im) return false;
       const k = Math.min(Math.ceil(tk.seq.n / 2) - 1, Math.max(0, Math.round(i / 2)));
       cover(im, (k % g.cols) * g.fw, Math.floor(k / g.cols) * g.fh, g.fw, g.fh, fx, 0.5);
@@ -308,7 +350,6 @@ export function Hero() {
     const render = (h: number) => {
       sharp = false;
       ctx.imageSmoothingQuality = "high"; // reset whenever the canvas is resized
-      for (const im of warm.splice(0)) ctx.drawImage(im, 0, 0, 2, 2, 0, 0, 1, 1);
       const i = sceneAt(h), sc = OPENING[i], u = clamp((h - SCENE_AT[i]) / sc.len), tk = T[sc.clip];
       if (calm) return still(tk, u);
       const f = frameAt(tk, u), prev = OPENING[i - 1];
@@ -328,14 +369,25 @@ export function Hero() {
     // plays the same forwards and backwards.
     const cardKey = CHAPTERS.map(() => "");
     let lastN = "", lastCh = "", lastTc = "", lastBar = "", lastEnd = "";
+    // Each custom property is written only when its value changes: an unchanged write still costs
+    // a style pass over everything under the hero on some engines.
+    const vars = new Map<string, string>();
+    const put = (node: HTMLElement | null, name: string, v: string) => {
+      const key = name + (node === el ? "" : "@head");
+      if (!node || vars.get(key) === v) return;
+      vars.set(key, v);
+      node.style.setProperty(name, v);
+    };
     const overlay = (h: number) => {
-      el.style.setProperty("--x", sstep(0.3, 1.05, h).toFixed(4));
-      el.style.setProperty("--y", sstep(0.2, 0.75, h).toFixed(4));
-      el.style.setProperty("--foot", h > 0.76 ? "hidden" : "visible"); // its ring is a link: none unseen
-      el.style.setProperty("--s", sstep(0.5, 1.2, h).toFixed(4));
-      el.style.setProperty("--w", sstep(0.85, 1.3, h).toFixed(3));
+      const x = sstep(0.3, 1.05, h);
+      put(el, "--x", x.toFixed(4));
+      put(el, "--y", sstep(0.2, 0.75, h).toFixed(4));
+      put(el, "--foot", h > 0.76 ? "hidden" : "visible"); // its ring is a link: none unseen
+      put(el, "--top", x > 0.999 ? "hidden" : "visible"); // the crest, once it has gone
+      put(el, "--s", sstep(0.5, 1.2, h).toFixed(4));
+      put(el, "--w", sstep(0.85, 1.3, h).toFixed(3));
       // The name in the header appears as the crest leaves.
-      head?.style.setProperty("--name", sstep(0.35, 0.95, h).toFixed(3));
+      put(head, "--name", sstep(0.35, 0.95, h).toFixed(3));
       CHAPTERS.forEach((c, k) => {
         const node = cards.current[k];
         if (!node) return;
@@ -354,11 +406,11 @@ export function Hero() {
         end.current.style.setProperty("--o", ek);
         end.current.style.visibility = e > 0.002 ? "visible" : "hidden";
       }
-      const x = hud.current, c = CHAPTERS[chapterAt(h)], tc = timecode(h), bar = (clamp(h / TOTAL)).toFixed(4);
-      if (x.n && c.n !== lastN) x.n.textContent = lastN = c.n;
-      if (x.ch && c.name !== lastCh) x.ch.textContent = lastCh = c.name;
-      if (x.tc && tc !== lastTc) x.tc.textContent = lastTc = tc;
-      if (x.bar && bar !== lastBar) x.bar.style.transform = `scaleX(${(lastBar = bar)})`;
+      const u = hud.current, c = CHAPTERS[chapterAt(h)], tc = timecode(h), bar = (clamp(h / TOTAL)).toFixed(4);
+      if (u.n && c.n !== lastN) u.n.textContent = lastN = c.n;
+      if (u.ch && c.name !== lastCh) u.ch.textContent = lastCh = c.name;
+      if (u.tc && tc !== lastTc) u.tc.textContent = lastTc = tc;
+      if (u.bar && bar !== lastBar) u.bar.style.transform = `scaleX(${(lastBar = bar)})`;
     };
 
     // ── The clock. Scroll is smoothed; when it comes to rest, the camera settles on a whole frame.
@@ -371,9 +423,12 @@ export function Hero() {
       const r = k && f > k[0] && f < k[1] ? (f - k[0] < k[1] - f ? k[0] : k[1]) : Math.round(f);
       return SCENE_AT[i] + posOf(tk, r) * sc.len;
     };
+    const stage = canvas.parentElement as HTMLElement;
     const measure = () => {
       top = el.getBoundingClientRect().top + scrollY;
-      span = Math.max(1, el.offsetHeight - innerHeight);
+      // The stage is pinned for exactly this far; measured on the stage (100svh), not the window,
+      // so the iPhone toolbar coming and going never shifts the film under the finger.
+      span = Math.max(1, el.offsetHeight - stage.offsetHeight);
       placeHero(top, span);
       size();
     };
@@ -386,10 +441,13 @@ export function Hero() {
         if (aimed >= 0) dir = target > aimed ? 1 : -1;
         aimed = target;
         idle = 0;
+        // Moving again: carry on from the frame on screen, so the camera never pulls back to undo
+        // its settling before it follows the scroll.
+        if (off) { ps = clamp(ps + off / HERO_LEN); off = 0; }
       } else idle += dt;
       // A jump (the chapters menu) lands at once instead of flying through every room in between.
       if (calm || Math.abs(target - ps) * HERO_LEN > 1.5) ps = target;
-      else ps += (target - ps) * (1 - Math.exp(-dt * 8));
+      else ps += (target - ps) * (1 - Math.exp(-dt * 14));
       if (Math.abs(target - ps) < 2e-5) ps = target;
       const h = ps * HERO_LEN;
       // At rest the camera eases onto the nearest whole frame; moving again, it eases back on course.
@@ -402,11 +460,16 @@ export function Hero() {
         planned = h;
         plan(h);
       }
-      if (!dirty && !warm.length && Math.abs(shownH - p) < 1e-6 && off === before) return;
+      if (!dirty && Math.abs(shownH - p) < 1e-6 && off === before) return;
       p = shownH;
       dirty = false;
       overlay(p);
-      if (render(p) && sharp && !shown) { shown = true; canvas.classList.add("is-live"); }
+      if (render(p) && sharp && !shown) {
+        shown = true;
+        canvas.classList.add("is-live");
+        // The poster under it is no longer seen: one full-screen layer less to composite.
+        setTimeout(() => { if (!gone) el.classList.add("is-film"); }, 700);
+      }
     };
     const start = () => { if (!live) { live = true; last = performance.now(); dirty = true; raf = requestAnimationFrame(tick); } };
     const stop = () => {

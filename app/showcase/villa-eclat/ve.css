@@ -121,6 +121,8 @@
 /* The drone shot's first frame, framed as the canvas frames it, until the canvas has a frame. */
 .ve-hero-poster { object-fit: cover; object-position: 50% 50%; }
 .ve-hero-canvas { opacity: 0; transition: opacity 0.5s ease; }
+/* Once the film is on screen the poster under it is never seen again: not composited at all. */
+.ve-hero.is-film .ve-hero-poster { visibility: hidden; }
 .ve-hero-canvas.is-live { opacity: 1; }
 .ve-hero-shade {
   position: absolute;
@@ -129,8 +131,9 @@
   /* Lifts as the camera dives, handing over to the walk's own band under the captions. */
   opacity: calc(1 - var(--s, 0));
   pointer-events: none;
+  will-change: opacity;
 }
-.ve-walk-fade { opacity: var(--w, 0); }
+.ve-walk-fade { opacity: var(--w, 0); will-change: opacity; }
 .ve-hero-top {
   position: absolute;
   inset: clamp(96px, 13vh, 136px) clamp(20px, 5vw, 80px) auto;
@@ -145,6 +148,7 @@
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(6px * (1 - var(--x))), transparent calc(6px * (1 - var(--x))) 6px);
   mask-image: repeating-linear-gradient(90deg, #000 0 calc(6px * (1 - var(--x))), transparent calc(6px * (1 - var(--x))) 6px);
   will-change: transform;
+  visibility: var(--top, visible);
 }
 /* The entrance once the veil lifts: the crest and figures rise into place, the name from behind
    its own baseline. */
@@ -570,6 +574,7 @@
   opacity: var(--o, 0);
   transform: translate3d(0, calc((0.5 - var(--p, 0)) * 28px), 0);
   text-shadow: 0 2px 24px rgba(10, 8, 6, 0.55);
+  will-change: opacity, transform;
 }
 .ve-ch::before {
   content: "";
@@ -579,15 +584,19 @@
   background: radial-gradient(closest-side, rgba(14, 12, 10, 0.5), rgba(14, 12, 10, 0.22) 55%, rgba(14, 12, 10, 0));
 }
 .ve-ch-n { display: flex; align-items: center; gap: 16px; font-size: 13px; letter-spacing: 0.5em; color: var(--gold-hi); }
-.ve-ch-n::after { content: ""; width: calc(var(--o, 0) * 72px); height: 1px; background: linear-gradient(90deg, var(--gold), rgba(201, 164, 106, 0)); }
+.ve-ch-n::after { content: ""; width: 72px; height: 1px; background: linear-gradient(90deg, var(--gold), rgba(201, 164, 106, 0)); transform: scaleX(var(--o, 0)); transform-origin: 0 50%; will-change: transform; }
 .ve-ch-t {
   margin: 0;
   font-weight: 400;
   font-size: clamp(42px, 5.2vw, 92px);
   line-height: 0.98;
-  letter-spacing: calc(0.12em + (1 - var(--o, 0)) * 0.1em);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ivory);
+  /* It settles as it arrives: a scale on its own layer, where letter-spacing would relay the text. */
+  transform: scale(calc(1 + (1 - var(--o, 0)) * 0.05));
+  transform-origin: 0 100%;
+  will-change: transform;
 }
 .ve-ch-t small { display: block; margin-bottom: 0.55em; font-size: 0.24em; letter-spacing: 0.62em; color: var(--gold-hi); }
 .ve-ch-l { margin: 0; max-width: 32ch; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.5; color: rgba(239, 231, 218, 0.94); }
@@ -598,7 +607,9 @@
 .ve-ch[data-place="mid-right"] { right: clamp(20px, 5vw, 80px); top: 50%; translate: 0 -50%; justify-items: end; text-align: right; }
 .ve-ch[data-place="top-left"] { left: clamp(20px, 5vw, 80px); top: clamp(104px, 17vh, 168px); }
 .ve-ch[data-place$="right"] .ve-ch-n { flex-direction: row-reverse; }
-.ve-ch[data-place$="right"] .ve-ch-n::after { background: linear-gradient(270deg, var(--gold), rgba(201, 164, 106, 0)); }
+.ve-ch[data-place$="right"] .ve-ch-n::after { background: linear-gradient(270deg, var(--gold), rgba(201, 164, 106, 0)); transform-origin: 100% 50%; }
+.ve-ch[data-place$="right"] .ve-ch-t { transform-origin: 100% 100%; }
+.ve-ch[data-place="low-centre"] .ve-ch-t { transform-origin: 50% 100%; }
 
 /* The closing card, over the last of the kitchen. */
 .ve-end {
