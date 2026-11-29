@@ -166,6 +166,16 @@ export type ClipKey = keyof typeof CLIPS;
 /** The film in order. `len` in film units (one unit = 0.95 of a screen of scrolling), in proportion
  *  to how far each move travels on screen, so the camera keeps one pace from the sky to the kitchen. */
 export type Scene = { clip: ClipKey; len: number };
+/** The films: the whole flight through the house as one video (16:9 for screens, 9:16 for phones),
+ *  and three short loops cut from it for the sections. Muted, no sound track. */
+export const FILM = {
+  desk: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/66261436-0489-427b-ae58-6551340cf423.mp4",
+  phone: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/bfbaf606-4681-4285-b6d5-18964c08ac71.mp4",
+  rooms: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/c6078cf4-3196-40e6-8d0b-6d954de7b766.mp4",
+  terrace: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/f9796720-c309-400f-9467-09fdea882b97.mp4",
+  coast: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/9f339c8b-9703-4186-8c0a-b4d041f69631.mp4",
+};
+
 export const OPENING: Scene[] = [
   { clip: "orb", len: 2.0 },
   { clip: "rev", len: 1.9 },
