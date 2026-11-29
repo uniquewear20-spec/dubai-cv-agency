@@ -847,3 +847,11 @@
   .ve-svc-pair, .ve-svc-pair.is-flip { grid-template-columns: minmax(0, 1fr); }
   .ve-fh-watch { bottom: auto; top: 76px; }
 }
+
+/* Every room, on paper like the rest: the reel's dark stage and film strip take the page's ground. */
+.ve-reel-stage { background: var(--ink); }
+.ve-reel-frame { background: var(--ink-2); }
+.ve-mat-pic { background: var(--ink-2); }
+.ve .kit-img-missing { background: linear-gradient(135deg, #e8e2d9, #ddd5c9); }
+.ve-reel-track { background: transparent; }
+.ve-reel-track::before, .ve-reel-track::after { display: none; }
