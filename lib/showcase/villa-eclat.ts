@@ -173,6 +173,9 @@ export const FILM = {
   phone: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/bfbaf606-4681-4285-b6d5-18964c08ac71.mp4",
   rooms: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/c6078cf4-3196-40e6-8d0b-6d954de7b766.mp4",
   terrace: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/f9796720-c309-400f-9467-09fdea882b97.mp4",
+  dusk: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/4d468037-f5be-4d6f-91ae-d7418b14a60c.mp4",
+  poolDusk: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/fa972b31-a288-40b6-a632-c36de0be3e5a.mp4",
+  spa: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/dfa0a0de-90c6-4174-b66e-b865f3608ca2.mp4",
   coast: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/9f339c8b-9703-4186-8c0a-b4d041f69631.mp4",
 };
 

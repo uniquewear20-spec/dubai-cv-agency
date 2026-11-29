@@ -7,7 +7,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FIGURES, FILM, IMG, type ImgKey } from "@/lib/showcase/villa-eclat";
 import { sized } from "@/lib/showcase/media";
-import { Rule } from "./Sections";
 
 const pic = (k: ImgKey, w: number) => sized(IMG[k], w);
 
@@ -61,14 +60,13 @@ export function FilmHero() {
         <source src={FILM.desk} type="video/mp4" />
       </video>
       <div className="ve-fh-shade" aria-hidden />
-      <div className="ve-fh-body">
-        <p className="ve-fh-place">Villa Éclat, on the Dubai coast</p>
-        <h1 className="ve-fh-h1">The coast&rsquo;s newest landmark</h1>
-        <button className="ve-fh-watch" onClick={() => setOpen(true)}>
-          <span aria-hidden className="ve-fh-play" />
-          Watch the film
-        </button>
-      </div>
+      <p className="ve-fh-mark" aria-hidden><span>Villa</span><span>Éclat</span></p>
+      <h1 className="ve-fh-h1">The coast&rsquo;s newest landmark</h1>
+      <button className="ve-fh-watch" onClick={() => setOpen(true)}>
+        Watch the film
+        <span aria-hidden className="ve-fh-play" />
+      </button>
+      <a className="ve-fh-down" href="#intro" aria-label="Scroll down"><span aria-hidden /></a>
       {open && (
         <div className="ve-player" role="dialog" aria-modal="true" aria-label="The film">
           <button className="ve-player-x" onClick={() => setOpen(false)} autoFocus>Close</button>
@@ -85,8 +83,11 @@ export function FilmHero() {
 /** The statement under the film. */
 export function Intro() {
   return (
-    <section className="ve-intro">
+    <section className="ve-intro" id="intro">
       <h2>A beachfront villa drawn in curves: three white floors, six suites and eighty metres of private sand.</h2>
+      <div className="ve-intro-v">
+        <Loop src={FILM.terrace} poster="poolDusk" />
+      </div>
     </section>
   );
 }
@@ -105,25 +106,32 @@ export function Wide({ k, alt }: { k: ImgKey; alt: string }) {
 export function Line() {
   return (
     <section className="ve-line">
-      <Rule />
-      <p>Every room on the ground floor turns to the sea.</p>
+      <p>Every room on the ground floor turns to the sea, and every evening the house lights itself against it.</p>
     </section>
   );
 }
 
-/** A section opening: its name, a statement, and below it a film or a picture. */
+/** A section's name as a small outlined tag; with links it opens onto them. */
+function Tag({ label, links }: { label: string; links?: [string, string][] }) {
+  if (!links) return <p className="ve-tag">{label}</p>;
+  return (
+    <details className="ve-tag ve-tag-menu">
+      <summary>{label}</summary>
+      <ul>
+        {links.map(([href, name]) => (
+          <li key={href}><a href={href}>{name}</a></li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** A section opening: a statement, its name, and below it films and pictures. */
 function Open({ id, label, title, children, links }: { id: string; label: string; title: string; children?: ReactNode; links?: [string, string][] }) {
   return (
     <section className="ve-open" id={id} aria-labelledby={`${id}-h`}>
-      <p className="ve-open-label">{label}</p>
       <h2 className="ve-open-h" id={`${id}-h`}>{title}</h2>
-      {links && (
-        <ul className="ve-open-links">
-          {links.map(([href, name]) => (
-            <li key={href}><a href={href}>{name}</a></li>
-          ))}
-        </ul>
-      )}
+      <Tag label={label} links={links} />
       {children}
     </section>
   );
@@ -132,8 +140,12 @@ function Open({ id, label, title, children, links }: { id: string; label: string
 export function Residence() {
   return (
     <Open id="residence" label="Residence" title="Ceilings of four metres and walls of glass: every room is drawn around the light off the Gulf." links={[["#rooms", "Every room"], ["#design", "The design"], ["#services", "House services"]]}>
-      <div className="ve-open-media">
-        <Loop src={FILM.rooms} poster="hall" />
+      <div className="ve-trio">
+        <div><Loop src={FILM.rooms} poster="hall" /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={pic("living", 1200)} alt="The salon, two steps down to the sea" loading="lazy" decoding="async" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={pic("kitchen", 1200)} alt="The kitchen in green marble and oak" loading="lazy" decoding="async" />
       </div>
     </Open>
   );
@@ -142,13 +154,10 @@ export function Residence() {
 export function Design() {
   return (
     <section className="ve-design" id="design" aria-labelledby="design-h">
-      <p className="ve-open-label">Design</p>
-      <div className="ve-design-cols">
+      <div className="ve-design-body">
         <h2 id="design-h">A celebration of craft at every scale.</h2>
-        <div>
-          <p>Three white floors are drawn in curves and carried on fluted columns, so the house reads from the beach as one long sweep of shade and glass.</p>
-          <p>Inside, the materials are few and kept to the hand: green marble bound in brass, ribbed oak, terrazzo set with the house&rsquo;s sunburst, and cast bronze left to darken.</p>
-        </div>
+        <p>Three white floors are drawn in curves and carried on fluted columns, so the house reads from the beach as one long sweep of shade and glass. Inside, the materials are few and kept to the hand: green marble bound in brass, ribbed oak, terrazzo set with the house&rsquo;s sunburst, and cast bronze left to darken.</p>
+        <Tag label="Design" links={[["#materials", "Four materials"], ["#light", "Day into night"]]} />
       </div>
     </section>
   );
@@ -156,14 +165,14 @@ export function Design() {
 
 export function Availability() {
   return (
-    <Open id="availability" label="Availability" title="Four levels on a beachfront plot, shown by private appointment, by day and at blue hour.">
+    <Open id="availability" label="Availability" title="Four levels on a beachfront plot, shown by private appointment, by day and at blue hour." links={[["#plans", "The plans"], ["#viewing", "Book a viewing"]]}>
       <div className="ve-avail">
         <div className="ve-avail-v">
-          <Loop src={FILM.terrace} poster="poolDay" />
+          <Loop src={FILM.dusk} poster="day" />
         </div>
         <figure className="ve-avail-pic">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic("poolDusk", 1200)} srcSet={`${pic("poolDusk", 800)} 800w, ${pic("poolDusk", 1200)} 1200w, ${pic("poolDusk", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 34vw" alt="The pool terrace at dusk" loading="lazy" decoding="async" />
+          <img src={pic("roof", 1200)} srcSet={`${pic("roof", 800)} 800w, ${pic("roof", 1200)} 1200w, ${pic("roof", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 34vw" alt="The roof terrace" loading="lazy" decoding="async" />
         </figure>
       </div>
       <ul className="ve-avail-figs">
@@ -181,20 +190,25 @@ export function Availability() {
 export function Services() {
   return (
     <section className="ve-svc" id="services" aria-labelledby="services-h">
-      <div className="ve-svc-text">
-        <p className="ve-open-label">Services</p>
-        <h2 id="services-h">A house kept like a private hotel</h2>
-        <p>A resident house manager, a chef on call, security through the night and a driver at the forecourt. The villa is cared for when you are away, and ready the hour you arrive.</p>
-      </div>
       <div className="ve-svc-pair">
+        <div className="ve-svc-text">
+          <h2 id="services-h">The house team<br />A private hotel of your own</h2>
+          <p>A resident house manager, a chef on call, security through the night and a driver at the forecourt. The villa is cared for when you are away, and ready the hour you arrive.</p>
+          <Tag label="Services" />
+        </div>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic("spa", 1200)} srcSet={`${pic("spa", 800)} 800w, ${pic("spa", 1200)} 1200w, ${pic("spa", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 50vw" alt="The spa pool under its plaster vault" loading="lazy" decoding="async" />
+          <img src={pic("bar", 1200)} srcSet={`${pic("bar", 800)} 800w, ${pic("bar", 1200)} 1200w, ${pic("bar", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 50vw" alt="The bar after dark" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+      <div className="ve-svc-pair is-flip">
+        <figure>
+          <Loop src={FILM.spa} poster="spa" />
         </figure>
         <div className="ve-svc-text">
-          <p className="ve-open-label">Services</p>
-          <h3>Water, light and quiet</h3>
+          <h3>The spa<br />Water, light and quiet</h3>
           <p>A twenty-metre pool under a plaster vault lit by six round skylights, a hammam, a gym that opens to the garden and a cinema for twelve.</p>
+          <Tag label="Services" />
         </div>
       </div>
     </section>
@@ -208,10 +222,9 @@ export function Coast() {
         <div className="ve-coast-v">
           <Loop src={FILM.coast} poster="reveal" />
         </div>
-        <figure className="ve-coast-pic">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic("poolDay", 1200)} srcSet={`${pic("poolDay", 800)} 800w, ${pic("poolDay", 1200)} 1200w, ${pic("poolDay", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 34vw" alt="The infinity pool along the beach" loading="lazy" decoding="async" />
-        </figure>
+        <div className="ve-coast-pic">
+          <Loop src={FILM.poolDusk} poster="poolDay" />
+        </div>
       </div>
     </Open>
   );
@@ -222,6 +235,7 @@ export function More() {
     <section className="ve-more" aria-labelledby="more-h">
       <h2 id="more-h">Explore more</h2>
       <a className="ve-more-cta" href="#viewing">Contact us</a>
+      <p className="ve-more-or">or explore</p>
       <ul>
         <li><a href="#services">Services</a></li>
         <li><a href="#availability">Availability</a></li>

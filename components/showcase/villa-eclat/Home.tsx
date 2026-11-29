@@ -42,23 +42,30 @@ function Menu({ onClose }: { onClose: () => void }) {
 
 export default function VillaEclat() {
   const [menu, setMenu] = useState(false);
+  // Over the film the header is only its two words; past it, a paper bar with the name in the middle.
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const on = () => setSolid(scrollY > innerHeight * 0.85);
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
   return (
     <div className="ve">
-      <header className="ve-top is-plain">
-        <a className="ve-top-mark" href="#top" aria-label="Villa Éclat, back to the top">
-          <Logo id="ve-em-top" />
-        </a>
-        <nav className="ve-top-nav" aria-label="Site">
-          <button className="ve-top-btn" onClick={() => setMenu(true)} aria-haspopup="dialog">Menu</button>
-          <a className="ve-top-btn ve-top-cta" href="#viewing">Inquire</a>
-        </nav>
+      <header className={`ve-top is-plain${solid ? " is-solid" : ""}`}>
+        <button className="ve-top-menu" onClick={() => setMenu(true)} aria-haspopup="dialog">
+          <span aria-hidden className="ve-top-bars"><i /><i /></span>
+          Menu
+        </button>
+        <a className="ve-top-word" href="#top" aria-label="Villa Éclat, back to the top">Villa Éclat</a>
+        <a className="ve-top-inq" href="#viewing">Inquire</a>
       </header>
       {menu && <Menu onClose={() => setMenu(false)} />}
       <main>
         <FilmHero />
         <Intro />
-        <Wide k="day" alt="Villa Éclat from the beach by day" />
         <Line />
+        <Wide k="day" alt="Villa Éclat from the beach by day" />
         <Residence />
         <Sheet />
         <Design />
