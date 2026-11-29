@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FIGURES, FILM, IMG, type ImgKey } from "@/lib/showcase/villa-eclat";
 import { sized } from "@/lib/showcase/media";
+import { Img } from "@/components/showcase/kit/Img";
 
 const pic = (k: ImgKey, w: number) => sized(IMG[k], w);
 
@@ -222,8 +223,7 @@ export function Spaces() {
                 {s.film ? (
                   <Loop src={s.film} poster={s.img} />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={pic(s.img, 1600)} srcSet={`${pic(s.img, 1200)} 1200w, ${pic(s.img, 1600)} 1600w, ${pic(s.img, 2400)} 2400w`} sizes="(max-width: 900px) 100vw, 60vw" alt={s.title} loading="lazy" decoding="async" />
+                  <Img src={IMG[s.img]} alt={s.title} sizes="(max-width: 900px) 100vw, 60vw" widths={[800, 1200, 1600]} />
                 )}
               </figure>
               <div>
