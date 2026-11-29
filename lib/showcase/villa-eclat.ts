@@ -4,7 +4,7 @@
 
 export type ImgKey =
   | "day" | "night" | "approach" | "door" | "hall" | "up" | "living" | "golden" | "dining" | "kitchen"
-  | "reveal"
+  | "reveal" | "orbit"
   | "bar" | "bar2" | "suite" | "bath" | "spa" | "poolDay" | "poolDusk" | "roof" | "aerial" | "cinema"
   | "brass" | "oak" | "marble" | "pull" | "guest" | "library" | "gym" | "wine";
 
@@ -22,6 +22,8 @@ export const IMG: Record<ImgKey, string> = {
   kitchen: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_144305_bfb5eb5d-2506-4d5f-9986-b3c04e7ee3ec.png",
   // The film's first frame (the aerial reveal), shown until the canvas has it.
   reveal: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/e3cfe365-fa14-412e-a461-09d0e45fd13d.jpg",
+  // the approach's first frame, under the film until the canvas draws
+  orbit: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/5d858fe9-880f-4dc7-8570-50e4ab62e545.jpg",
   bar: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_145001_50a83ab7-38d1-4c7b-957f-55f2776f5af4.png",
   bar2: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_145138_27a79bbf-620d-43b1-86ce-7c5419dec0c8.png",
   suite: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_154703_7fef0b9f-b902-4b56-918b-85602391ba4b.png",
@@ -61,7 +63,7 @@ const pxTall = (id: string) => ({ url: `${UP}${id}.webp`, cols: 8, fw: 152, fh: 
  */
 export type Clip = { desk: Seq; phone: Seq; warp?: number[]; track?: [number, number][]; skip?: [number, number] };
 
-// ── The film: one camera, nine chapters, no cut ─────────────────────────────────────────────────
+// ── The film: one camera, ten chapters, no cut ─────────────────────────────────────────────────
 // Each move is a generated clip drawn frame by frame from sheets of stills: frames 1600 px wide in
 // sheets of 3 x 3 (the drone at 1916 px in sheets of 2 x 3) and, for phones, the same frames as
 // 608 x 1080 portrait crops in sheets of 4 x 2. Moves meet on a shared frame: every joining clip
@@ -69,7 +71,13 @@ export type Clip = { desk: Seq; phone: Seq; warp?: number[]; track?: [number, nu
 const wide = (ids: string[], n: number, proxy: string): Seq => ({ sheets: webp(ids), cols: 3, rows: 3, n, fw: 1600, fh: 900, proxy: pxWide(proxy) });
 const tall = (ids: string[], n: number, proxy: string): Seq => ({ sheets: webp(ids), cols: 4, rows: 2, n, fw: 608, fh: 1080, proxy: pxTall(proxy) });
 export const CLIPS = {
-  // I. The reveal: from high over the palms down to the edge of the pool.
+  // I. The approach: the drone comes round the villa high over the palms and lands on the frame the
+  // reveal starts from. Generated as an orbit leaving that frame; its clean arc plays here in reverse.
+  orb: {
+    desk: wide(["d540d85d-8d79-4038-8aa0-934a2a9d994d", "6fad43e9-4755-4dcd-a5aa-ca6a94d47475", "ef9a7e56-2b44-441f-877b-73a448adb1f0", "9e05f6a9-f7db-4097-8d0e-5fd449177493", "397ad300-8a48-4e77-b930-2bb644deda8a", "74fe2289-8cfb-46b8-bb4c-7fffb50626c1"], 48, "9132ae27-bd95-4dc3-8548-4817d418cbdd"),
+    phone: tall(["19f0a2a9-16e3-4be4-9baa-a32ffc896cc6", "ab1bf939-892d-44bc-80dc-e3650218739d", "4331902b-cc6c-49ad-8911-e6038171ec81", "7824f4fa-d5ff-459c-985e-f1afc8e0c757", "d166b73b-221f-4f98-862c-e945690ee664", "d12fc149-481f-4351-9526-25557b1a9509"], 48, "2e18873d-a023-4831-9f54-bf7403b02cff"),
+  },
+  // The reveal: from high over the palms down to the edge of the pool.
   rev: {
     desk: wide(["0985c40d-0e23-4886-9460-1f20d0c20c8b", "02f9e58b-be3e-4857-91f9-bd6d7b63b81a", "9941606e-ee7c-42ab-97f0-5ab58ed35ac5", "2a59064b-c195-41bb-ad10-4c15911dde75", "a952d92a-fdc2-470f-82d8-f2dc7288b096", "44862680-c7a5-4653-8ff6-6d77a49919fc", "4d8f58c9-b41a-48f1-a6fe-717145e27551", "c4bd930a-c5da-4160-bcb9-610101510f43"], 72, "e9ab50dc-6c01-4849-83b2-c5701a72dad4"),
     phone: tall(["00635fe3-9788-4fdf-9964-f1c9c2bf88c5", "33876bf2-025d-49b0-a706-1fb84525b795", "e1221566-c4d6-451b-a685-cc1f5f7d69f9", "4e0ecca0-0e84-4b95-b0ea-dbb0d96164c6", "26be58b4-5ff9-4105-a8da-7b856144dde3", "9c191cbb-f1b1-43ea-b3b9-8b8bcd20b6e7", "66b6d8d5-4aeb-40fd-8d31-2fc58d373ddf", "2a7cf7be-17ee-48e8-a96e-17911cb86a45", "db382cfd-0b1f-4f65-906a-cdc098d8d218"], 72, "bb83104a-a1e2-4d39-9d8c-1fca45912423"),
@@ -141,11 +149,16 @@ export const CLIPS = {
     desk: wide(["a726ab0a-f126-4ae4-8419-cef21fb3ece2", "53fb8763-e8de-4436-bcd9-64dcf2af6839", "84b78882-9a68-4c25-adf9-d6d13e312f8a", "8090dc6e-b733-42fa-8669-237770c98a31", "8c40e0b1-010f-4ac2-8e21-22f62715f066", "b2aed70c-4d6c-4931-95ce-0b788df6680e"], 48, "a4b9f3c4-95a7-47b6-8ca4-ed6fa5a8e41b"),
     phone: tall(["b16aceaf-ac3c-43a3-8bd1-bf5e094015a1", "c7a3cbf2-7617-4d83-93bf-4efcdb07b5af", "ee8f1de6-758c-4652-9c4a-cf477ecac9ac", "29bd64cb-aa9a-49a8-bc9e-5ad6e6e39580", "b2406b08-4053-40c6-add2-ab6780353b32", "3d2047b1-94af-4368-a5df-8a53133182da"], 48, "202d7002-7f8f-430d-a298-63e2fd0b3fbc"),
   },
-  // The close: out of the suite to the façade by afternoon; as the scroll goes on the camera draws
+  // X. The pool: out of the suite onto the terrace, then a slow glide along the water toward the sea.
+  pool: {
+    desk: wide(["4dbc60fd-08a6-42df-88d9-f96a5867c38b", "75edef0b-f49d-4438-93d6-70ddcb643c8c", "da4ddfe2-7709-478a-b693-abe0702772ab", "dc5c72e3-fb2c-4eac-9f47-4fae618e053b", "1f8bcf55-5a31-4566-b6c2-449c0f98d11d", "a2b64940-d9b3-4b3d-ad44-5a7ab96ebdf9"], 48, "5a0ddd09-5e1a-49e5-9958-d7a532a48634"),
+    phone: tall(["f9b75788-6cc8-4f1b-b3d2-d0e9769b4098", "77183263-e5ef-43c9-85d7-bd0a8580f720", "6f69ec66-fd8d-4d40-97ca-561a33df295d", "42a98b67-abc6-4a57-9384-dc12ac961942", "e022f255-de00-4c20-a2aa-c4434545d434", "3586d06d-16df-4f86-958a-cd9ad07a1d66"], 48, "22b01554-e66f-4c5d-9f5f-17e5db56c964"),
+  },
+  // The close: from the pool to the façade by afternoon; as the scroll goes on the camera draws
   // back and the light falls to blue hour (the day and night pictures crossfade in the frames).
   fin: {
-    desk: wide(["f0756125-f88f-4493-94e5-1c869ddc46e3", "a4e68a28-1c1b-4603-8337-953b347fc6b0", "d8bef1e5-1f7f-45a6-a4fc-7cbdcc1f06ea", "ef3e5e56-2845-4d3b-8d3a-ee2a2bce798a", "823c8daf-137a-422f-85bb-877aad64dd8b", "ec300655-73e9-4151-8c4e-44450f8e0eb6"], 48, "87598d25-f158-4f07-a2af-7682c3e77d05"),
-    phone: tall(["95dc49e6-9e2d-4b5c-ba2e-6100b87cd6fd", "30d393fa-70c7-4004-9cda-eaf16e3eba88", "d72d681a-6ed6-4b35-b683-16e345c28c16", "77fb257c-51a1-4e9a-b626-90cf5a140cb8", "d412256e-cc0f-4798-98c1-8df0ca244ed9", "aafd49f0-482b-4b5d-9efe-ff80213796fd"], 48, "cc5c5430-2b05-4cbc-9d46-6efc9355d66e"),
+    desk: wide(["bbe494bc-92be-4543-811a-8454b76f0303", "3530eca6-ea29-4789-9519-158e48eb3329", "d8bef1e5-1f7f-45a6-a4fc-7cbdcc1f06ea", "ef3e5e56-2845-4d3b-8d3a-ee2a2bce798a", "823c8daf-137a-422f-85bb-877aad64dd8b", "ec300655-73e9-4151-8c4e-44450f8e0eb6"], 48, "6d785530-5232-43c7-a03d-5a37171ad454"),
+    phone: tall(["60b62826-60cb-41ff-9f62-dfa27c2d170f", "beee517e-96a5-42dc-b80e-c0882a0ac640", "d72d681a-6ed6-4b35-b683-16e345c28c16", "77fb257c-51a1-4e9a-b626-90cf5a140cb8", "d412256e-cc0f-4798-98c1-8df0ca244ed9", "aafd49f0-482b-4b5d-9efe-ff80213796fd"], 48, "c85c4238-f889-439e-a5c3-af94cc8ad1dd"),
   },
 } satisfies Record<string, Clip>;
 export type ClipKey = keyof typeof CLIPS;
@@ -154,6 +167,7 @@ export type ClipKey = keyof typeof CLIPS;
  *  to how far each move travels on screen, so the camera keeps one pace from the sky to the kitchen. */
 export type Scene = { clip: ClipKey; len: number };
 export const OPENING: Scene[] = [
+  { clip: "orb", len: 2.0 },
   { clip: "rev", len: 1.9 },
   { clip: "drone", len: 1.7 },
   { clip: "arr", len: 1.5 },
@@ -165,15 +179,16 @@ export const OPENING: Scene[] = [
   { clip: "kit", len: 1.0 },
   { clip: "bar", len: 1.6 },
   { clip: "suite", len: 2.4 },
+  { clip: "pool", len: 1.8 },
   { clip: "fin", len: 2.0 },
 ];
 
-/** The nine chapters. Each starts at share `u` of a scene; `place` is where its title stands over
+/** The ten chapters. Each starts at share `u` of a scene; `place` is where its title stands over
  *  the picture on a wide screen (on a phone every title sits low, over the shade). */
 export type Place = "low-left" | "low-right" | "low-centre" | "mid-left" | "mid-right" | "top-left";
 export type Chapter = { n: string; name: string; line: string; scene: ClipKey; u: number; place: Place };
 export const CHAPTERS: Chapter[] = [
-  { n: "I", name: "The Reveal", line: "A private residence on the Dubai coast.", scene: "rev", u: 0, place: "low-left" },
+  { n: "I", name: "The Reveal", line: "A private residence on the Dubai coast.", scene: "orb", u: 0, place: "low-left" },
   { n: "II", name: "The Architecture", line: "Three white floors drawn in curves, on columns fluted like a temple's.", scene: "drone", u: 0.02, place: "top-left" },
   { n: "III", name: "The Arrival", line: "Across the limestone forecourt, through the colonnade.", scene: "arr", u: 0.1, place: "low-left" },
   { n: "IV", name: "The Grand Entrance", line: "A bronze door five metres tall, a stair that turns once under a rain of glass.", scene: "door", u: 0.3, place: "mid-left" },
@@ -182,6 +197,7 @@ export const CHAPTERS: Chapter[] = [
   { n: "VII", name: "The Kitchen", line: "Green marble, a brass edge, and the sea at the sink.", scene: "dk", u: 0.58, place: "low-left" },
   { n: "VIII", name: "After Dark", line: "Black lacquer, brass and mirror, for the late hours.", scene: "bar", u: 0.3, place: "low-left" },
   { n: "IX", name: "The Suites", line: "Green marble behind the bed, and doors to a terrace of its own.", scene: "suite", u: 0.12, place: "mid-left" },
+  { n: "X", name: "The Pool", line: "Twenty-five metres of water, level with the sea.", scene: "pool", u: 0.3, place: "low-right" },
 ];
 
 // ── The residence, in figures (a fictional villa) ──────────────────────────────────────────────

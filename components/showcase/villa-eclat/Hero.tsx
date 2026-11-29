@@ -518,8 +518,8 @@ export function Hero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="ve-hero-poster"
-          src={sized(IMG.reveal, 1600)}
-          srcSet={[960, 1280, 1600].map((w) => `${sized(IMG.reveal, w)} ${w}w`).join(", ")}
+          src={sized(IMG.orbit, 1600)}
+          srcSet={[960, 1280, 1600].map((w) => `${sized(IMG.orbit, w)} ${w}w`).join(", ")}
           sizes="100vw"
           alt=""
           fetchPriority="high"

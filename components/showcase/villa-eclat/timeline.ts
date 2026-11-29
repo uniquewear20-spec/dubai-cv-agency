@@ -1,4 +1,4 @@
-// One clock for the film: nine chapters, one camera, no cut. Times are in film units; one unit
+// One clock for the film: ten chapters, one camera, no cut. Times are in film units; one unit
 // is UNIT screens of scrolling. The chapters, the timecode and the progress line all read it.
 
 import { CHAPTERS as CH, OPENING } from "@/lib/showcase/villa-eclat";
