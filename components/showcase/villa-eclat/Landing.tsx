@@ -61,6 +61,7 @@ export function FilmHero() {
       </video>
       <div className="ve-fh-shade" aria-hidden />
       <p className="ve-fh-mark" aria-hidden><span>Villa</span><span>Éclat</span></p>
+      <p className="ve-fh-sale">For sale, price on request</p>
       <h1 className="ve-fh-h1">The coast&rsquo;s newest landmark</h1>
       <button className="ve-fh-watch" onClick={() => setOpen(true)}>
         Watch the film
@@ -86,7 +87,7 @@ export function Intro() {
     <section className="ve-intro" id="intro">
       <h2>A beachfront villa drawn in curves: three white floors, six suites and eighty metres of private sand.</h2>
       <div className="ve-intro-v">
-        <Loop src={FILM.terrace} poster="poolDusk" />
+        <Loop src={FILM.door} poster="door" />
       </div>
     </section>
   );
@@ -139,7 +140,7 @@ function Open({ id, label, title, children, links }: { id: string; label: string
 
 export function Residence() {
   return (
-    <Open id="residence" label="Residence" title="Ceilings of four metres and walls of glass: every room is drawn around the light off the Gulf." links={[["#rooms", "Every room"], ["#design", "The design"], ["#services", "House services"]]}>
+    <Open id="residence" label="Residence" title="Ceilings of four metres and walls of glass: every room is drawn around the light off the Gulf." links={[["#design", "The design"], ["#services", "House services"], ["#coast", "The coast"]]}>
       <div className="ve-trio">
         <div><Loop src={FILM.rooms} poster="hall" /></div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -157,7 +158,7 @@ export function Design() {
       <div className="ve-design-body">
         <h2 id="design-h">A celebration of craft at every scale.</h2>
         <p>Three white floors are drawn in curves and carried on fluted columns, so the house reads from the beach as one long sweep of shade and glass. Inside, the materials are few and kept to the hand: green marble bound in brass, ribbed oak, terrazzo set with the house&rsquo;s sunburst, and cast bronze left to darken.</p>
-        <Tag label="Design" links={[["#materials", "Four materials"], ["#light", "Day into night"]]} />
+        <Tag label="Design" />
       </div>
     </section>
   );
@@ -165,14 +166,14 @@ export function Design() {
 
 export function Availability() {
   return (
-    <Open id="availability" label="Availability" title="Four levels on a beachfront plot, shown by private appointment, by day and at blue hour." links={[["#plans", "The plans"], ["#viewing", "Book a viewing"]]}>
+    <Open id="availability" label="For sale" title="For sale: four levels and 2,150 m² on a 3,400 m² beachfront plot, shown by private appointment, by day and at blue hour.">
       <div className="ve-avail">
         <div className="ve-avail-v">
           <Loop src={FILM.dusk} poster="day" />
         </div>
         <figure className="ve-avail-pic">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic("roof", 1200)} srcSet={`${pic("roof", 800)} 800w, ${pic("roof", 1200)} 1200w, ${pic("roof", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 34vw" alt="The roof terrace" loading="lazy" decoding="async" />
+          <img src={pic("golden", 1200)} srcSet={`${pic("golden", 800)} 800w, ${pic("golden", 1200)} 1200w, ${pic("golden", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 34vw" alt="The salon at golden hour" loading="lazy" decoding="async" />
         </figure>
       </div>
       <ul className="ve-avail-figs">
@@ -183,7 +184,57 @@ export function Availability() {
           </li>
         ))}
       </ul>
+      <p className="ve-avail-cta">
+        <a href="#viewing">Book a private viewing</a>
+        <a href="#viewing">Request the brochure</a>
+      </p>
     </Open>
+  );
+}
+
+/** Every space of the house on its own: a large picture or film beside its name and one line,
+ *  alternating sides, grouped as the house is lived in. */
+const SPACES: { group: string; title: string; line: string; img: ImgKey; film?: string }[] = [
+  { group: "Living", title: "The salon", line: "Two steps down, so the sea sits at eye level from the sofas.", img: "living" },
+  { group: "Living", title: "The dining room", line: "A table for fourteen, under four hundred glass rods.", img: "dining" },
+  { group: "Living", title: "The kitchen", line: "Green marble, a brass edge, and the sea at the sink.", img: "kitchen" },
+  { group: "Entertaining", title: "The bar", line: "Black lacquer, brass and mirror, for the late hours.", img: "bar" },
+  { group: "Entertaining", title: "The wine cellar", line: "Glass walls and bronze racks, kept at fourteen degrees below the salon.", img: "wine" },
+  { group: "Entertaining", title: "The cinema", line: "Eight reclining velvet seats and a screen the width of the room.", img: "cinema" },
+  { group: "Entertaining", title: "The library", line: "Fluted oak shelves and a rolling brass ladder.", img: "library" },
+  { group: "Wellness", title: "The gym", line: "A wall of glass onto the sunken garden.", img: "gym" },
+  { group: "Wellness", title: "The bath", line: "The travertine bath at the window, the Gulf beyond it.", img: "bath" },
+  { group: "Private", title: "The principal suite", line: "A bedroom, two dressing rooms and a terrace of its own.", img: "suite" },
+  { group: "Private", title: "The roof terrace", line: "A long sofa, a fire pit and olive trees, facing the sunset.", img: "roof" },
+  { group: "Outdoors", title: "The pool terrace, from noon to dusk", line: "Travertine, loungers and the infinity pool, as the lanterns come on.", img: "poolDay", film: FILM.pool },
+];
+
+export function Spaces() {
+  const groups = [...new Set(SPACES.map((s) => s.group))];
+  return (
+    <section className="ve-spaces" id="spaces" aria-label="The spaces">
+      {groups.map((g) => (
+        <div key={g} className="ve-spaces-group">
+          <p className="ve-tag">{g}</p>
+          {SPACES.filter((s) => s.group === g).map((s, i) => (
+            <article key={s.title} className={`ve-space${i % 2 ? " is-flip" : ""}`}>
+              <figure>
+                {s.film ? (
+                  <Loop src={s.film} poster={s.img} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={pic(s.img, 1600)} srcSet={`${pic(s.img, 1200)} 1200w, ${pic(s.img, 1600)} 1600w, ${pic(s.img, 2400)} 2400w`} sizes="(max-width: 900px) 100vw, 60vw" alt={s.title} loading="lazy" decoding="async" />
+                )}
+              </figure>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.line}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -198,7 +249,7 @@ export function Services() {
         </div>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic("bar", 1200)} srcSet={`${pic("bar", 800)} 800w, ${pic("bar", 1200)} 1200w, ${pic("bar", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 50vw" alt="The bar after dark" loading="lazy" decoding="async" />
+          <img src={pic("hall", 1200)} srcSet={`${pic("hall", 800)} 800w, ${pic("hall", 1200)} 1200w, ${pic("hall", 1600)} 1600w`} sizes="(max-width: 900px) 100vw, 50vw" alt="The entrance hall and its stair" loading="lazy" decoding="async" />
         </figure>
       </div>
       <div className="ve-svc-pair is-flip">
@@ -222,9 +273,10 @@ export function Coast() {
         <div className="ve-coast-v">
           <Loop src={FILM.coast} poster="reveal" />
         </div>
-        <div className="ve-coast-pic">
-          <Loop src={FILM.poolDusk} poster="poolDay" />
-        </div>
+        <figure className="ve-coast-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pic("reveal", 1200)} alt="The villa among the palms, from above the beach" loading="lazy" decoding="async" />
+        </figure>
       </div>
     </Open>
   );

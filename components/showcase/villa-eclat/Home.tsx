@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Hero";
-import { Availability, Coast, Design, FilmHero, Intro, Line, More, Residence, Services, Wide } from "./Landing";
-import { Light, Materials, Plans, Rule, Sheet, Viewing } from "./Sections";
+import { Availability, Coast, Design, FilmHero, Intro, Line, More, Residence, Services, Spaces, Wide } from "./Landing";
+import { Rule, Viewing } from "./Sections";
 
 const PAGES = [
   { id: "residence", name: "Residence" },
-  { id: "rooms", name: "Every room" },
+  { id: "spaces", name: "The spaces" },
   { id: "design", name: "Design" },
-  { id: "availability", name: "Availability" },
+  { id: "availability", name: "For sale" },
   { id: "services", name: "Services" },
   { id: "coast", name: "The coast" },
   { id: "viewing", name: "Contact" },
@@ -67,12 +67,9 @@ export default function VillaEclat() {
         <Line />
         <Wide k="day" alt="Villa Éclat from the beach by day" />
         <Residence />
-        <Sheet />
+        <Spaces />
         <Design />
-        <Materials />
-        <Light />
         <Availability />
-        <Plans />
         <Services />
         <Coast />
         <More />
@@ -92,7 +89,7 @@ export default function VillaEclat() {
           <a href="#viewing">Request a viewing</a>
         </div>
         <p className="ve-foot-note">
-          Villa Éclat is a fictional property. This is a concept website designed and built by Zenith Dubai; the photographs and films are generated, and nothing here is for sale. <a href="/showcase/">See more concept websites</a>
+          Villa Éclat is a fictional property, presented by Zenith Dubai as a concept website for a luxury sale; the photographs and films are generated. <a href="/showcase/">See more concept websites</a>
         </p>
       </footer>
     </div>
