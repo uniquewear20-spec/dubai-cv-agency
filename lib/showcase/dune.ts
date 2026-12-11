@@ -1,0 +1,240 @@
+// DUNE: a fictional luxury desert outdoor-fashion label. A concept website by Zenith Dubai. The brand,
+// products, prices, stock and stores are invented, and the photographs were generated for this concept
+// with Seedream 4.5 on Higgsfield (unlimited mode). The shop works in the browser: bag, wishlist,
+// search and checkout are real interface; no payment is taken and no order is sent.
+
+const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
+const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
+
+/** Every photograph, by shot. Filled from the Higgsfield library once each shot is generated. */
+export const PHOTO = {
+  heroLand: hf("hf_20261211_225824_ec7d2120-f7bd-47d6-b639-dc995fbd9fc3"),
+  heroFigure: hf(""),
+  heroMacro: hf(""),
+  heroMobile: hf(""),
+  heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
+  hero: hf(""),
+  landscape: hf(""),
+  hoodieFront: hf(""),
+  hoodieBack: hf(""),
+  hoodieAngle: hf(""),
+  hoodieSandFront: hf(""),
+  teeFront: hf(""),
+  teeAngle: hf(""),
+  poloFront: hf(""),
+  poloBack: hf(""),
+  poloBlackFront: hf(""),
+  jacketFront: hf(""),
+  jacketAngle: hf(""),
+  pantsFront: hf(""),
+  pantsSide: hf(""),
+  capFront: hf(""),
+  capBack: hf(""),
+  capSandFront: hf(""),
+  beanieFront: hf(""),
+  beanieFlat: hf(""),
+  backpackFront: hf(""),
+  backpackAngle: hf(""),
+  camelMacro: hf(""),
+  wordmarkMacro: hf(""),
+  giftbox: hf(""),
+  flatlay: hf(""),
+  lookHoodieBack: hf(""),
+  lookPoloBack: hf(""),
+  lookJacket: hf(""),
+  lookSandSet: hf(""),
+  lookTee: hf(""),
+  lookDune: hf(""),
+  lookWoman: hf(""),
+  lookNight: hf(""),
+  craftEmbroidery: hf(""),
+  craftMaterials: hf(""),
+};
+
+export type Category = "hoodies" | "t-shirts" | "polos" | "jackets" | "pants" | "accessories";
+export const CATEGORIES: { id: Category; name: string; line: string }[] = [
+  { id: "hoodies", name: "Hoodies", line: "Heavyweight fleece, brushed inside" },
+  { id: "t-shirts", name: "T-shirts", line: "Garment-dyed jersey" },
+  { id: "polos", name: "Polos", line: "Piqué with a zip placket" },
+  { id: "jackets", name: "Jackets", line: "Technical shells for wind and sand" },
+  { id: "pants", name: "Pants", line: "Cargo cut, cuffed at the ankle" },
+  { id: "accessories", name: "Accessories", line: "Caps, knits and the pack" },
+];
+
+export const SIZES_APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+export const SIZES_ONE = ["One size"] as const;
+
+export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn" };
+export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
+export type Product = {
+  slug: string;
+  name: string;
+  category: Category;
+  price: number;
+  line: string;
+  story: string;
+  fabric: string[];
+  fit: string;
+  care: string[];
+  colours: Colour[];
+  sizes: readonly string[];
+  badge?: string;
+  added: number;
+};
+
+const s = (src: string, alt: string, kind: Shot["kind"]): Shot => ({ src, alt, kind });
+
+export const PRODUCTS: Product[] = [
+  {
+    slug: "ridge-hoodie",
+    name: "Ridge Hoodie",
+    category: "hoodies",
+    price: 690,
+    line: "The one we were built on: 480 gsm fleece, a two-ply hood and the camel on the chest.",
+    story: "Cut long in the body and dropped at the shoulder, with a hood lined in the same fleece so it holds its shape in the wind. The camel is embroidered on the chest in parchment thread; the same mark runs large across the back.",
+    fabric: ["480 gsm organic cotton fleece, brushed inside", "Two-ply hood, flat drawcords with gunmetal tips", "Flatlock seams, ribbed cuffs and hem", "Embroidered camel and wordmark, 11,000 stitches"],
+    fit: "Relaxed. True to size; size down for a closer fit.",
+    care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
+    colours: [
+      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in obsidian, from the front", "front"), s(PHOTO.hoodieBack, "The back, with the large embroidered camel and wordmark", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.camelMacro, "Close-up of the camel embroidery on the fleece", "detail"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.hoodieSandFront, "The Ridge Hoodie in sand, from the front", "front"), s(PHOTO.lookSandSet, "The sand hoodie and joggers worn in the mountains", "worn")], stock: { XS: 0, S: 5, M: 7, L: 6, XL: 2, XXL: 0 } },
+    ],
+    sizes: SIZES_APPAREL,
+    badge: "Signature",
+    added: 1,
+  },
+  {
+    slug: "caravan-tee",
+    name: "Caravan Tee",
+    category: "t-shirts",
+    price: 290,
+    line: "Heavy, garment-dyed jersey that softens with every wash.",
+    story: "A 260 gsm jersey dyed after it is sewn, so every tee comes out a slightly different charcoal. The camel sits centred on the chest, a little larger than on the hoodie.",
+    fabric: ["260 gsm organic cotton jersey, garment-dyed", "Ribbed crew neck, double-needle hems", "Embroidered camel and wordmark"],
+    fit: "Relaxed with a dropped shoulder.",
+    care: ["Wash cold with dark colours", "Line dry", "Do not tumble dry"],
+    colours: [{ id: "charcoal", name: "Charcoal", hex: "#2E2C2A", shots: [s(PHOTO.teeFront, "The Caravan Tee in charcoal, from the front", "front"), s(PHOTO.teeAngle, "Three-quarter view of the tee", "angle"), s(PHOTO.lookTee, "Worn against a sandstone wall in late sun", "worn")], stock: { XS: 6, S: 10, M: 3, L: 9, XL: 7, XXL: 4 } }],
+    sizes: SIZES_APPAREL,
+    added: 5,
+  },
+  {
+    slug: "oasis-polo",
+    name: "Oasis Polo",
+    category: "polos",
+    price: 420,
+    line: "Cotton piqué with a short zip placket and tipping you only notice up close.",
+    story: "A polo for the hours after the trail: breathable piqué, a zip instead of buttons, thin tipping at the collar and cuffs, and the camel worked large across the back.",
+    fabric: ["220 gsm cotton piqué", "Short zip placket with a gunmetal pull", "Tipped collar and cuffs", "Embroidered camel, front and back"],
+    fit: "Regular. True to size.",
+    care: ["Wash at 30°C", "Dry flat", "Warm iron, avoiding the embroidery"],
+    colours: [
+      { id: "sand", name: "Sand", hex: "#D6C8AA", shots: [s(PHOTO.poloFront, "The Oasis Polo in sand, from the front", "front"), s(PHOTO.poloBack, "The back of the sand polo with the large camel", "back"), s(PHOTO.lookPoloBack, "Worn, facing the mountains at dusk", "worn")], stock: { XS: 2, S: 6, M: 9, L: 8, XL: 3, XXL: 1 } },
+      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.poloBlackFront, "The Oasis Polo in obsidian, from the front", "front")], stock: { XS: 4, S: 7, M: 0, L: 5, XL: 6, XXL: 2 } },
+    ],
+    sizes: SIZES_APPAREL,
+    added: 4,
+  },
+  {
+    slug: "sirocco-shell",
+    name: "Sirocco Shell",
+    category: "jackets",
+    price: 1450,
+    line: "A softshell for wind and blown sand, with a collar that zips to the chin.",
+    story: "Named for the hot wind that crosses the desert. A three-layer softshell that stops wind and sheds light rain, with a high stand collar, a two-way zip and articulated sleeves that stay put when you climb.",
+    fabric: ["Three-layer softshell: windproof, water-repellent, breathable", "Two-way front zip with a storm flap", "Two vertical zip pockets, elasticated cuffs", "Embroidered wordmark, chest camel and sleeve camel"],
+    fit: "Regular, with room for a hoodie underneath.",
+    care: ["Wash cold on a gentle cycle", "Do not use fabric softener", "Tumble dry low to refresh the water repellency"],
+    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.jacketFront, "The Sirocco Shell, from the front", "front"), s(PHOTO.jacketAngle, "Three-quarter view showing the sleeve camel", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
+    sizes: SIZES_APPAREL,
+    badge: "New",
+    added: 0,
+  },
+  {
+    slug: "wadi-cargo",
+    name: "Wadi Cargo Pant",
+    category: "pants",
+    price: 620,
+    line: "Technical twill, cargo pockets that close, and cuffs that keep the sand out.",
+    story: "A tapered cargo in cotton-nylon twill with bellowed thigh pockets, an articulated knee and ribbed cuffs at the ankle. The camel sits on the left pocket.",
+    fabric: ["Cotton-nylon technical twill with stretch", "Elastic waist with a flat drawcord", "Bellowed cargo pockets with flaps", "Articulated knee, ribbed ankle cuffs"],
+    fit: "Tapered. True to size.",
+    care: ["Wash cold, inside out", "Line dry", "Cool iron if needed"],
+    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant, from the front", "front"), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
+    sizes: SIZES_APPAREL,
+    added: 3,
+  },
+  {
+    slug: "nomad-cap",
+    name: "Nomad Cap",
+    category: "accessories",
+    price: 190,
+    line: "Six panels of brushed twill and the camel, front and centre.",
+    story: "A structured cap with a curved brim, tonal stitching and an adjustable strap with a gunmetal buckle.",
+    fabric: ["Brushed cotton twill", "Six panels, structured front", "Adjustable strap, gunmetal buckle"],
+    fit: "One size, adjustable.",
+    care: ["Spot clean with a damp cloth", "Air dry on a rounded surface"],
+    colours: [
+      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.capFront, "The Nomad Cap in obsidian", "front"), s(PHOTO.capBack, "The back strap and buckle", "back")], stock: { "One size": 14 } },
+      { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.capSandFront, "The Nomad Cap in sand", "front")], stock: { "One size": 3 } },
+    ],
+    sizes: SIZES_ONE,
+    added: 6,
+  },
+  {
+    slug: "rib-beanie",
+    name: "Rib Beanie",
+    category: "accessories",
+    price: 160,
+    line: "Merino rib for cold desert nights, with the wordmark on the cuff.",
+    story: "Knitted from fine merino in a deep rib, with a folded cuff carrying the wordmark and a small camel.",
+    fabric: ["Extra-fine merino wool", "2 x 2 rib with a folded cuff", "Embroidered wordmark and camel"],
+    fit: "One size.",
+    care: ["Hand wash cold", "Dry flat"],
+    colours: [{ id: "sand", name: "Sand", hex: "#D9CCB0", shots: [s(PHOTO.beanieFront, "The Rib Beanie in sand", "front"), s(PHOTO.beanieFlat, "Folded, showing the knit and the cuff embroidery", "detail"), s(PHOTO.lookWoman, "Worn with the Sirocco Shell", "worn")], stock: { "One size": 9 } }],
+    sizes: SIZES_ONE,
+    added: 7,
+  },
+  {
+    slug: "caravan-pack",
+    name: "Caravan Pack",
+    category: "accessories",
+    price: 1150,
+    line: "Coated nylon and leather, a laptop sleeve, and nothing that rattles.",
+    story: "A 22-litre pack in matte coated nylon with black leather trim, a hidden front pocket, a padded sleeve for a 16-inch laptop and gunmetal hardware throughout.",
+    fabric: ["Matte coated nylon, water-resistant", "Black leather trim and grab handle", "Padded 16-inch laptop sleeve", "22 litres"],
+    fit: "48 x 31 x 15 cm.",
+    care: ["Wipe clean with a damp cloth", "Condition the leather twice a year"],
+    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.backpackFront, "The Caravan Pack, from the front", "front"), s(PHOTO.backpackAngle, "Three-quarter view showing the side zip and straps", "angle"), s(PHOTO.lookNight, "By a campfire under the stars", "worn")], stock: { "One size": 4 } }],
+    sizes: SIZES_ONE,
+    badge: "Few left",
+    added: 2,
+  },
+];
+
+export const bySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
+export const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
+export const FREE_SHIPPING = 750;
+
+/** Chest and length in centimetres, for the size guide. */
+export const SIZE_GUIDE = [
+  { size: "XS", chest: 104, length: 68, sleeve: 60 },
+  { size: "S", chest: 110, length: 70, sleeve: 62 },
+  { size: "M", chest: 116, length: 72, sleeve: 63 },
+  { size: "L", chest: 122, length: 74, sleeve: 64 },
+  { size: "XL", chest: 128, length: 76, sleeve: 65 },
+  { size: "XXL", chest: 134, length: 78, sleeve: 66 },
+];
+
+export const DELIVERY = [
+  { id: "standard", name: "Standard delivery, UAE", note: "2 to 3 working days", price: 0 },
+  { id: "express", name: "Express, Dubai and Abu Dhabi", note: "Next day, order by 6 pm", price: 45 },
+  { id: "gcc", name: "GCC delivery", note: "4 to 6 working days", price: 95 },
+];
+
+export const FAQ = [
+  { q: "Is DUNE a real brand?", a: "No. DUNE is a concept website designed and built by Zenith Dubai to show what a luxury fashion store can be. The brand, clothes, prices and stock are invented and the photographs are AI-generated. Nothing can be bought and no payment is taken." },
+  { q: "How does sizing run?", a: "Hoodies and tees are cut relaxed with a dropped shoulder; polos, jackets and pants are regular. Each product page has its own fit note and the size guide gives chest, length and sleeve in centimetres and inches." },
+  { q: "What does delivery cost?", a: "Standard delivery in the UAE would be free on every order, express delivery in Dubai and Abu Dhabi AED 45, and GCC delivery AED 95, free over AED 750." },
+  { q: "Can I return something?", a: "Within 30 days, unworn and with its tags, in the original box. Returns in the UAE would be collected from your door for free." },
+  { q: "How should I care for the embroidery?", a: "Wash inside out in cold water and never iron directly on the stitching. The embroidery is made to outlast the garment." },
+];

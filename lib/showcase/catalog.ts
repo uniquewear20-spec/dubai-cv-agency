@@ -481,4 +481,21 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_160802_0481758e-1b54-4e02-87ce-9978bd721697_min.webp",
     focus: "50% 45%",
   },
+{
+    slug: "dune",
+    name: "DUNE",
+    category: "ecommerce",
+    line: {
+      en: "A performance-luxury clothing label from the desert, with a full online store.",
+      fr: "Une marque de vêtements performance et luxe née du désert, avec une boutique en ligne complète.",
+      ar: "علامة ملابس فاخرة للأداء مستوحاة من الصحراء، مع متجر إلكتروني كامل.",
+    },
+    feature: {
+      en: "A scroll-driven WebGL film opens the site: DUNE rises behind the dunes like the sun, then the shop, bag, wishlist and checkout all work in the browser",
+      fr: "Un film WebGL piloté par le défilement ouvre le site : DUNE se lève derrière les dunes comme le soleil, puis boutique, panier, favoris et paiement fonctionnent dans le navigateur",
+      ar: "فيلم WebGL يتحرك مع التمرير يفتتح الموقع: تشرق DUNE خلف الكثبان كالشمس، ثم يعمل المتجر والسلة والمفضلة والدفع في المتصفح",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261211_225824_ec7d2120-f7bd-47d6-b639-dc995fbd9fc3_min.webp",
+    focus: "50% 40%",
+  },
 ];
