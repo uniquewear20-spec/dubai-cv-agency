@@ -1267,7 +1267,7 @@
     flex-direction: column;
     justify-content: flex-end;
     gap: 6px;
-    padding: 0 var(--pad) 22px;
+    padding: 0 var(--pad) 64px;
   }
   .mo-copy-top,
   .mo-word,

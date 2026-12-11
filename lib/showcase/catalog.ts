@@ -430,4 +430,55 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261130_002146_e0eeaa81-ae8d-44eb-a708-96c340a1180d_min.webp",
     focus: "60% 60%",
   },
+  {
+    slug: "terrazzo-teak",
+    name: "TERRAZZO & TEAK",
+    category: "architecture",
+    line: {
+      en: "An interior design studio in Al Quoz, working in terrazzo, teak and the colours of the coast.",
+      fr: "Un studio d'architecture intérieure à Al Quoz, en terrazzo, teck et couleurs de la côte.",
+      ar: "استوديو تصميم داخلي في القوز، يعمل بالتيرازو وخشب الساج وألوان الساحل.",
+    },
+    feature: {
+      en: "A three-question style quiz composes a material board and palette, then a budget estimate carries into the enquiry",
+      fr: "Un quiz de style en trois questions compose une planche de matières, puis une estimation de budget rejoint la demande",
+      ar: "اختبار أسلوب من ثلاثة أسئلة يركّب لوحة خامات وألوان، ثم ينتقل تقدير الميزانية إلى طلب المشروع",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_005717_9447f5ee-aa30-48c0-87a1-ed24d702f45b_min.webp",
+    focus: "50% 55%",
+  },
+  {
+    slug: "align",
+    name: "ALIGN",
+    category: "healthcare",
+    line: {
+      en: "Physiotherapy and sports rehab in a converted warehouse in Al Quoz.",
+      fr: "Kinésithérapie et rééducation sportive dans un entrepôt rénové d'Al Quoz.",
+      ar: "علاج طبيعي وإعادة تأهيل رياضي في مستودع مُحوَّل في القوز.",
+    },
+    feature: {
+      en: "Tap where it hurts on a body map; it suggests the first appointment and physio, lists when to see a doctor first, and shows free times",
+      fr: "Touchez la zone douloureuse : la première séance et le kiné suggérés, quand voir un médecin d'abord, et les créneaux libres",
+      ar: "اضغط على موضع الألم في خريطة الجسم فتقترح الموعد الأول والمعالج، وتوضح متى تزور الطبيب أولاً، وتعرض الأوقات المتاحة",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_014246_15d174ca-6533-43ad-a734-d4ac08f53733_min.webp",
+    focus: "50% 55%",
+  },
+  {
+    slug: "lantern-capital",
+    name: "LANTERN CAPITAL",
+    category: "professional",
+    line: {
+      en: "A family office in the DIFC for families whose wealth crosses borders.",
+      fr: "Un family office au DIFC pour les familles dont le patrimoine traverse les frontières.",
+      ar: "مكتب عائلي في مركز دبي المالي العالمي للعائلات التي تمتد ثرواتها عبر الحدود.",
+    },
+    feature: {
+      en: "A five-question risk profile lights a lantern as you answer and shows an illustrative allocation that carries into the meeting request",
+      fr: "Un profil de risque en cinq questions allume une lanterne et montre une allocation indicative reprise dans la demande de rendez-vous",
+      ar: "ملف للمخاطر من خمسة أسئلة يضيء فانوساً مع كل إجابة ويعرض توزيعاً توضيحياً ينتقل إلى طلب الاجتماع",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_160802_0481758e-1b54-4e02-87ce-9978bd721697_min.webp",
+    focus: "50% 45%",
+  },
 ];

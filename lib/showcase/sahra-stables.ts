@@ -22,14 +22,14 @@ export const MATERIALS = crop("hf_20261129_133711_17d5c256-ca3a-4c8f-9b63-7d3997
 
 export const FACTS = [
   { v: "18", u: "hectares", d: "of paddock, garden and desert edge" },
-  { v: "5", u: "bedrooms", d: "in a single-storey house of 1,150 m²" },
+  { v: "5", u: "bedrooms", d: "in a single-storey house of 720 m²" },
   { v: "12", u: "stables", d: "with two wash bays and a tack room" },
   { v: "60 × 30", u: "metres", d: "covered arena with a viewing gallery" },
 ];
 
 /** Places on the drone photograph (2720 x 1536), as percentages. */
 export const PLACES = [
-  { id: "house", name: "The house", x: 33, y: 52, img: IMG.great, alt: "The great room opening onto the veranda, with a long oak table and leather sofas", text: "A single-storey house of rammed earth and lime render, 1,150 m² under a deep timber veranda. Five bedrooms around a courtyard of ghaf and olive trees." },
+  { id: "house", name: "The house", x: 33, y: 52, img: IMG.great, alt: "The great room opening onto the veranda, with a long oak table and leather sofas", text: "A single-storey house of rammed earth and lime render, 720 m² under a deep timber veranda. Five bedrooms around a courtyard of ghaf and olive trees." },
   { id: "court", name: "The courtyard", x: 46, y: 66, img: IMG.court, alt: "A groom washing a grey horse in the courtyard beside an olive tree", text: "210 m² of shade between the house and the stable yard, planted with olives and ghaf. The horses come through on their way to the wash bays." },
   { id: "stables", name: "The stable block", x: 69, y: 54, img: IMG.stables, alt: "The stable aisle under rammed-earth arches, a chestnut horse looking out of its box", text: "Twelve boxes of four by four metres under tall arches that catch the north wind, with a tack room, a feed room and a groom's flat." },
   { id: "barn", name: "The shaded barn and arena", x: 66, y: 39, img: IMG.arena, alt: "A rider schooling a chestnut horse in the covered arena, light falling through the roof", text: "A long shade barn for turnout in summer, and beside it the covered arena of 60 by 30 metres, with a sand and fibre surface and a gallery for twenty." },

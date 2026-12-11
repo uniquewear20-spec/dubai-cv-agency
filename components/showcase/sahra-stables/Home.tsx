@@ -88,7 +88,7 @@ function HousePlan() {
     <section id="house" className="ss-house" aria-labelledby="ss-h-h">
       <Reveal className="ss-house-head">
         <h2 id="ss-h-h">The house</h2>
-        <p className="ss-lede">One storey, so every room opens onto the veranda or the courtyard. The rooms add up to {total} m², with the walls, halls and stores making 1,150 m² in all. Choose a room.</p>
+        <p className="ss-lede">One storey, so every room opens onto the veranda or the courtyard. The rooms come to {total} m²; with the halls, bathrooms and stores the house is 720 m². Choose a room.</p>
       </Reveal>
       <div className="ss-house-grid">
         <svg viewBox="0 0 1000 530" className="ss-floor" role="group" aria-label="Plan of the house">
