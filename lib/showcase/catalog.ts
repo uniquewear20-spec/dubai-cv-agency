@@ -294,4 +294,55 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_175650_15e55e59-2f1c-4ef9-83f2-6746e89100d5_min.webp",
     focus: "50% 60%",
   },
+  {
+    slug: "cloudline",
+    name: "CLOUDLINE",
+    category: "real-estate",
+    line: {
+      en: "Five villas of basalt and glass on a ridge of Jebel Jais, above the clouds.",
+      fr: "Cinq villas de basalte et de verre sur une crête du Jebel Jais, au-dessus des nuages.",
+      ar: "خمس فلل من البازلت والزجاج على قمة جبل جيس، فوق السحاب.",
+    },
+    feature: {
+      en: "Pick a plot on the ridge photograph, open each room on the two-level plan, and read the altimeter as you scroll down",
+      fr: "Choisissez une parcelle sur la photo de la crête, ouvrez chaque pièce sur le plan à deux niveaux, et suivez l'altimètre en défilant",
+      ar: "اختر قطعة على صورة القمة، وافتح كل غرفة على مخطط الطابقين، وتابع مقياس الارتفاع أثناء التمرير",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_143934_8767b6ed-6dee-4cde-914f-280923c435ec_min.webp",
+    focus: "50% 50%",
+  },
+  {
+    slug: "mews-22",
+    name: "Mews 22",
+    category: "real-estate",
+    line: {
+      en: "One cream mews house for sale on a cobbled lane in Mayfair, London.",
+      fr: "Une maison de mews crème à vendre dans une ruelle pavée de Mayfair, à Londres.",
+      ar: "منزل ميوز كريمي للبيع في زقاق مرصوف في مايفير، لندن.",
+    },
+    feature: {
+      en: "Open each room from a drawing of the front of the house, then test an offer on a real stamp duty calculator",
+      fr: "Ouvrez chaque pièce depuis un dessin de la façade, puis testez une offre avec un vrai calcul des droits de mutation",
+      ar: "افتح كل غرفة من رسم واجهة المنزل، ثم جرّب عرضاً على حاسبة حقيقية لضريبة الدمغة",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_151832_ceeec9db-15b3-4806-8c45-4ac5285a6089_min.webp",
+    focus: "50% 50%",
+  },
+  {
+    slug: "house-of-sadu",
+    name: "House of Sadu",
+    category: "ecommerce",
+    line: {
+      en: "A modern abaya house: every abaya edged with a band of hand-woven Sadu.",
+      fr: "Une maison d'abayas moderne : chaque abaya bordée d'une bande de Sadu tissée à la main.",
+      ar: "دار عبايات عصرية: كل عباية مزيّنة بشريط من السدو المنسوج يدوياً.",
+    },
+    feature: {
+      en: "Choose a fit and a length, fill the bag, apply an offer and pick delivery, then find your length with the size guide",
+      fr: "Choisissez une taille et une longueur, remplissez le panier, appliquez une offre et la livraison, puis trouvez votre longueur",
+      ar: "اختر المقاس والطول، واملأ الحقيبة، وطبّق العرض واختر التوصيل، ثم اعرف طولك من دليل المقاسات",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_001548_c6f2078f-2200-487f-a494-522cd21b6f98_min.webp",
+    focus: "55% 45%",
+  },
 ];

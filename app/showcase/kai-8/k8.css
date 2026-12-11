@@ -257,7 +257,7 @@
   position: absolute;
   left: var(--pad);
   bottom: clamp(36px, 9vh, 96px);
-  max-width: 620px;
+  max-width: 780px;
 }
 .k8-hero-kicker {
   color: var(--hinoki);
@@ -361,6 +361,7 @@
   height: 100vh;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   padding: clamp(84px, 11vh, 120px) 0 clamp(24px, 5vh, 56px);
 }
