@@ -382,7 +382,7 @@ export const CONCEPTS: Concept[] = [
   {
     slug: "salon-hala",
     name: "SALON HALA",
-    category: "ecommerce",
+    category: "beauty",
     line: {
       en: "A five-chair hair salon in Jumeirah, booked an hour at a time.",
       fr: "Un salon de coiffure de cinq fauteuils à Jumeirah, réservé une heure à la fois.",
@@ -395,5 +395,39 @@ export const CONCEPTS: Concept[] = [
     },
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_193442_1b07420d-05b7-4b4b-9eff-e4fba871e51f_min.webp",
     focus: "50% 35%",
+  },
+  {
+    slug: "sahra-stables",
+    name: "SAHRA STABLES ESTATE",
+    category: "real-estate",
+    line: {
+      en: "A private equestrian estate where the paddocks meet the dunes, offered for sale.",
+      fr: "Un domaine équestre privé où les paddocks rejoignent les dunes, à vendre.",
+      ar: "عزبة خيول خاصة حيث تلتقي المراعي بالكثبان، معروضة للبيع.",
+    },
+    feature: {
+      en: "Explore the estate from the air, open the rooms on the house plan, then plan a visit with a ride on the dunes",
+      fr: "Explorez le domaine vu du ciel, ouvrez les pièces du plan, puis organisez une visite à cheval dans les dunes",
+      ar: "استكشف العزبة من الجو، وافتح الغرف على مخطط المنزل، ثم خطط لزيارة مع ركوب الخيل في الكثبان",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_181534_3f8d98a8-5b05-4a13-a9ba-c14d7956a74c_min.webp",
+    focus: "50% 60%",
+  },
+  {
+    slug: "seven-knots",
+    name: "SEVEN KNOTS",
+    category: "travel",
+    line: {
+      en: "Day and overnight yacht charters in the islands off Abu Dhabi.",
+      fr: "Location de yachts à la journée ou pour la nuit, dans les îles au large d'Abou Dhabi.",
+      ar: "رحلات يخوت ليوم أو لليلة بين الجزر قبالة أبوظبي.",
+    },
+    feature: {
+      en: "Tap stops on a sea chart and the planner works out distance, time at seven knots and a quote with fuel, extras and VAT",
+      fr: "Touchez les escales sur une carte marine : distance, durée à sept nœuds et devis avec carburant, options et TVA",
+      ar: "اختر محطات على خريطة بحرية فيحسب المخطط المسافة والوقت بسرعة سبع عقد وعرض سعر يشمل الوقود والإضافات والضريبة",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261130_002146_e0eeaa81-ae8d-44eb-a708-96c340a1180d_min.webp",
+    focus: "60% 60%",
   },
 ];
