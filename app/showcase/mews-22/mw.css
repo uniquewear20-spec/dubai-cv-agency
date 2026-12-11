@@ -46,10 +46,10 @@
 .mw h3 {
   font-size: 24px;
 }
-.mw p {
+.mw :where(p) {
   margin: 0;
 }
-.mw a {
+.mw :where(a) {
   color: inherit;
 }
 .mw :focus-visible {
@@ -629,6 +629,9 @@
   gap: clamp(24px, 5vw, 80px);
   padding: clamp(70px, 9vw, 130px) var(--pad);
   background: var(--lilac-soft);
+}
+.mw-viewing-pick {
+  min-width: 0;
 }
 .mw-viewing-pick > p {
   margin: 16px 0 24px;

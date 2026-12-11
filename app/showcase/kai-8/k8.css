@@ -46,10 +46,10 @@
   font-size: clamp(34px, 4.6vw, 64px);
   line-height: 1.04;
 }
-.k8 p {
+.k8 :where(p) {
   margin: 0;
 }
-.k8 a {
+.k8 :where(a) {
   color: inherit;
 }
 .k8 :focus-visible {
@@ -629,6 +629,9 @@
   grid-template-columns: 1fr minmax(300px, 380px);
   gap: clamp(24px, 4vw, 56px);
   align-items: start;
+}
+.k8-seats-pick {
+  min-width: 0;
 }
 .k8 fieldset {
   border: 0;

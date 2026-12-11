@@ -49,10 +49,10 @@
   font-size: 22px;
   font-weight: 600;
 }
-.cl p {
+.cl :where(p) {
   margin: 0;
 }
-.cl a {
+.cl :where(a) {
   color: inherit;
 }
 .cl :focus-visible {
@@ -130,9 +130,14 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 16px var(--pad);
+  padding: 16px var(--pad) 28px;
   color: var(--cloud);
-  mix-blend-mode: difference;
+  background: linear-gradient(180deg, rgba(20, 22, 24, 0.5), rgba(20, 22, 24, 0));
+  transition: background 0.3s;
+}
+.cl-bar.is-solid {
+  padding-bottom: 16px;
+  background: var(--basalt);
 }
 .cl-logo {
   display: inline-flex;

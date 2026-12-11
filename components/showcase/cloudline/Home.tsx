@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
+import { useReveal, useScrolledPast } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { AROUND, FAQ, IMG, MATERIALS, MATERIAL_TEXT, PLOTS, ROOMS_LIST, SECTIONS, SPECS, aed, statusLabel, type Plot, type Room } from "@/lib/showcase/cloudline";
 
@@ -81,8 +81,9 @@ function Altimeter() {
 }
 
 function Bar() {
+  const solid = useScrolledPast(0.85);
   return (
-    <header className="cl-bar">
+    <header className={`cl-bar${solid ? " is-solid" : ""}`}>
       <a href="#top" className="cl-logo" aria-label="CLOUDLINE, back to the top">
         <Mark />
         <span>CLOUDLINE</span>

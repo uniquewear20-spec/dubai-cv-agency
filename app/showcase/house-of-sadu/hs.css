@@ -41,10 +41,10 @@
 .hs h2 {
   font-size: clamp(40px, 5vw, 76px);
 }
-.hs p {
+.hs :where(p) {
   margin: 0;
 }
-.hs a {
+.hs :where(a) {
   color: inherit;
 }
 .hs :focus-visible {

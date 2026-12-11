@@ -46,10 +46,10 @@
   font-size: clamp(44px, 6vw, 92px);
   color: var(--sea);
 }
-.tt p {
+.tt :where(p) {
   margin: 0;
 }
-.tt a {
+.tt :where(a) {
   color: inherit;
 }
 .tt :focus-visible {
@@ -229,7 +229,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15, 53, 80, 0.55) 0%, rgba(15, 53, 80, 0) 45%), linear-gradient(0deg, rgba(15, 53, 80, 0.55) 0%, rgba(15, 53, 80, 0) 40%);
+  background: linear-gradient(90deg, rgba(15, 53, 80, 0.6) 0%, rgba(15, 53, 80, 0) 55%), linear-gradient(180deg, rgba(15, 53, 80, 0.5) 0%, rgba(15, 53, 80, 0) 45%), linear-gradient(0deg, rgba(15, 53, 80, 0.55) 0%, rgba(15, 53, 80, 0) 40%);
 }
 .tt-hero-copy {
   position: absolute;
@@ -486,7 +486,7 @@
 }
 .tt-menu-list li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 16px;
   align-items: center;
   padding: 16px 8px;
@@ -529,9 +529,7 @@
 .tt-dish-price {
   font: 800 26px/1 var(--display);
 }
-.tt-menu-list li:not(:has(.tt-dish-thumb)) {
-  grid-template-columns: 1fr auto;
-}
+
 .tt-menu-photo {
   position: sticky;
   top: 90px;
@@ -679,6 +677,9 @@
   grid-template-columns: 1fr minmax(300px, 360px);
   gap: clamp(24px, 4vw, 56px);
   align-items: start;
+}
+.tt-book-form {
+  min-width: 0;
 }
 .tt fieldset {
   border: 0;
@@ -1155,6 +1156,9 @@
   }
   .tt-dish-thumb {
     display: block;
+  }
+  .tt-menu-list li:has(.tt-dish-thumb) {
+    grid-template-columns: auto 1fr auto;
   }
   .tt-kitchen-b {
     margin-top: 0;
