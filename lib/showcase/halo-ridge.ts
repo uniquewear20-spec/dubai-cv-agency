@@ -311,6 +311,7 @@ export const UI2 = {
   all: { en: "All", ar: "الكل" },
   onlyFree: { en: "Available only", ar: "المتاح فقط" },
   plot: { en: "Plot", ar: "القطعة" },
+  villa: { en: "Villa", ar: "الفيلا" },
   phase: { en: "Phase", ar: "المرحلة" },
   price: { en: "From", ar: "ابتداءً من" },
   status: { available: { en: "Available", ar: "متاحة" }, reserved: { en: "Reserved", ar: "محجوزة" }, sold: { en: "Sold", ar: "مباعة" } },

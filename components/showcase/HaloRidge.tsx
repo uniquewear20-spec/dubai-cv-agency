@@ -686,7 +686,7 @@ function Availability({ lang, onAsk }: { lang: Lang; onAsk: (plot: string) => vo
         <thead>
           <tr>
             <th scope="col">{UI2.plot[lang]}</th>
-            <th scope="col">{UI.interest[lang]}</th>
+            <th scope="col">{UI2.villa[lang]}</th>
             <th scope="col">{UI2.phase[lang]}</th>
             <th scope="col">{UI2.price[lang]}</th>
             <th scope="col">
