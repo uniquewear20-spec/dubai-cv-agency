@@ -74,6 +74,8 @@ export type Product = {
   line: string;
   story: string;
   fabric: string[];
+  /** Proposed specification, grouped. Not verified: DUNE is a concept and nothing has been produced. */
+  spec: { title: string; items: string[] }[];
   fit: string;
   care: string[];
   colours: Colour[];
@@ -93,10 +95,16 @@ export const PRODUCTS: Product[] = [
     line: "The one we were built on: 480 gsm fleece, a two-ply hood and the camel on the chest.",
     story: "Cut long in the body and dropped at the shoulder, with a hood lined in the same fleece so it holds its shape in the wind. The camel is embroidered on the chest in parchment thread; the same mark runs large across the back.",
     fabric: ["480 gsm organic cotton fleece, brushed inside", "Two-ply hood, flat drawcords with gunmetal tips", "Flatlock seams, ribbed cuffs and hem", "Embroidered camel and wordmark, 11,000 stitches"],
+    spec: [
+      { title: "Fabric", items: ["480 gsm heavyweight organic cotton fleece, brushed inside", "Pre-shrunk and enzyme-washed for a soft hand from the first wear"] },
+      { title: "Construction", items: ["Flatlock side and sleeve seams, coverstitched hems", "Double-layer hood that holds its shape in the wind", "Kangaroo pocket with a hidden zip pocket for a phone"] },
+      { title: "Trims", items: ["2 x 2 rib cuffs and hem with 5% elastane for recovery", "Flat 12 mm drawcords with matte espresso metal tips"] },
+      { title: "Embroidery", items: ["Master camel, 7 cm on the left chest, raised cream satin stitch"] },
+    ],
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in obsidian, from the front", "front"), s(PHOTO.hoodieBack, "The back, with the large embroidered camel and wordmark", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.camelMacro, "Close-up of the camel embroidery on the fleece", "detail"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in espresso, from the front", "front"), s(PHOTO.hoodieBack, "The back, with the large embroidered camel and wordmark", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.camelMacro, "Close-up of the camel embroidery on the fleece", "detail"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
       { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.hoodieSandFront, "The Ridge Hoodie in sand, from the front", "front"), s(PHOTO.lookSandSet, "The sand hoodie and joggers worn in the mountains", "worn")], stock: { XS: 0, S: 5, M: 7, L: 6, XL: 2, XXL: 0 } },
     ],
     sizes: SIZES_APPAREL,
@@ -111,6 +119,11 @@ export const PRODUCTS: Product[] = [
     line: "Heavy, garment-dyed jersey that softens with every wash.",
     story: "A 260 gsm jersey dyed after it is sewn, so every tee comes out a slightly different charcoal. The camel sits centred on the chest, a little larger than on the hoodie.",
     fabric: ["260 gsm organic cotton jersey, garment-dyed", "Ribbed crew neck, double-needle hems", "Embroidered camel and wordmark"],
+    spec: [
+      { title: "Fabric", items: ["260 gsm compact combed cotton jersey, garment-dyed"] },
+      { title: "Construction", items: ["Side-seamed body that keeps its shape after washing", "2.2 cm rib collar with a taped neck", "Double-needle sleeve and body hems"] },
+      { title: "Embroidery", items: ["Master camel and wordmark, centre chest"] },
+    ],
     fit: "Relaxed with a dropped shoulder.",
     care: ["Wash cold with dark colours", "Line dry", "Do not tumble dry"],
     colours: [{ id: "charcoal", name: "Charcoal", hex: "#2E2C2A", shots: [s(PHOTO.teeFront, "The Caravan Tee in charcoal, from the front", "front"), s(PHOTO.teeAngle, "Three-quarter view of the tee", "angle"), s(PHOTO.lookTee, "Worn against a sandstone wall in late sun", "worn")], stock: { XS: 6, S: 10, M: 3, L: 9, XL: 7, XXL: 4 } }],
@@ -125,11 +138,16 @@ export const PRODUCTS: Product[] = [
     line: "Cotton piqué with a short zip placket and tipping you only notice up close.",
     story: "A polo for the hours after the trail: breathable piqué, a zip instead of buttons, thin tipping at the collar and cuffs, and the camel worked large across the back.",
     fabric: ["220 gsm cotton piqué", "Short zip placket with a gunmetal pull", "Tipped collar and cuffs", "Embroidered camel, front and back"],
+    spec: [
+      { title: "Fabric", items: ["230 gsm mercerised cotton piqué with a soft sheen"] },
+      { title: "Construction", items: ["Knitted collar and cuffs with a fine contrast tip", "Short zip placket with a custom metal puller", "Split side hem, longer at the back"] },
+      { title: "Embroidery", items: ["Camel on the left chest; large camel across the back"] },
+    ],
     fit: "Regular. True to size.",
     care: ["Wash at 30°C", "Dry flat", "Warm iron, avoiding the embroidery"],
     colours: [
       { id: "sand", name: "Sand", hex: "#D6C8AA", shots: [s(PHOTO.poloFront, "The Oasis Polo in sand, from the front", "front"), s(PHOTO.poloBack, "The back of the sand polo with the large camel", "back"), s(PHOTO.lookPoloBack, "Worn, facing the mountains at dusk", "worn")], stock: { XS: 2, S: 6, M: 9, L: 8, XL: 3, XXL: 1 } },
-      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.poloBlackFront, "The Oasis Polo in obsidian, from the front", "front")], stock: { XS: 4, S: 7, M: 0, L: 5, XL: 6, XXL: 2 } },
+      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.poloBlackFront, "The Oasis Polo in espresso, from the front", "front")], stock: { XS: 4, S: 7, M: 0, L: 5, XL: 6, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     added: 4,
@@ -142,9 +160,14 @@ export const PRODUCTS: Product[] = [
     line: "A softshell for wind and blown sand, with a collar that zips to the chin.",
     story: "Named for the hot wind that crosses the desert. A three-layer softshell that stops wind and sheds light rain, with a high stand collar, a two-way zip and articulated sleeves that stay put when you climb.",
     fabric: ["Three-layer softshell: windproof, water-repellent, breathable", "Two-way front zip with a storm flap", "Two vertical zip pockets, elasticated cuffs", "Embroidered wordmark, chest camel and sleeve camel"],
+    spec: [
+      { title: "Fabric", items: ["3-layer ripstop shell with a breathable membrane", "Proposed targets: 20,000 mm water column and 15,000 g/m²/24 h breathability. Not tested."] },
+      { title: "Construction", items: ["Fully taped seams and water-resistant zips", "Adjustable hood with a stiffened brim; underarm vents", "Articulated sleeves, adjustable cuffs and a drawcord hem"] },
+      { title: "Embroidery", items: ["Wordmark on the chest, camel on the sleeve"] },
+    ],
     fit: "Regular, with room for a hoodie underneath.",
     care: ["Wash cold on a gentle cycle", "Do not use fabric softener", "Tumble dry low to refresh the water repellency"],
-    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.jacketFront, "The Sirocco Shell, from the front", "front"), s(PHOTO.jacketAngle, "Three-quarter view showing the sleeve camel", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
+    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.jacketFront, "The Sirocco Shell, from the front", "front"), s(PHOTO.jacketAngle, "Three-quarter view showing the sleeve camel", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
     sizes: SIZES_APPAREL,
     badge: "New",
     added: 0,
@@ -157,9 +180,14 @@ export const PRODUCTS: Product[] = [
     line: "Technical twill, cargo pockets that close, and cuffs that keep the sand out.",
     story: "A tapered cargo in cotton-nylon twill with bellowed thigh pockets, an articulated knee and ribbed cuffs at the ankle. The camel sits on the left pocket.",
     fabric: ["Cotton-nylon technical twill with stretch", "Elastic waist with a flat drawcord", "Bellowed cargo pockets with flaps", "Articulated knee, ribbed ankle cuffs"],
+    spec: [
+      { title: "Fabric", items: ["4-way stretch cotton-nylon twill with a water-repellent finish"] },
+      { title: "Construction", items: ["Articulated knees and a gusseted crotch for climbing", "Bellowed cargo pockets with magnetic flap closures", "Elastic waist with an inner drawcord; ankle cuffs with toggles"] },
+      { title: "Embroidery", items: ["Camel on the left cargo pocket"] },
+    ],
     fit: "Tapered. True to size.",
     care: ["Wash cold, inside out", "Line dry", "Cool iron if needed"],
-    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant, from the front", "front"), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
+    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant, from the front", "front"), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
     sizes: SIZES_APPAREL,
     added: 3,
   },
@@ -171,10 +199,15 @@ export const PRODUCTS: Product[] = [
     line: "Six panels of brushed twill and the camel, front and centre.",
     story: "A structured cap with a curved brim, tonal stitching and an adjustable strap with a gunmetal buckle.",
     fabric: ["Brushed cotton twill", "Six panels, structured front", "Adjustable strap, gunmetal buckle"],
+    spec: [
+      { title: "Fabric", items: ["Brushed heavyweight cotton twill, six panels"] },
+      { title: "Construction", items: ["Structured front with embroidered eyelets", "Cotton sweatband that wicks moisture", "Leather strap with a gunmetal clasp"] },
+      { title: "Embroidery", items: ["Master camel, centre front"] },
+    ],
     fit: "One size, adjustable.",
     care: ["Spot clean with a damp cloth", "Air dry on a rounded surface"],
     colours: [
-      { id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.capFront, "The Nomad Cap in obsidian", "front"), s(PHOTO.capBack, "The back strap and buckle", "back")], stock: { "One size": 14 } },
+      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.capFront, "The Nomad Cap in espresso", "front"), s(PHOTO.capBack, "The back strap and buckle", "back")], stock: { "One size": 14 } },
       { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.capSandFront, "The Nomad Cap in sand", "front")], stock: { "One size": 3 } },
     ],
     sizes: SIZES_ONE,
@@ -188,6 +221,11 @@ export const PRODUCTS: Product[] = [
     line: "Merino rib for cold desert nights, with the wordmark on the cuff.",
     story: "Knitted from fine merino in a deep rib, with a folded cuff carrying the wordmark and a small camel.",
     fabric: ["Extra-fine merino wool", "2 x 2 rib with a folded cuff", "Embroidered wordmark and camel"],
+    spec: [
+      { title: "Fabric", items: ["Extra-fine merino and cashmere blend, proposed 90/10"] },
+      { title: "Construction", items: ["2 x 2 rib with a double-layer folded cuff"] },
+      { title: "Embroidery", items: ["Camel and wordmark on the cuff"] },
+    ],
     fit: "One size.",
     care: ["Hand wash cold", "Dry flat"],
     colours: [{ id: "sand", name: "Sand", hex: "#D9CCB0", shots: [s(PHOTO.beanieFront, "The Rib Beanie in sand", "front"), s(PHOTO.beanieFlat, "Folded, showing the knit and the cuff embroidery", "detail"), s(PHOTO.lookWoman, "Worn with the Sirocco Shell", "worn")], stock: { "One size": 9 } }],
@@ -200,11 +238,16 @@ export const PRODUCTS: Product[] = [
     category: "accessories",
     price: 1150,
     line: "Coated nylon and leather, a laptop sleeve, and nothing that rattles.",
-    story: "A 22-litre pack in matte coated nylon with black leather trim, a hidden front pocket, a padded sleeve for a 16-inch laptop and gunmetal hardware throughout.",
-    fabric: ["Matte coated nylon, water-resistant", "Black leather trim and grab handle", "Padded 16-inch laptop sleeve", "22 litres"],
+    story: "A 22-litre pack in matte coated nylon with espresso leather trim, a hidden front pocket, a padded sleeve for a 16-inch laptop and gunmetal hardware throughout.",
+    fabric: ["Matte coated nylon, water-resistant", "Espresso leather trim and grab handle", "Padded 16-inch laptop sleeve", "22 litres"],
+    spec: [
+      { title: "Fabric", items: ["20-litre body in 1000D coated ballistic nylon", "Full-grain leather trims and grab handle"] },
+      { title: "Construction", items: ["Padded sleeve for a 16-inch laptop and a quick-access top pocket", "Water-resistant zips; luggage pass-through on the back"] },
+      { title: "Embroidery", items: ["Master camel on the front panel"] },
+    ],
     fit: "48 x 31 x 15 cm.",
     care: ["Wipe clean with a damp cloth", "Condition the leather twice a year"],
-    colours: [{ id: "black", name: "Obsidian", hex: "#141414", shots: [s(PHOTO.backpackFront, "The Caravan Pack, from the front", "front"), s(PHOTO.backpackAngle, "Three-quarter view showing the side zip and straps", "angle"), s(PHOTO.lookNight, "By a campfire under the stars", "worn")], stock: { "One size": 4 } }],
+    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.backpackFront, "The Caravan Pack, from the front", "front"), s(PHOTO.backpackAngle, "Three-quarter view showing the side zip and straps", "angle"), s(PHOTO.lookNight, "By a campfire under the stars", "worn")], stock: { "One size": 4 } }],
     sizes: SIZES_ONE,
     badge: "Few left",
     added: 2,
@@ -229,6 +272,17 @@ export const DELIVERY = [
   { id: "standard", name: "Standard delivery, UAE", note: "2 to 3 working days", price: 0 },
   { id: "express", name: "Express, Dubai and Abu Dhabi", note: "Next day, order by 6 pm", price: 45 },
   { id: "gcc", name: "GCC delivery", note: "4 to 6 working days", price: 95 },
+];
+
+/** Shown with every specification: these are design proposals for a concept, not production data. */
+export const SPEC_NOTE = "Proposed specification for a concept brand. DUNE has not produced, tested or certified any garment; weights, fabrics and performance figures are design targets only.";
+
+/** What every DUNE piece shares, so the collection reads as one. */
+export const DESIGN_LANGUAGE = [
+  { name: "One camel", text: "The emblem comes from a single master file, traced from the original embroidered patch. Same proportions, same cream satin stitch, same placement rules on every piece." },
+  { name: "The horizon line", text: "A two-millimetre honey tipping where a collar, cuff or neck tape meets the body: the line the camel walks along, carried into the clothes." },
+  { name: "Espresso hardware", text: "Drawcord tips, zip pullers and clasps in matte espresso metal, cast with a small notch the width of the horizon line." },
+  { name: "Colours of the dunes", text: "Espresso, cocoa, caramel and sand, dyed to sit together, so any two pieces from the collection can be worn as a set." },
 ];
 
 export const FAQ = [
