@@ -379,4 +379,21 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_170735_b28313ac-3f16-4183-9001-b5a8a65a9b6e_min.webp",
     focus: "45% 30%",
   },
+  {
+    slug: "salon-hala",
+    name: "SALON HALA",
+    category: "ecommerce",
+    line: {
+      en: "A five-chair hair salon in Jumeirah, booked an hour at a time.",
+      fr: "Un salon de coiffure de cinq fauteuils à Jumeirah, réservé une heure à la fois.",
+      ar: "صالون شعر من خمسة كراسٍ في جميرا، يُحجز ساعةً كاملة في كل مرة.",
+    },
+    feature: {
+      en: "Book by service, hair length and stylist, see the free times in that diary, and set products aside to collect",
+      fr: "Réservez par prestation, longueur et coiffeuse, voyez les créneaux libres et mettez des produits de côté",
+      ar: "احجز حسب الخدمة وطول الشعر والمصففة، وشاهد الأوقات المتاحة، واحجز منتجات لتستلمها",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_193442_1b07420d-05b7-4b4b-9eff-e4fba871e51f_min.webp",
+    focus: "50% 35%",
+  },
 ];

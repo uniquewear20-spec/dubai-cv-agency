@@ -373,7 +373,6 @@
   display: grid;
   place-items: center;
   padding: var(--pad);
-  clip-path: circle(var(--ir, 0px) at var(--ix, 50%) var(--iy, 50%));
   opacity: var(--io, 0);
   pointer-events: none;
   background: var(--iris);

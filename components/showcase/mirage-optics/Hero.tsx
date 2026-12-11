@@ -3,7 +3,7 @@
 // MIRAGE OPTICS hero. Her lenses were traced from the photograph, so the tint you pick is painted into
 // them: layers blended over the photo inside the lens shapes (colour, a mirror sheen, the sky they
 // reflect). A glint in the lenses follows the pointer, the distant dunes shimmer in the heat, and
-// scrolling pushes the camera into her lens until it fills the screen. Motion stops for reduced
+// scrolling pushes the camera into her lens until it fills the screen, then into its colour. Motion stops for reduced
 // motion. One rAF loop writes CSS variables and a transform; nothing re-renders per frame.
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
@@ -50,12 +50,11 @@ export function Hero({ tint, onTint }: { tint: TryId; onTint: (id: TryId) => voi
     let raf = 0;
     let live = true;
     let tx = 0, ty = 0, mx = 0, my = 0;
-    let g = { lx: 0, ly: 0, lr: 0, w: 1, h: 1, top: 0 };
+    let g = { lx: 0, ly: 0, w: 1, h: 1, top: 0 };
     const measure = () => {
       g = {
         lx: sc.offsetLeft + sc.offsetWidth * HERO.lens.cx,
         ly: sc.offsetTop + sc.offsetHeight * HERO.lens.cy,
-        lr: sc.offsetWidth * HERO.lens.r,
         w: p.clientWidth,
         h: p.clientHeight,
         top: parseFloat(getComputedStyle(p).top) || 0,
@@ -71,23 +70,20 @@ export function Hero({ tint, onTint }: { tint: TryId; onTint: (id: TryId) => voi
       const prog = still.matches ? 0 : Math.min(1, Math.max(0, (g.top - r.top) / Math.max(1, r.height - g.h)));
       mx += (tx - mx) * 0.1;
       my += (ty - my) * 0.1;
+      // Zoom exponentially, so the push feels even, and centre the lens early: by the time the lens
+      // fills the screen the photo crossfades into the colour of the lens.
       const z = ease(0, 0.66, prog);
-      const scale = 1 + 3.2 * z * z;
-      const dx = (g.w / 2 - g.lx) * z - mx * 10 * (1 - z);
-      const dy = (g.h / 2 - g.ly) * z - my * 6 * (1 - z);
+      const c = ease(0, 0.42, prog);
+      const scale = Math.pow(18, z);
+      const dx = (g.w / 2 - g.lx) * c - mx * 10 * (1 - z);
+      const dy = (g.h / 2 - g.ly) * c - my * 6 * (1 - z);
       sc.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-      const open = ease(0.42, 0.9, prog);
-      const cx = g.lx + (g.w / 2 - g.lx) * z;
-      const cy = g.ly + (g.h / 2 - g.ly) * z;
       const set = (k: string, v: string) => p.style.setProperty(k, v);
       set("--p", prog.toFixed(4));
       set("--mx", mx.toFixed(3));
       set("--my", my.toFixed(3));
-      set("--ix", `${cx.toFixed(1)}px`);
-      set("--iy", `${cy.toFixed(1)}px`);
-      set("--ir", `${(g.lr * scale * 0.94 + open * Math.hypot(g.w, g.h)).toFixed(1)}px`);
-      set("--io", ease(0.3, 0.5, prog).toFixed(3));
-      set("--it", ease(0.72, 0.92, prog).toFixed(3));
+      set("--io", ease(0.48, 0.66, prog).toFixed(3));
+      set("--it", ease(0.7, 0.88, prog).toFixed(3));
       if (live && (Math.abs(tx - mx) > 0.002 || Math.abs(ty - my) > 0.002)) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
