@@ -1237,8 +1237,25 @@
   .k8-hero-tall {
     display: block !important;
   }
+  .k8-hero {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .k8-hero-media {
+    position: relative;
+    height: 66svh;
+  }
+  .k8-hero-tall {
+    object-position: 50% 75%;
+  }
   .k8-hero-lights {
-    background: linear-gradient(0deg, rgba(26, 20, 15, 0.95) 0%, rgba(26, 20, 15, 0.5) 45%, rgba(26, 20, 15, 0) 70%);
+    background: linear-gradient(0deg, var(--lacquer) 0%, rgba(26, 20, 15, 0) 30%);
+  }
+  .k8-hero-copy {
+    position: static;
+    padding: 8px var(--pad) 56px;
   }
   .k8-evening-grid,
   .k8-counter-copy,
