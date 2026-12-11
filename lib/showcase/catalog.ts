@@ -345,4 +345,38 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_001548_c6f2078f-2200-487f-a494-522cd21b6f98_min.webp",
     focus: "55% 45%",
   },
+  {
+    slug: "luma-gold",
+    name: "LUMA GOLD",
+    category: "ecommerce",
+    line: {
+      en: "Fine jewellery in 22k gold and Gulf pearls, priced by weight like the gold souk.",
+      fr: "Bijoux en or 22 carats et perles du Golfe, vendus au poids comme au souk de l'or.",
+      ar: "مجوهرات راقية من الذهب عيار 22 ولؤلؤ الخليج، تُسعَّر بالوزن كما في سوق الذهب.",
+    },
+    feature: {
+      en: "Build a ring that is drawn and priced as you choose its form, gold, stone, size and engraving",
+      fr: "Composez une bague dessinée et chiffrée à mesure que vous choisissez forme, or, pierre, taille et gravure",
+      ar: "صمّم خاتماً يُرسم ويُسعَّر وأنت تختار شكله وذهبه وحجره ومقاسه ونقشه",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_171621_d7c0851a-82a4-4c95-bf98-6b7d94b9012a_min.webp",
+    focus: "55% 55%",
+  },
+  {
+    slug: "mirage-optics",
+    name: "MIRAGE OPTICS",
+    category: "ecommerce",
+    line: {
+      en: "Sunglasses in tortoiseshell and gold, made by hand for desert light.",
+      fr: "Lunettes de soleil en écaille et or, faites main pour la lumière du désert.",
+      ar: "نظارات شمسية من صدف السلحفاة والذهب، مصنوعة يدوياً لضوء الصحراء.",
+    },
+    feature: {
+      en: "Try four lens tints on the model in the hero, then scroll into her lens; build your own pair in the lens studio",
+      fr: "Essayez quatre teintes de verres sur le mannequin, puis plongez dans son verre ; composez votre paire dans l'atelier des verres",
+      ar: "جرّب أربعة ألوان للعدسات على العارضة، ثم انزل داخل عدستها؛ وصمّم نظارتك في استوديو العدسات",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_170735_b28313ac-3f16-4183-9001-b5a8a65a9b6e_min.webp",
+    focus: "45% 30%",
+  },
 ];
