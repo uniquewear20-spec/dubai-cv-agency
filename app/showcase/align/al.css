@@ -697,6 +697,9 @@
 }
 
 @media (max-width: 960px) {
+  .al-hero-copy {
+    padding-bottom: 72px;
+  }
   .al-bar nav {
     display: none;
   }

@@ -828,6 +828,9 @@
   }
 }
 @media (max-width: 900px) {
+  .sh-hero {
+    padding-bottom: 72px;
+  }
   .sh-bar nav {
     display: none;
   }

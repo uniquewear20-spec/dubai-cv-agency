@@ -54,7 +54,7 @@ function free(who: PhysioId, day: string, wd: number, mins: number) {
   const out: number[] = [];
   for (let t = 8 * 60; t + mins <= 20 * 60; t += 30) {
     const slot = (t - 480) / 30;
-    if ((h >> slot % 24) & 1 && slot % 3 !== 0) continue;
+    if ((h >> (slot % 24)) & 1) continue;
     out.push(t);
   }
   return out;

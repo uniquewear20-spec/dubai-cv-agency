@@ -742,6 +742,9 @@
 }
 
 @media (max-width: 960px) {
+  .tt2-hero-copy {
+    bottom: 60px;
+  }
   .tt2-bar nav {
     display: none;
   }

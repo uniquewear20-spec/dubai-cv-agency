@@ -770,6 +770,9 @@
 }
 
 @media (max-width: 960px) {
+  .ss-hero-copy {
+    bottom: 64px;
+  }
   .ss-bar nav {
     display: none;
   }
