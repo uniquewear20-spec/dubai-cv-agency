@@ -162,6 +162,10 @@ export const UI = {
     contactTitle: "Talk to KHAYYAL",
     contactIntro: "KHAYYAL is fictional, so a message here reaches Zenith Dubai, who designed and built this website.",
     faqTitle: "Questions",
+    ownTitle: "Owning one",
+    ownLead: "Ninety-nine owners a year means we can know every one of them by name.",
+    roadsTitle: "Three roads worth the fuel",
+    roadsLead: "Drives we would take a KHAYYAL on, from the Al Quoz showroom. Times are rough, by car, outside the rush hour.",
     footer: "KHAYYAL is a fictional marque. Figures, prices and photographs are illustrative and AI-generated for this concept.",
     footerBy: "Concept, design and build by Zenith Dubai",
     backToGallery: "All concept websites",
@@ -230,6 +234,10 @@ export const UI = {
     contactTitle: "تحدّث إلى خيّال",
     contactIntro: "خيّال علامة خيالية، لذلك تصل رسالتك هنا إلى زينيث دبي التي صمّمت هذا الموقع وبنته.",
     faqTitle: "أسئلة",
+    ownTitle: "اقتناء خيّال",
+    ownLead: "تسعة وتسعون مالكًا في السنة يعني أننا نعرف كل واحد منهم باسمه.",
+    roadsTitle: "ثلاث طرق تستحق الوقود",
+    roadsLead: "رحلات نأخذ فيها خيّال انطلاقًا من صالة القوز. الأوقات تقريبية بالسيارة خارج أوقات الذروة.",
     footer: "خيّال علامة خيالية. الأرقام والأسعار والصور توضيحية ومولّدة بالذكاء الاصطناعي لهذا التصور.",
     footerBy: "الفكرة والتصميم والتنفيذ: زينيث دبي",
     backToGallery: "كل المواقع التجريبية",
@@ -254,3 +262,18 @@ export const UI = {
   },
 };
 export type UIStrings = (typeof UI)["en"];
+
+/* ───────── ownership and roads ───────── */
+
+export const OWNING: { t: L; d: L }[] = [
+  { t: { en: "Five years, any distance", ar: "خمس سنوات، دون حد للمسافة" }, d: { en: "The warranty covers the whole car for five years, however far you drive it.", ar: "يغطي الضمان السيارة كلها خمس سنوات، مهما بلغت المسافة." } },
+  { t: { en: "Serviced at home", ar: "صيانة في منزلك" }, d: { en: "A technician comes to you anywhere in the UAE, with a loan car if it has to go to the workshop.", ar: "يأتيك فني في أي مكان في الإمارات، مع سيارة بديلة إن احتاجت سيارتك إلى الورشة." } },
+  { t: { en: "Fourteen weeks", ar: "أربعة عشر أسبوعًا" }, d: { en: "From your build slot to the keys, with photographs from the workshop every fortnight.", ar: "من موعد البناء حتى المفاتيح، مع صور من الورشة كل أسبوعين." } },
+  { t: { en: "A collection day", ar: "يوم الاستلام" }, d: { en: "You collect the car in Al Quoz, then drive the first hundred kilometres with one of the engineers.", ar: "تستلم سيارتك في القوز، ثم تقود أول مئة كيلومتر مع أحد المهندسين." } },
+];
+
+export const ROADS: { name: L; time: L; note: L }[] = [
+  { name: { en: "Jebel Jais, Ras Al Khaimah", ar: "جبل جيس، رأس الخيمة" }, time: { en: "About 2 hours", ar: "نحو ساعتين" }, note: { en: "Hairpins up the UAE's highest mountain road, best at first light.", ar: "منعطفات حادة على أعلى طريق جبلي في الإمارات، أجملها مع أول الضوء." } },
+  { name: { en: "Hatta", ar: "حتا" }, time: { en: "About 1 hour 15 minutes", ar: "نحو ساعة وربع" }, note: { en: "Through the Hajar mountains to the dam, with lunch by the water.", ar: "عبر جبال الحجر حتى السد، مع غداء على الماء." } },
+  { name: { en: "Liwa", ar: "ليوا" }, time: { en: "About 3 hours 30 minutes", ar: "نحو ثلاث ساعات ونصف" }, note: { en: "Long, straight and empty, to the edge of the Empty Quarter. Stay the night.", ar: "طريق طويل ومستقيم وخالٍ حتى حافة الربع الخالي. ابقَ الليلة." } },
+];

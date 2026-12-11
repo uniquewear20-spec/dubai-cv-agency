@@ -158,3 +158,27 @@
 @media (max-width:700px){.hr-form{grid-template-columns:1fr}}
 
 .hr-foot{padding:40px clamp(20px,6vw,96px) 56px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-3);display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+
+/* Availability, construction timeline, FAQ */
+.hr-av-tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hr-av-tools .hr-tabs{margin:0}
+.hr-av-free{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--ink-2);cursor:pointer}
+.hr-av-table{width:100%;border-collapse:collapse;font-size:15.5px}
+.hr-av-table th,.hr-av-table td{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:start}
+.hr-av-table thead th{font-size:13px;font-weight:500;color:var(--ink-3)}
+.hr-av-table tbody th{font-weight:600}
+.hr-av-table tr.is-sold td,.hr-av-table tr.is-sold th,.hr-av-table tr.is-reserved td,.hr-av-table tr.is-reserved th{color:var(--ink-3)}
+.hr-av-ask{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.hr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hr-chosen{margin:-16px 0 20px;font-weight:600}
+.hr-tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.hr-tl li{display:grid;gap:6px;padding-top:16px;border-top:3px solid var(--rule)}
+.hr-tl li.is-done{border-top-color:var(--ink-2)}
+.hr-tl li.is-now{border-top-color:var(--ink)}
+.hr-tl li.is-now b::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:8px;border-radius:50%;background:currentColor;vertical-align:middle}
+.hr-tl span{color:var(--ink-2);font-size:15px}
+.hr-faq details{border-top:1px solid var(--rule)}
+.hr-faq details:last-child{border-bottom:1px solid var(--rule)}
+.hr-faq summary{padding:18px 0;font-size:19px;cursor:pointer}
+.hr-faq details p{padding-bottom:18px;max-width:62ch;color:var(--ink-2)}
+@media (max-width:860px){.hr-tl{grid-template-columns:1fr}.hr-av-table td:nth-child(3),.hr-av-table th:nth-child(3){display:none}.hr-av-table th,.hr-av-table td{padding:12px 6px;font-size:14px}}

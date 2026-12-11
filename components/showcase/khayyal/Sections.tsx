@@ -7,7 +7,7 @@ import { useState, useSyncExternalStore, type PointerEvent } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { sized } from "@/lib/showcase/media";
-import { ALT, CABIN, COLOURS, DETAILS, FAQ, FIGURES, GRID, IMG, OPTIONS, SHOWROOMS, TIMES, TRIMS, WHEELS, aed, priceOf, takenTimes, BASE_PRICE } from "@/lib/showcase/khayyal";
+import { ALT, CABIN, COLOURS, DETAILS, FAQ, FIGURES, GRID, IMG, OPTIONS, OWNING, ROADS, SHOWROOMS, TIMES, TRIMS, WHEELS, aed, priceOf, takenTimes, BASE_PRICE } from "@/lib/showcase/khayyal";
 import { useKhayyal } from "./state";
 
 export function Hero() {
@@ -298,6 +298,45 @@ export function Faq() {
           </details>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function Owning() {
+  const { t, lang } = useKhayyal();
+  return (
+    <section className="kh-own" aria-labelledby="kh-own-h">
+      <div className="kh-own-head">
+        <h2 id="kh-own-h">{t.ownTitle}</h2>
+        <p>{t.ownLead}</p>
+      </div>
+      <ol>
+        {OWNING.map((o) => (
+          <li key={o.t.en}>
+            <h3>{o.t[lang]}</h3>
+            <p>{o.d[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Roads() {
+  const { t, lang } = useKhayyal();
+  return (
+    <section className="kh-roads" aria-labelledby="kh-roads-h">
+      <h2 id="kh-roads-h">{t.roadsTitle}</h2>
+      <p className="kh-roads-lead">{t.roadsLead}</p>
+      <ul>
+        {ROADS.map((r) => (
+          <li key={r.name.en}>
+            <h3>{r.name[lang]}</h3>
+            <p className="kh-roads-time">{r.time[lang]}</p>
+            <p>{r.note[lang]}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

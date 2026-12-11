@@ -273,3 +273,50 @@ export const UI = {
   footer: { en: "Designed and built by Zenith Dubai as a concept. Not an offer, a listing or a real development.", ar: "صممته وبنته زينيث دبي كنموذج. ليس عرضًا ولا إعلانًا ولا مشروعًا حقيقيًا." },
   lang: { en: "العربية", ar: "English" },
 } as const;
+
+/** Plots released in phase one, for the availability table. Prices are illustrative. */
+export const AVAILABILITY = [
+  { plot: "C-03", type: "courtyard", phase: 1, status: "sold", aed: 0 },
+  { plot: "C-07", type: "courtyard", phase: 1, status: "available", aed: 8_950_000 },
+  { plot: "C-11", type: "courtyard", phase: 1, status: "reserved", aed: 0 },
+  { plot: "C-14", type: "courtyard", phase: 2, status: "available", aed: 9_200_000 },
+  { plot: "L-02", type: "lake", phase: 1, status: "sold", aed: 0 },
+  { plot: "L-05", type: "lake", phase: 1, status: "available", aed: 12_400_000 },
+  { plot: "L-09", type: "lake", phase: 1, status: "available", aed: 12_900_000 },
+  { plot: "L-12", type: "lake", phase: 2, status: "reserved", aed: 0 },
+  { plot: "R-01", type: "ridge", phase: 1, status: "reserved", aed: 0 },
+  { plot: "R-04", type: "ridge", phase: 1, status: "available", aed: 21_500_000 },
+  { plot: "R-06", type: "ridge", phase: 2, status: "available", aed: 22_800_000 },
+  { plot: "R-08", type: "ridge", phase: 2, status: "sold", aed: 0 },
+] as const;
+
+export const TIMELINE = [
+  { when: { en: "Spring 2026", ar: "ربيع 2026" }, what: { en: "Ground broken; roads and utilities", ar: "بدء الأعمال؛ الطرق والمرافق" }, state: "done" },
+  { when: { en: "Autumn 2026", ar: "خريف 2026" }, what: { en: "Phase one villas at roof level; lagoon dug", ar: "فلل المرحلة الأولى عند مستوى السطح؛ حفر البحيرة" }, state: "done" },
+  { when: { en: "Spring 2027", ar: "ربيع 2027" }, what: { en: "Facades in travertine; trails planted", ar: "الواجهات بالترافرتين؛ زراعة الممرات" }, state: "now" },
+  { when: { en: "Winter 2027", ar: "شتاء 2027" }, what: { en: "Clubhouse and lagoon pool open", ar: "افتتاح النادي ومسبح البحيرة" }, state: "next" },
+  { when: { en: "Spring 2028", ar: "ربيع 2028" }, what: { en: "Phase one handover", ar: "تسليم المرحلة الأولى" }, state: "next" },
+] as const;
+
+export const HR_FAQ = [
+  { q: { en: "Is Halo Ridge a real development?", ar: "هل هالو ريدج مشروع حقيقي؟" }, a: { en: "No. Halo Ridge is a concept website by Zenith Dubai. The community, villas, plots, prices and dates are invented, and the images are AI-generated. Nothing here is an offer.", ar: "لا. هالو ريدج موقع تجريبي من زينيث دبي. المجتمع والفلل والقطع والأسعار والمواعيد كلها خيالية، والصور مولدة بالذكاء الاصطناعي. لا شيء هنا عرض للبيع." } },
+  { q: { en: "Can I visit the site?", ar: "هل يمكنني زيارة الموقع؟" }, a: { en: "In this concept, private viewings of the show villa would run every day except Friday morning, booked through the form below.", ar: "في هذا النموذج تُنظَّم زيارات خاصة للفيلا النموذجية يوميًا عدا صباح الجمعة، وتُحجز عبر النموذج أدناه." } },
+  { q: { en: "Is there a service charge?", ar: "هل توجد رسوم خدمة؟" }, a: { en: "Yes, as in every gated community: it would cover security, the trails, the lagoon and the landscaping, and be published before handover.", ar: "نعم، كما في كل مجتمع مسوّر: تغطي الأمن والممرات والبحيرة والمساحات الخضراء، وتُعلن قبل التسليم." } },
+  { q: { en: "Can I change the layout?", ar: "هل يمكنني تعديل التصميم؟" }, a: { en: "Finishes, kitchens and the first floor walls could be changed until the villa reaches roof level.", ar: "يمكن تعديل التشطيبات والمطابخ وجدران الطابق الأول حتى تصل الفيلا إلى مستوى السطح." } },
+] as const;
+
+export const UI2 = {
+  avail: { en: "Availability", ar: "الوحدات المتاحة" },
+  availNote: { en: "Plots released so far. Choose one to ask about it.", ar: "القطع المطروحة حتى الآن. اختر قطعة للاستفسار عنها." },
+  all: { en: "All", ar: "الكل" },
+  onlyFree: { en: "Available only", ar: "المتاح فقط" },
+  plot: { en: "Plot", ar: "القطعة" },
+  phase: { en: "Phase", ar: "المرحلة" },
+  price: { en: "From", ar: "ابتداءً من" },
+  status: { available: { en: "Available", ar: "متاحة" }, reserved: { en: "Reserved", ar: "محجوزة" }, sold: { en: "Sold", ar: "مباعة" } },
+  ask: { en: "Ask about this plot", ar: "استفسر عن هذه القطعة" },
+  chosen: { en: "Your enquiry is about plot", ar: "استفسارك عن القطعة" },
+  progress: { en: "Construction", ar: "مراحل البناء" },
+  progressNote: { en: "An illustrative timeline for a concept project.", ar: "جدول زمني توضيحي لمشروع تجريبي." },
+  faq: { en: "Questions", ar: "أسئلة" },
+} as const;

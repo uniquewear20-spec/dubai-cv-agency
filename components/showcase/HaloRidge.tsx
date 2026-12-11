@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  AMENITIES, AMENITY_ASSET, FLOORS, MATERIALS, MATERIAL_ASSETS, PAYMENT, RESIDENCES, SCENES, UI,
+  AMENITIES, AMENITY_ASSET, AVAILABILITY, FLOORS, HR_FAQ, MATERIALS, MATERIAL_ASSETS, PAYMENT, RESIDENCES, SCENES, TIMELINE, UI, UI2,
   sized, srcSet, type Lang,
 } from "@/lib/showcase/halo-ridge";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -40,6 +40,7 @@ type Media = HTMLImageElement | HTMLVideoElement | null;
 export default function HaloRidge() {
   const [lang, setLang] = useState<Lang>("en");
   const [active, setActive] = useState(0);
+  const [plot, setPlot] = useState<string | null>(null);
 
   const journeyRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -352,6 +353,20 @@ export default function HaloRidge() {
           </div>
         </section>
 
+        <section className="hr-sec" id="availability" aria-labelledby="hr-av-h">
+          <div className="hr-in">
+            <h2 id="hr-av-h">{UI2.avail[lang]}</h2>
+            <p className="hr-lead">{UI2.availNote[lang]}</p>
+            <Availability
+              lang={lang}
+              onAsk={(p) => {
+                setPlot(p);
+                document.getElementById("enquire")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+              }}
+            />
+          </div>
+        </section>
+
         <section className="hr-sec" aria-labelledby="hr-amen-h">
           <div className="hr-in">
             <h2 id="hr-amen-h">{UI.amenities[lang]}</h2>
@@ -422,11 +437,41 @@ export default function HaloRidge() {
           </div>
         </section>
 
+        <section className="hr-sec" aria-labelledby="hr-tl-h">
+          <div className="hr-in">
+            <h2 id="hr-tl-h">{UI2.progress[lang]}</h2>
+            <ol className="hr-tl">
+              {TIMELINE.map((t) => (
+                <li key={t.when.en} className={`is-${t.state}`}>
+                  <b>{t.when[lang]}</b>
+                  <span>{t.what[lang]}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="hr-small">{UI2.progressNote[lang]}</p>
+          </div>
+        </section>
+
         <section className="hr-sec" id="enquire" aria-labelledby="hr-enq-h">
           <div className="hr-in">
             <h2 id="hr-enq-h">{UI.enquire[lang]}</h2>
             <p className="hr-lead">{UI.enquireNote[lang]}</p>
-            <Enquiry lang={lang} />
+            {plot && <p className="hr-chosen">{UI2.chosen[lang]} {plot}</p>}
+            <Enquiry key={plot ?? "none"} lang={lang} plot={plot} />
+          </div>
+        </section>
+
+        <section className="hr-sec" id="faq" aria-labelledby="hr-faq-h">
+          <div className="hr-in">
+            <h2 id="hr-faq-h">{UI2.faq[lang]}</h2>
+            <div className="hr-faq">
+              {HR_FAQ.map((f) => (
+                <details key={f.q.en}>
+                  <summary>{f.q[lang]}</summary>
+                  <p>{f.a[lang]}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </main>
@@ -543,7 +588,7 @@ function Location({ lang }: { lang: Lang }) {
 
 type SendState = "idle" | "sending" | "sent" | "failed" | "email" | "missing" | "rate";
 
-function Enquiry({ lang }: { lang: Lang }) {
+function Enquiry({ lang, plot }: { lang: Lang; plot?: string | null }) {
   const [state, setState] = useState<SendState>("idle");
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -592,7 +637,8 @@ function Enquiry({ lang }: { lang: Lang }) {
       </label>
       <label className="full">
         {UI.interest[lang]}
-        <select name="interest" defaultValue="">
+        <select name="interest" defaultValue={plot ? `Plot ${plot}` : ""}>
+          {plot && <option value={`Plot ${plot}`}>{UI2.plot[lang]} {plot}</option>}
           <option value="">{UI.notSure[lang]}</option>
           {RESIDENCES.map((r) => (
             <option key={r.id} value={r.name.en}>{r.name[lang]}</option>
@@ -612,5 +658,60 @@ function Enquiry({ lang }: { lang: Lang }) {
       </div>
       <p className="hr-status" role="status" aria-live="polite">{message}</p>
     </form>
+  );
+}
+
+/** Phase-one plots: filter by villa type, hide what is gone, and ask about one. */
+function Availability({ lang, onAsk }: { lang: Lang; onAsk: (plot: string) => void }) {
+  const [type, setType] = useState<string>("all");
+  const [free, setFree] = useState(false);
+  const rows = AVAILABILITY.filter((r) => (type === "all" || r.type === type) && (!free || r.status === "available"));
+  const nameOf = (t: string) => RESIDENCES.find((r) => r.id === t)?.name[lang] ?? t;
+  return (
+    <div className="hr-av">
+      <div className="hr-av-tools">
+        <div className="hr-tabs" role="group" aria-label={UI2.avail[lang]}>
+          {["all", ...RESIDENCES.map((r) => r.id)].map((t) => (
+            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)}>
+              {t === "all" ? UI2.all[lang] : nameOf(t)}
+            </button>
+          ))}
+        </div>
+        <label className="hr-av-free">
+          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />
+          {UI2.onlyFree[lang]}
+        </label>
+      </div>
+      <table className="hr-av-table">
+        <thead>
+          <tr>
+            <th scope="col">{UI2.plot[lang]}</th>
+            <th scope="col">{UI.interest[lang]}</th>
+            <th scope="col">{UI2.phase[lang]}</th>
+            <th scope="col">{UI2.price[lang]}</th>
+            <th scope="col">
+              <span className="hr-sr">{UI2.ask[lang]}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.plot} className={`is-${r.status}`}>
+              <th scope="row">{r.plot}</th>
+              <td>{nameOf(r.type)}</td>
+              <td>{r.phase}</td>
+              <td>{r.status === "available" ? `AED ${fmt(r.aed)}` : UI2.status[r.status][lang]}</td>
+              <td>
+                {r.status === "available" ? (
+                  <button type="button" className="hr-av-ask" onClick={() => onAsk(r.plot)}>
+                    {UI2.ask[lang]}
+                  </button>
+                ) : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Shell } from "./Chrome";
-import { Cabin, Configurator, Contact, Drive, Faq, Hero, Light, Story, Visit } from "./Sections";
+import { Cabin, Configurator, Contact, Drive, Faq, Hero, Light, Owning, Roads, Story, Visit } from "./Sections";
 
 export default function KhayyalHome() {
   return (
@@ -12,6 +12,8 @@ export default function KhayyalHome() {
       <Cabin />
       <Drive />
       <Story />
+      <Roads />
+      <Owning />
       <Visit />
       <Contact />
       <Faq />

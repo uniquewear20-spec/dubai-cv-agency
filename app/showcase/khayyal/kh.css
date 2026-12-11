@@ -1074,3 +1074,71 @@ html.kh-locked body {
     transition: none !important;
   }
 }
+
+/* ownership and roads */
+.kh-own,
+.kh-roads {
+  padding: clamp(80px, 9vw, 140px) var(--pad);
+  border-top: 1px solid var(--line);
+}
+.kh-own-head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(20px, 4vw, 64px);
+  align-items: end;
+  margin-bottom: clamp(30px, 4vw, 56px);
+}
+.kh-own-head p,
+.kh-roads-lead {
+  max-width: 46ch;
+  color: var(--muted);
+}
+.kh-own ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kh-own li,
+.kh-roads li {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 2px solid var(--bronze);
+}
+.kh-own h3,
+.kh-roads h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+}
+.kh-own li p,
+.kh-roads li p {
+  color: var(--muted);
+  font-size: 15.5px;
+}
+.kh-roads-lead {
+  margin: 14px 0 clamp(30px, 4vw, 56px);
+}
+.kh-roads ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kh-roads .kh-roads-time {
+  color: var(--bronze-soft);
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .kh-own-head,
+  .kh-own ol,
+  .kh-roads ul {
+    grid-template-columns: 1fr;
+  }
+}
