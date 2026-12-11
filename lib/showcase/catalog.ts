@@ -260,4 +260,38 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_072712_085b6447-f8fd-4b1c-99dc-40cabde678d9_min.webp",
     focus: "50% 55%",
   },
+  {
+    slug: "kai-8",
+    name: "KAI 8",
+    category: "restaurants",
+    line: {
+      en: "An eight-seat omakase counter in a side lane of DIFC, two sittings a night.",
+      fr: "Un comptoir omakase de huit places dans une ruelle du DIFC, deux services par soir.",
+      ar: "كاونتر أوماكاسي من ثمانية مقاعد في زقاق جانبي في مركز دبي المالي العالمي، بجلستين كل ليلة.",
+    },
+    feature: {
+      en: "Watch the sequence arrive course by course as you scroll, then choose your own seat on a plan of the counter",
+      fr: "Regardez les plats arriver un à un au fil du défilement, puis choisissez votre place sur le plan du comptoir",
+      ar: "شاهد الأطباق تصل طبقاً بعد طبق مع التمرير، ثم اختر مقعدك على مخطط الكاونتر",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261127_100649_149a1211-b56a-45c7-81fe-e097f7d2b011_min.webp",
+    focus: "40% 55%",
+  },
+  {
+    slug: "the-tide-table",
+    name: "The Tide Table",
+    category: "restaurants",
+    line: {
+      en: "A seafood restaurant at the end of a pier in Umm Suqeim fishing harbour.",
+      fr: "Un restaurant de fruits de mer au bout d'une jetée, dans le port de pêche d'Umm Suqeim.",
+      ar: "مطعم مأكولات بحرية في نهاية رصيف في ميناء الصيد بأم سقيم.",
+    },
+    feature: {
+      en: "Reserve a whole fish from the day's catch, then book a table timed to the real sunset in Dubai",
+      fr: "Réservez un poisson entier de la pêche du jour, puis une table calée sur le vrai coucher du soleil à Dubaï",
+      ar: "احجز سمكة كاملة من صيد اليوم، ثم احجز طاولة على موعد الغروب الحقيقي في دبي",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261129_175650_15e55e59-2f1c-4ef9-83f2-6746e89100d5_min.webp",
+    focus: "50% 60%",
+  },
 ];
