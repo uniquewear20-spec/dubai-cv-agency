@@ -61,7 +61,7 @@ export function CampaignFilm({ chapters = CHAPTERS }: { chapters?: Chapter[] }) 
     src: phone && c.srcPhone ? c.srcPhone : c.src,
     aspect: phone && c.srcPhone ? (c.aspectPhone ?? c.aspect) : c.aspect,
     focus: phone ? (c.focusPhone ?? c.focus) : c.focus,
-    at: phone ? (c.atPhone ?? c.at) : c.at,
+    at: phone ? (c.atPhone ?? ([0.06, 0.72] as [number, number])) : c.at,
   });
 
   // where each photograph and its words sit; again on every resize
@@ -206,7 +206,11 @@ export function CampaignFilm({ chapters = CHAPTERS }: { chapters?: Chapter[] }) 
               <figure key={c.id} className="du-film-fig" data-fig style={i ? { clipPath: "inset(100% 0 0 0)" } : undefined}>
                 <div className="du-film-frame" data-film data-aspect={v.aspect} data-focus={JSON.stringify(v.focus)} data-at={JSON.stringify(v.at)}>
                   <Img src={v.src} alt={c.alt} sizes={phone ? "260vw" : "100vw"} widths={[960, 1440, 1600]} eager={i === 0} />
-                  <p className={`du-film-words${i === active ? " is-on" : ""}${v.at[0] > 0.5 ? " is-right" : ""}`} aria-hidden>
+                  <p
+                    className={`du-film-words${i === active ? " is-on" : ""}${v.at[0] === 0.5 && !phone ? " is-mid" : v.at[0] > 0.5 ? " is-right" : ""}${c.tone === "ink" && !phone ? " is-ink" : ""}`}
+                    style={{ ["--s" as string]: phone ? 1 : (c.size ?? 1) }}
+                    aria-hidden
+                  >
                     {c.words.map((w, j) => (
                       <span key={j} style={{ ["--i" as string]: j }}>
                         <span>{w}</span>

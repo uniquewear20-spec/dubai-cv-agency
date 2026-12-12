@@ -7,8 +7,12 @@ const hf = (id: string) => `https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJD
 export type Chapter = {
   id: string;
   title: string;
-  /** the line set into the photograph */
-  words: [string, string];
+  /** the line set into the photograph, one entry per line */
+  words: string[];
+  /** dark type for bright skies; light type otherwise */
+  tone?: "ink";
+  /** the type's size against the default */
+  size?: number;
   line: string;
   src: string;
   /** the phone's framing, when a different photograph suits a tall screen */
@@ -34,6 +38,8 @@ export const CHAPTERS: Chapter[] = [
     id: "first-light",
     title: "First light",
     words: ["Out before", "the heat."],
+    tone: "ink",
+    size: 0.86,
     line: "The first hour on the dunes, when the sand is still cool and the light comes in low.",
     src: hf("hf_20261212_201911_1fdb3d09-05c4-4ea7-b55d-21f3e34940f5"),
     srcPhone: hf("hf_20261212_204018_33ec17f8-0aaa-46b8-a7be-a6455f21d5e8"),
@@ -43,8 +49,8 @@ export const CHAPTERS: Chapter[] = [
     focus: [0.56, 0.5],
     focusPhone: [0.5, 0.45],
     zoom: [1.12, 1.02],
-    at: [0.06, 0.1],
-    atPhone: [0.07, 0.07],
+    at: [0.965, 0.05],
+    atPhone: [0.07, 0.06],
     href: "/women",
     cta: "Shop women",
   },
@@ -58,7 +64,7 @@ export const CHAPTERS: Chapter[] = [
     aspect: 16 / 9,
     focus: [0.36, 0.48],
     zoom: [1.02, 1.14],
-    at: [0.62, 0.1],
+    at: [0.05, 0.6],
     href: "/men",
     cta: "Shop men",
   },
@@ -72,21 +78,22 @@ export const CHAPTERS: Chapter[] = [
     aspect: 16 / 9,
     focus: [0.6, 0.55],
     zoom: [1.1, 1.0],
-    at: [0.06, 0.62],
+    at: [0.97, 0.63],
     href: "/lookbook",
     cta: "See the lookbook",
   },
   {
     id: "blue-hour",
     title: "Blue hour",
-    words: ["Cool air,", "warm layers."],
+    words: ["Cool air, warm layers."],
+    size: 0.62,
     line: "Brushed fleece under a shell for the hour the desert, and the city, start to cool.",
     src: hf("hf_20261212_204043_4114f33d-7f3b-48a9-88d1-6a9943bb0d72"),
     alt: "The ambassadors walking toward the camera at blue hour across a reflecting plaza",
     aspect: 4 / 3,
     focus: [0.5, 0.52],
     zoom: [1.0, 1.1],
-    at: [0.06, 0.08],
+    at: [0.5, 0.022],
     href: "/shop",
     cta: "Shop the collection",
   },

@@ -4112,17 +4112,25 @@ main > .du-page > .du-sec:first-child {
   top: var(--by, 10%);
   margin: 0;
   font-family: var(--du-display);
-  font-size: clamp(2.5rem, 5.2vw, 6rem);
+  font-size: calc(var(--s, 1) * clamp(2.5rem, 5.2vw, 6rem));
   line-height: 0.95;
   letter-spacing: -0.015em;
   color: var(--du-cream);
-  text-shadow: 0 2px 40px rgb(21 15 13 / 0.35);
+  filter: drop-shadow(0 2px 16px rgb(21 15 13 / 0.4));
   white-space: nowrap;
   pointer-events: none;
 }
 .du-film-words.is-right {
   transform: translateX(-100%);
   text-align: right;
+}
+.du-film-words.is-mid {
+  transform: translateX(-50%);
+  text-align: center;
+}
+.du-film-words.is-ink {
+  color: var(--du-ink);
+  filter: drop-shadow(0 1px 14px rgb(247 235 222 / 0.35));
 }
 .du-film-words > span {
   display: block;
@@ -4368,6 +4376,10 @@ main > .du-page > .du-sec:first-child {
   }
   .du-film-words {
     font-size: clamp(2.1rem, 9vw, 3.4rem);
+  }
+  /* phones set the words low in the frame, with a deeper shadow to read over anything */
+  .du-film-words {
+    filter: drop-shadow(0 2px 20px rgb(21 15 13 / 0.8));
   }
 }
 @media (prefers-reduced-motion: reduce) {
