@@ -39,13 +39,14 @@
   background: var(--du-honey);
   color: var(--du-ink);
 }
-.du a {
+:where(.du) a {
   color: inherit;
 }
 .du img {
   max-width: 100%;
 }
-.du button {
+/* zero specificity, so every button class can set its own colours */
+:where(.du) button {
   font: inherit;
   color: inherit;
 }
