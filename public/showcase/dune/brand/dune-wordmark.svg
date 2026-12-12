@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 722.0 104.0" width="722" height="104"><g transform="translate(0 2) scale(1)"><g fill="none" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8">
-  <defs><clipPath id="nclip-f"><rect x="0" y="0" width="80" height="100"/></clipPath></defs>
-  <path d="M5 5H32A45 45 0 0 1 32 95H5Z" stroke="#F7EBDE"/>
-  <path transform="translate(216 0)" d="M5 0V61.5A35 35 0 0 0 75 61.5V0" stroke="#F7EBDE"/>
-  <g transform="translate(436 0)" clip-path="url(#nclip-f)"><path d="M5 0V100M75 0V100M5 0L75 100" stroke="#F7EBDE"/></g>
-  <path transform="translate(656 0)" d="M66 5H5V95H66" stroke="#F7EBDE"/>
-  <path transform="translate(656 0)" d="M10 50H58" stroke="#F7EBDE"/></g>
-  <path d="M14 52H66" stroke="#D4AF6A" stroke-width="3" fill="none"/><path d="M20 52A17 17 0 0 1 54 52Z" fill="#D4AF6A"/>
-</g></svg>
