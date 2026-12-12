@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import RunwayLookbook from "@/components/ui/runway-lookbook";
-import { DELIVERY, DESIGN_LANGUAGE, FAQ, FREE_SHIPPING, PHOTO, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/dune";
+import { DELIVERY, DESIGN_LANGUAGE, FAQ, FREE_SHIPPING, LOOK_CUTS, PHOTO, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/dune";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
@@ -28,11 +28,10 @@ function PageHead({ label, title, lead }: { label: string; title: React.ReactNod
 /* ───────── lookbook: the caravan ───────── */
 
 const LOOKS = [
-  { src: PHOTO.lookHoodieBack, alt: "Ridge Hoodie in black with the Wadi Cargo Pant", pieces: ["ridge-hoodie", "wadi-cargo", "nomad-cap"] },
-  { src: PHOTO.lookJacket, alt: "Sirocco Shell over the Caravan Tee", pieces: ["sirocco-shell", "caravan-tee", "wadi-cargo"] },
-  { src: PHOTO.lookPoloBack, alt: "Oasis Polo in sand", pieces: ["oasis-polo", "wadi-cargo"] },
-    { src: PHOTO.lookTee, alt: "Caravan Tee and the Caravan Pack", pieces: ["caravan-tee", "caravan-pack", "nomad-cap"] },
-  { src: PHOTO.lookWoman, alt: "Sirocco Shell with the Rib Beanie", pieces: ["sirocco-shell", "rib-beanie"] },
+  { src: LOOK_CUTS.hoodieBack, alt: "The Ridge Hoodie in black, the camel and wordmark across the back", pieces: ["ridge-hoodie", "wadi-cargo", "nomad-cap"] },
+  { src: LOOK_CUTS.jacket, alt: "The Sirocco Shell, the camel on the sleeve", pieces: ["sirocco-shell", "caravan-tee", "wadi-cargo"] },
+  { src: LOOK_CUTS.poloBack, alt: "The Oasis Polo in sand, the camel and wordmark on the back", pieces: ["oasis-polo", "wadi-cargo"] },
+  { src: LOOK_CUTS.sandSet, alt: "Hoodie and cargo pant worn in sand", pieces: ["ridge-hoodie", "wadi-cargo", "rib-beanie"] },
 ];
 
 export function Lookbook() {
@@ -42,7 +41,7 @@ export function Lookbook() {
       LOOKS.map((l) => ({
         src: l.src,
         alt: l.alt,
-        keyed: true,
+        keyed: false,
         pieces: l.pieces.map((slug) => {
           const p = bySlug(slug)!;
           return {
@@ -61,7 +60,7 @@ export function Lookbook() {
         className="du-runway"
         looks={looks}
         title="The caravan"
-        blurb="Six looks walking the ridge. Scroll to bring the next one forward; the pieces it wears wait on the right."
+        blurb="Four looks from the collection, walking the ridge. Scroll to bring the next one forward; the pieces it wears wait on the right."
         ctaLabel="Shop this look"
         onShopLook={(i) => setQuick(LOOKS[i].pieces[0])}
         ariaLabel="DUNE lookbook"
@@ -71,8 +70,8 @@ export function Lookbook() {
           <Img src={PHOTO.lookDune} alt="Two figures crossing a dune ridge at dusk" sizes="(min-width: 900px) 66vw, 100vw" widths={[960, 1440, 1600]} />
         </figure>
         <figure className="du-look-b">
-          <Img src={PHOTO.lookNight} alt="The Caravan Pack beside a fire under the stars" sizes="(min-width: 900px) 33vw, 100vw" widths={[800, 1200]} />
-          <figcaption>Night, the second day.</figcaption>
+          <Img src={PHOTO.lookNight} alt="The DUNE box: the camel and wordmark on the lid, and a card that reads More than clothing, it\u2019s a mindset" sizes="(min-width: 900px) 33vw, 100vw" widths={[800, 1200]} />
+          <figcaption>The box it arrives in.</figcaption>
         </figure>
       </section>
     </>

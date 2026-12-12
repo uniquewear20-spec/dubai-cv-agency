@@ -6,12 +6,20 @@
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
 const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 
+/** The four looks from the client's own collection, cut out for the runway. */
+export const LOOK_CUTS = {
+  hoodieBack: "/showcase/dune/originals/lookhoodie-cut.webp",
+  jacket: "/showcase/dune/originals/lookjacket-cut.webp",
+  poloBack: "/showcase/dune/originals/lookpolo-cut.webp",
+  sandSet: "/showcase/dune/originals/looksand-cut.webp",
+};
+
 /** Every photograph, by shot: Higgsfield stills, and the client's own product originals served from /showcase/dune/products. */
 export const PHOTO = {
   heroLand: hf("hf_20261211_225824_ec7d2120-f7bd-47d6-b639-dc995fbd9fc3"),
-  heroFigure: hf(""),
-  heroMacro: hf(""),
-  heroMobile: hf(""),
+  heroFigure: "/showcase/dune/originals/campaign.jpg",
+  heroMacro: hf("hf_20261212_142442_847292b1-1ff6-4851-8d35-ccc153b5832d"),
+  heroMobile: "/showcase/dune/originals/campaign.jpg",
   heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
   hero: hf(""),
   landscape: hf(""),
@@ -35,19 +43,19 @@ export const PHOTO = {
   beanieFlat: hf(""),
   backpackFront: "/showcase/dune/products/backpack.jpg",
   backpackAngle: hf(""),
-  camelMacro: hf(""),
+  camelMacro: "/showcase/dune/originals/camel-macro.jpg",
   wordmarkMacro: hf(""),
-  giftbox: hf(""),
+  giftbox: "/showcase/dune/originals/packaging.jpg",
   flatlay: hf(""),
-  lookHoodieBack: hf(""),
-  lookPoloBack: hf(""),
-  lookJacket: hf(""),
-  lookSandSet: hf(""),
+  lookHoodieBack: "/showcase/dune/originals/lookhoodie.jpg",
+  lookPoloBack: "/showcase/dune/originals/lookpolo.jpg",
+  lookJacket: "/showcase/dune/originals/lookjacket.jpg",
+  lookSandSet: "/showcase/dune/originals/looksand.jpg",
   lookTee: hf(""),
-  lookDune: hf(""),
+  lookDune: "/showcase/dune/originals/campaign.jpg",
   lookWoman: hf(""),
-  lookNight: hf(""),
-  craftEmbroidery: hf(""),
+  lookNight: "/showcase/dune/originals/packaging.jpg",
+  craftEmbroidery: "/showcase/dune/originals/camel-macro.jpg",
   craftMaterials: hf(""),
 };
 
