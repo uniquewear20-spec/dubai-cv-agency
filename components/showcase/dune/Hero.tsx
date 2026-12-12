@@ -293,7 +293,8 @@ export function Hero() {
       const hz0 = loaded[0]?.horizon ?? sc0.horizon;
       const y0 = loaded[0] ? lerp(hz0 + 0.075, Math.max(0.11, hz0 - 0.15), rise) : lerp(sc0.word!.y[0], sc0.word!.y[1], rise);
       const vis1 = smooth(ramp(p, lerp(f0, f1, 0.5), f1)) * (1 - ramp(p, q0, q0 + 0.04));
-      const y1 = lerp(sc1.word!.y[0], sc1.word!.y[1], u1);
+      // the second shot may carry no wordmark (the client's campaign photograph speaks for itself)
+      const y1 = sc1.word ? lerp(sc1.word.y[0], sc1.word.y[1], u1) : 0.5;
       let a: Layer, b: Layer | null = null, mix = 0, flare = 0, push = 0;
       if (p < f0) a = layerOf(0, u0, y0, 1);
       else if (p < f1) {
