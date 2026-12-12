@@ -71,6 +71,20 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
   }
   // pockets of ground the flood could not reach (between an arm and the body) when they are unmistakably green
   for (let p = 0; p < N; p++) if (!bg[p] && sc[p] > 0.85) bg[p] = 1;
+  // a 3 px band round the ground, where green light spills onto the subject's edge
+  let near = bg;
+  for (let k = 0; k < 3; k++) {
+    const nx = new Uint8Array(N);
+    for (let p = 0; p < N; p++) {
+      if (near[p]) {
+        nx[p] = 1;
+        continue;
+      }
+      const x = p % W;
+      nx[p] = (x > 0 && near[p - 1]) || (x < W - 1 && near[p + 1]) || (p >= W && near[p - W]) || (p < N - W && near[p + W]) ? 1 : 0;
+    }
+    near = nx;
+  }
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let p = 0, i = 0; p < N; p++, i += 4) {
     const x = p % W, y = (p / W) | 0;
@@ -80,10 +94,12 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
       const near = (x > 0 && bg[p - 1]) || (x < W - 1 && bg[p + 1]) || (y > 0 && bg[p - W]) || (y < H - 1 && bg[p + W]);
       a = near ? 1 - sc[p] * 0.7 : 1;
     }
-    if (a < 1) {
+    if (a < 1 || near[p]) {
       // despill the edge: green never brighter than the stronger of red and blue
       const m = px[i] > px[i + 2] ? px[i] : px[i + 2];
       if (px[i + 1] > m) px[i + 1] = m;
+      // and the teal of a blue-green ground pulled back towards red
+      if (sc[p] > 0.2 && px[i + 2] > px[i]) px[i + 2] = (px[i + 2] + px[i]) >> 1;
     }
     const A = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
     px[i + 3] = A;

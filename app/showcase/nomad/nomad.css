@@ -3244,7 +3244,7 @@ main > .du-page > .du-sec:first-child {
   position: relative;
   background: linear-gradient(180deg, #efebe6 0%, #e7e1da 72%, #ddd6cd 100%);
   color: var(--du-espresso);
-  padding: clamp(56px, 8vw, 110px) 0 clamp(36px, 5vw, 64px);
+  padding: clamp(44px, 5.5vw, 76px) 0 clamp(30px, 4vw, 52px);
   overflow: hidden;
 }
 .du-stl-head {
@@ -3255,7 +3255,7 @@ main > .du-page > .du-sec:first-child {
 .du-stl-title {
   margin: 0;
   font-family: var(--du-display);
-  font-size: clamp(36px, 5.6vw, 84px);
+  font-size: clamp(32px, 4.2vw, 62px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -3272,7 +3272,8 @@ main > .du-page > .du-sec:first-child {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  padding: 64px max(var(--pad), calc(50vw - 170px)) 6px;
+  padding: 56px var(--pad) 6px;
+  scroll-padding-inline: var(--pad);
   scrollbar-width: none;
 }
 .du-stl-row::-webkit-scrollbar {
@@ -3281,19 +3282,16 @@ main > .du-page > .du-sec:first-child {
 .du-stl-fig {
   flex: none;
   margin: 0;
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .du-stl-body {
   position: relative;
-  height: min(70vh, 660px);
+  height: min(calc(100svh - 330px), 600px);
+  min-height: 380px;
   transition: opacity 0.5s var(--ease), filter 0.5s var(--ease);
-}
-.du-stl-fig:not([data-active]) .du-stl-body {
-  opacity: 0.6;
-  filter: saturate(0.8) blur(0.4px);
 }
 .du-stl-body > img {
   position: relative;
@@ -3491,8 +3489,18 @@ main > .du-page > .du-sec:first-child {
   outline-offset: 3px;
 }
 @media (max-width: 700px) {
+  .du-stl-row {
+    padding-inline: calc(50vw - 120px);
+  }
+  .du-stl-fig {
+    scroll-snap-align: center;
+  }
   .du-stl-body {
-    height: 62vh;
+    height: 58vh;
+  }
+  .du-stl-fig:not([data-active]) .du-stl-body {
+    opacity: 0.55;
+    filter: saturate(0.8);
   }
   .du-stl-card {
     width: 210px;
