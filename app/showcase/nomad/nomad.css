@@ -3559,7 +3559,7 @@ main > .du-page > .du-sec:first-child {
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(70% 90% at 42% 0%, #e3dfda 0%, #b9b3ac 46%, #8e8882 100%);
+  background: radial-gradient(80% 100% at 45% 8%, #dcd8d3 0%, #c4bfb9 46%, #a39e98 100%);
 }
 .du-spot-beams {
   position: absolute;
@@ -3590,10 +3590,10 @@ main > .du-page > .du-sec:first-child {
   inset: 0;
   z-index: 2;
   margin: 0;
-  transform: translate(calc(var(--a) * -14vw), calc(var(--a) * 4vh)) scale(calc(1.08 - var(--a) * 0.2));
+  transform: translate(calc(var(--a) * -21vw), calc(var(--a) * 5vh)) scale(calc(1.08 - var(--a) * 0.27));
   transform-origin: 46% 62%;
-  -webkit-mask: radial-gradient(64% 72% at 48% 60%, #000 62%, transparent 100%);
-  mask: radial-gradient(64% 72% at 48% 60%, #000 62%, transparent 100%);
+  -webkit-mask: radial-gradient(72% 82% at 48% 58%, #000 52%, transparent 100%);
+  mask: radial-gradient(72% 82% at 48% 58%, #000 52%, transparent 100%);
   animation: du-spot-in 0.9s var(--ease);
 }
 .du-spot-shoe[data-dir="-1"] {
@@ -3626,9 +3626,9 @@ main > .du-page > .du-sec:first-child {
   right: var(--pad);
   top: 50%;
   z-index: 3;
-  width: min(44vw, 620px);
+  width: min(36vw, 540px);
   margin: 0;
-  transform: translateY(-58%);
+  transform: translateY(-74%);
   font-family: var(--du-display);
   font-size: clamp(30px, 4.4vw, 74px);
   font-weight: 400;
