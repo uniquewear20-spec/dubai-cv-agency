@@ -4,6 +4,7 @@
 // stands for, the categories, the craft and the dispatch (in the footer).
 
 import Link from "next/link";
+import { CampaignFilm } from "./CampaignFilm";
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { CATEGORIES, PHOTO, PRODUCTS } from "@/lib/showcase/nomad";
@@ -39,30 +40,6 @@ function Collection() {
             <i aria-hidden />
           </Link>
         </Magnetic>
-      </div>
-    </section>
-  );
-}
-
-function Campaign() {
-  const ref = useReveal<HTMLElement>();
-  return (
-    <section className="du-campaign" ref={ref} aria-labelledby="du-campaign-h">
-      <div className="du-campaign-img du-reveal-img" data-cursor="Lookbook">
-        <Link href={`${BASE}/lookbook`} aria-label="Open the lookbook">
-          <Img src={PHOTO.lookCampaign} alt="Two figures crossing a dune ridge at dusk in NOMAD outerwear" sizes="100vw" widths={[960, 1440, 1600]} />
-        </Link>
-      </div>
-      <div className="du-campaign-copy">
-        <p className="du-label">The campaign</p>
-        <h2 id="du-campaign-h" className="du-h2">
-          Built for those who <em>go further</em>
-        </h2>
-        <p className="du-lead">Set between the dunes and the mountains, from first light to the hour the sand turns cold.</p>
-        <Link href={`${BASE}/lookbook`} className="du-cta">
-          <span>See the lookbook</span>
-          <i aria-hidden />
-        </Link>
       </div>
     </section>
   );
@@ -165,7 +142,7 @@ export default function NomadHome() {
       <Collection />
       <ShopTheLook />
       <Spotlight />
-      <Campaign />
+      <CampaignFilm />
       <Philosophy />
       <Categories />
       <Craft />

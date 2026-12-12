@@ -95,6 +95,20 @@ export const LOOKS: Look[] = [
     ],
   },
   {
+    id: "sand-her",
+    who: "her",
+    name: "The sand uniform",
+    src: hf("hf_20261212_204218_b579332e-f5b0-44de-8e89-41b8b28b508e"),
+    keyed: true,
+    alt: "The ambassador head to toe in sand: a heavyweight hoodie, cargo trousers, a rib beanie and cream sneakers",
+    pieces: [
+      { slug: "rib-beanie", pin: [0.5, 0.07], crop: HEAD },
+      { slug: "ridge-hoodie", pin: [0.62, 0.3], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.42, 0.62], crop: LEGS },
+      { slug: "medina-court", pin: [0.4, 0.95], crop: FEET },
+    ],
+  },
+  {
     id: "dune-knit",
     who: "him",
     name: "The Desert Winter uniform",
