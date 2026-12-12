@@ -5,7 +5,7 @@
 // row follows the scroll and jumps to a look.
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { aed, bySlug } from "@/lib/showcase/nomad";
 import { LOOKS } from "@/lib/showcase/nomad-looks";
 import { BASE } from "./Chrome";
@@ -15,8 +15,9 @@ import { useNomad } from "./store";
 
 type Open = { look: string; slug: string } | null;
 
-export function ShopTheLook() {
-  const looks = useCutLooks(LOOKS);
+export function ShopTheLook({ who }: { who?: "him" | "her" } = {}) {
+  const mine = useMemo(() => (who ? LOOKS.filter((l) => l.who === who) : LOOKS), [who]);
+  const looks = useCutLooks(mine);
   const { add, setQuick } = useNomad();
   const rowRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Open>(null);
