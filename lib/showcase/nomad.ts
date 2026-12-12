@@ -19,9 +19,9 @@ export const LOOK_CUTS = {
 /** Every photograph, by shot: Higgsfield stills, and the client's own product originals served from /showcase/nomad/products. */
 export const PHOTO = {
   heroLand: hf("hf_20261211_225824_ec7d2120-f7bd-47d6-b639-dc995fbd9fc3"),
-  heroFigure: "/showcase/nomad/originals/campaign.jpg",
+  heroFigure: hf("hf_20261212_201856_bdd4fb51-7778-4ffd-9be7-c903e3780b1f"),
   heroMacro: hf("hf_20261212_142442_847292b1-1ff6-4851-8d35-ccc153b5832d"),
-  heroMobile: "/showcase/nomad/originals/campaign.jpg",
+  heroMobile: hf("hf_20261212_204018_33ec17f8-0aaa-46b8-a7be-a6455f21d5e8"),
   heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
   hero: hf(""),
   landscape: hf(""),

@@ -5,10 +5,11 @@
 // every piece, so the branding can never drift between images. Placement is per photograph, in fractions
 // of the image, with a little rotation and perspective to sit on the cloth.
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { CAMEL_IMG, LOCKUP, WORDMARK_IMG as WM } from "@/lib/showcase/nomad-brand";
 import type { Mark, Shot as ShotData } from "@/lib/showcase/nomad";
 import { Img } from "../kit/Img";
+import { shadeMap } from "./shade";
 
 function Stitch({ id, tone, thread }: { id: string; tone: "cream" | "ink"; thread?: string }) {
   const ink = thread ?? (tone === "cream" ? "#e6dac6" : "#221812");
@@ -35,7 +36,11 @@ function Stitch({ id, tone, thread }: { id: string; tone: "cream" | "ink"; threa
 }
 
 /** The lockup (camel over wordmark), the camel alone or the wordmark alone, embroidered. */
-export function MarkArt({ m }: { m: Mark }) {
+/**
+ * One mark, drawn from the master files. Given the photograph it sits on (`src`, `aspect` = width / height), it also
+ * takes the cloth's light and folds onto its thread, so it reads as stitched into the garment, not laid on top.
+ */
+export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: number }) {
   const uid = useId().replace(/:/g, "");
   const tone = m.tone ?? "cream";
   // the lockup box, in wordmark letter-width units: camel above, NOMAD below
@@ -55,18 +60,52 @@ export function MarkArt({ m }: { m: Mark }) {
   // the camel is the client's embroidered artwork: shown as it is (with a shadow on the cloth) in cream; in dark
   // thread on light cloth its exact silhouette is stitched in the ink colour instead
   const camelFilter = tone === "ink" ? `url(#${uid}-st)` : `url(#${uid}-cam)`;
+  // the cloth's light under the mark (rotation is small enough to leave out)
+  const [shade, setShade] = useState<string | null>(null);
+  const hasCamel = m.kind === "camel" || !m.kind || m.kind === "lockup";
+  const hasLetters = m.kind === "wordmark" || !m.kind || m.kind === "lockup";
+  useEffect(() => {
+    if (!src || !aspect) return;
+    let alive = true;
+    const h = m.w * (box.h / box.w) * aspect;
+    shadeMap(src, { x: m.x, y: m.y, w: m.w, h })
+      .then((u) => alive && setShade(u))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [src, aspect, m.x, m.y, m.w, box.h, box.w]);
   return (
     <svg className="du-mark" viewBox={`0 0 ${box.w} ${box.h}`} style={style} aria-hidden>
       <Stitch id={`${uid}-st`} tone={tone} thread={m.thread} />
       <defs>
         <filter id={`${uid}-cam`} x="-6%" y="-6%" width="112%" height="116%" colorInterpolationFilters="sRGB">
-          <feDropShadow dx="0" dy="2" stdDeviation="1.8" floodColor="#000" floodOpacity="0.55" />
+          <feDropShadow dx="0" dy="1.4" stdDeviation="1.4" floodColor="#000" floodOpacity="0.45" />
         </filter>
+        {shade && (
+          <mask id={`${uid}-thread`} maskUnits="userSpaceOnUse" x={0} y={0} width={box.w} height={box.h}>
+            {hasCamel && <image href={CAMEL_IMG.mask} x={m.kind === "camel" ? 0 : camelX} y={0} width={m.kind === "camel" ? CAMEL_IMG.w : camelW} height={m.kind === "camel" ? CAMEL_IMG.h : camelH} />}
+            {hasLetters && letters(m.kind === "wordmark" ? 0 : camelH + gap)}
+          </mask>
+        )}
       </defs>
-      {(m.kind === "camel" || !m.kind || m.kind === "lockup") && (
+      {hasCamel && (
         <image href={CAMEL_IMG.src} x={m.kind === "camel" ? 0 : camelX} y={0} width={m.kind === "camel" ? CAMEL_IMG.w : camelW} height={m.kind === "camel" ? CAMEL_IMG.h : camelH} filter={camelFilter} />
       )}
-      {(m.kind === "wordmark" || !m.kind || m.kind === "lockup") && <g filter={`url(#${uid}-st)`}>{letters(m.kind === "wordmark" ? 0 : camelH + gap)}</g>}
+      {hasLetters && <g filter={`url(#${uid}-st)`}>{letters(m.kind === "wordmark" ? 0 : camelH + gap)}</g>}
+      {shade && (
+        <image
+          href={shade}
+          x={0}
+          y={0}
+          width={box.w}
+          height={box.h}
+          preserveAspectRatio="none"
+          mask={`url(#${uid}-thread)`}
+          style={{ mixBlendMode: tone === "ink" ? "multiply" : "soft-light" }}
+          opacity={tone === "ink" ? 0.55 : 0.95}
+        />
+      )}
     </svg>
   );
 }
@@ -90,7 +129,7 @@ export function ShotImg({ shot, sizes, widths, eager, alt }: { shot: ShotData; s
       <span className="du-shot-frame">
         <span className="du-shot-view" style={{ left: `${(-vx / vs) * 100}%`, top: `${(-vy / vs) * 100}%`, width: `${100 / vs}%`, height: `${100 / vs}%` }}>
           <Img src={shot.src} alt={alt ?? shot.alt} sizes={sizes} widths={widths} eager={eager} />
-          {shot.src && shot.marks?.map((m, i) => <MarkArt key={i} m={m} />)}
+          {shot.src && shot.marks?.map((m, i) => <MarkArt key={i} m={m} src={shot.src} aspect={aspect} />)}
         </span>
       </span>
     </span>

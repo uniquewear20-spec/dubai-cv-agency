@@ -11,47 +11,62 @@ const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 
 /** Each piece's four-view sheet, by slug. A piece with no sheet yet stays out of the shop. */
 export const SHEETS: Record<string, string> = {
-  "erg-hoodie": "",
-  "liwa-longsleeve": "",
+  "erg-hoodie": "hf_20261212_192106_668db677-6d85-4952-ad56-3400286c85e0",
+  "liwa-longsleeve": "hf_20261212_192211_b5150100-9532-4409-952e-4f46a80c0940",
   "mirage-tee": "",
   "wahiba-overshirt": "",
   "haboob-windbreaker": "",
   "khamsin-jacket": "",
-  "reg-pant": "",
+  "reg-pant": "hf_20261212_192353_8315d326-5025-4fea-a859-a691c8b29792",
   "sahel-jogger": "",
-  "sabkha-short": "",
+  "sabkha-short": "hf_20261212_192708_d6e805bb-351a-498b-9693-4c1e8efa030e",
   "ridge-short": "",
-  "mesa-cap": "",
-  "watch-cap": "",
-  "erg-rolltop": "",
-  "falcon-crossbody": "",
+  "mesa-cap": "hf_20261212_204446_eb191763-e374-465f-a036-53ed70c3a094",
+  "watch-cap": "hf_20261212_205140_0d39ef41-40bc-44b4-921e-b978125c7799",
+  "erg-rolltop": "hf_20261212_205157_573703cf-ebd3-490b-9f68-977929f01275",
+  "falcon-crossbody": "hf_20261212_205208_903b5b7e-fa5c-46d6-a255-8be5bd674826",
   "liwa-duffel": "",
   "atlas-weekender": "",
-  "dune-runner": "",
+  "dune-runner": "hf_20261212_210909_ba2cb159-4cfc-4c23-b1ba-ef2c3005e050",
   "erg-mid": "",
-  "medina-court": "",
-  "shamal-scarf": "",
-  "grip-gloves": "",
+  "medina-court": "hf_20261212_205303_f0b4c2d9-fc71-4f89-8145-55c5f6844d74",
+  "shamal-scarf": "hf_20261212_205425_99847252-4d8e-44cd-8aad-f4312c66bbf1",
+  "grip-gloves": "hf_20261212_210739_d8eda5de-bbd7-4bc7-bb96-2f8c796411b3",
   "trail-socks": "",
   "webbing-belt": "",
-  "dune-knit": "",
-  "liwa-crop-hoodie": "",
-  "wadi-wide-cargo": "",
+  "dune-knit": "hf_20261212_210826_f210d382-bfb3-4dcb-af6e-44cd4e4bd9c0",
+  "liwa-crop-hoodie": "hf_20261212_210839_e369072f-45c7-43b2-852e-cae43f94f8cf",
+  "wadi-wide-cargo": "hf_20261212_210849_80fdd95c-9f0c-4a7a-923f-4f2da6b14fa4",
 };
 
 /** Where the camel over NOMAD sits on each sheet's front view (fractions of that quarter). */
-export const SHEET_MARKS: Record<string, Mark[]> = {};
+export const SHEET_MARKS: Record<string, Mark[]> = {
+  "erg-hoodie": [{ kind: "lockup", x: 0.3462, y: 0.1994, w: 0.0340 }],
+  "liwa-longsleeve": [{ kind: "lockup", x: 0.3073, y: 0.1654, w: 0.0316, tone: "ink", thread: "#3a2618" }],
+  "reg-pant": [{ kind: "lockup", x: 0.3122, y: 0.2237, w: 0.0292 }],
+  "sabkha-short": [{ kind: "lockup", x: 0.3073, y: 0.2966, w: 0.0316, tone: "ink", thread: "#3a2618" }],
+  "mesa-cap": [{ kind: "lockup", x: 0.2490, y: 0.1897, w: 0.0486 }],
+  "watch-cap": [{ kind: "lockup", x: 0.2490, y: 0.1654, w: 0.0437 }],
+  "falcon-crossbody": [{ kind: "lockup", x: 0.2247, y: 0.3258, w: 0.0340, tone: "ink", thread: "#3a2618" }],
+  "grip-gloves": [{ kind: "lockup", x: 0.3608, y: 0.2480, w: 0.0292 }],
+  "dune-knit": [{ kind: "lockup", x: 0.3073, y: 0.1702, w: 0.0292 }],
+  "liwa-crop-hoodie": [{ kind: "lockup", x: 0.3073, y: 0.2286, w: 0.0292, tone: "ink", thread: "#3a2618" }],
+  "wadi-wide-cargo": [{ kind: "lockup", x: 0.2927, y: 0.2091, w: 0.0243 }],
+};
 
 /** Photographs shown before the sheet's views (a piece can go live on these before its sheet lands), by slug. */
 export const LEAD: Record<string, Shot[]> = {
   "dune-runner": [
     { src: hf("hf_20261212_190839_20eee7e8-9a9c-4afe-af03-5f3617092097"), alt: "The Dune Runner in sand suede and cream mesh, in profile", kind: "angle", aspect: 4 / 3, fit: "contain" },
+    { src: hf("hf_20261212_211018_dd82c33a-fff4-40ff-8d29-eb77ad9cdd0c"), alt: "The Dune Runner floating in a shaft of light", kind: "angle", aspect: 4 / 3, fit: "contain" },
   ],
 };
 
 /** Extra photographs of a piece (worn by the ambassadors), by slug. */
 const KNIT_SCARF = hf("hf_20261212_191627_9fc2779b-db49-42f8-a0c5-147705351584");
+const HER_HOODIE = hf("hf_20261212_204138_d7fe5604-cf8c-452a-ab93-12b4f3904f89");
 export const WORN: Record<string, Shot[]> = {
+  "liwa-crop-hoodie": [{ src: HER_HOODIE, alt: "The ambassador in a heavyweight NOMAD hoodie, close up", kind: "worn", aspect: 3 / 4 }],
   "shamal-scarf": [{ src: KNIT_SCARF, alt: "The Shamal Scarf wrapped once and thrown over the shoulder, with the Dune Knit Crew", kind: "worn", aspect: 3 / 4 }],
   "dune-knit": [{ src: KNIT_SCARF, alt: "The Dune Knit Crew worn by the ambassador with the Shamal Scarf", kind: "worn", aspect: 3 / 4 }],
 };
@@ -64,9 +79,14 @@ const Q: Record<"front" | "back" | "side" | "detail", [number, number, number]> 
   detail: [0.508, 0.509, 0.486],
 };
 
+/** Sheets whose panels do not fill their quarters exactly. */
+const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, number]>>> = {
+  "erg-rolltop": { front: [0.095, 0.115, 0.4], back: [0.515, 0.115, 0.4], side: [0.095, 0.535, 0.4], detail: [0.515, 0.535, 0.4] },
+};
+
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
-  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, aspect: 3 / 4, view: Q[k], marks: k === "front" ? SHEET_MARKS[slug] : undefined });
+  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], marks: k === "front" ? SHEET_MARKS[slug] : undefined });
   const views = src
     ? [
         shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),

@@ -94,6 +94,20 @@ export const LOOKS: Look[] = [
       { slug: "wadi-cargo", pin: [0.38, 0.66], crop: LEGS },
     ],
   },
+  {
+    id: "dune-knit",
+    who: "him",
+    name: "The Desert Winter uniform",
+    src: hf("hf_20261212_204401_999c7f11-aa95-48e5-9d22-7d2caabd6424"),
+    keyed: true,
+    alt: "The ambassador in the charcoal Dune Knit Crew with the Shamal Scarf, the Wadi Cargo Pant and the Dune Runner",
+    pieces: [
+      { slug: "shamal-scarf", pin: [0.36, 0.22], crop: TOP },
+      { slug: "dune-knit", pin: [0.62, 0.36], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.4, 0.66], crop: LEGS },
+      { slug: "dune-runner", pin: [0.36, 0.96], crop: FEET },
+    ],
+  },
 ];
 
 export const FEET_CROP = FEET;
