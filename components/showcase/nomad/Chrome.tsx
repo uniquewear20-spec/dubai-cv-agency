@@ -229,6 +229,12 @@ function Header() {
         <Icon name={overlay === "menu" ? "close" : "menu"} />
       </button>
       <nav className="du-head-nav" aria-label="Main">
+        <Link href={`${BASE}/men`} className="du-navlink">
+          Men
+        </Link>
+        <Link href={`${BASE}/women`} className="du-navlink">
+          Women
+        </Link>
         <div className="du-mega-wrap">
           <Link href={`${BASE}/shop`} className="du-navlink">
             Shop
@@ -255,11 +261,8 @@ function Header() {
         <Link href={`${BASE}/lookbook`} className="du-navlink">
           Lookbook
         </Link>
-        <Link href={`${BASE}/craft`} className="du-navlink">
-          Craft
-        </Link>
-        <Link href={`${BASE}/about`} className="du-navlink">
-          About
+        <Link href={`${BASE}/performance`} className="du-navlink">
+          Performance
         </Link>
       </nav>
       <Link href={BASE} className="du-head-logo" aria-label="NOMAD, home">
@@ -293,6 +296,18 @@ function MobileMenu() {
   return (
     <div className={`du-menu${open ? " is-open" : ""}`} aria-hidden={!open} ref={box}>
       <nav aria-label="Menu">
+        <Link href={`${BASE}/men`} onClick={close} tabIndex={open ? 0 : -1}>
+          Men
+        </Link>
+        <Link href={`${BASE}/women`} onClick={close} tabIndex={open ? 0 : -1}>
+          Women
+        </Link>
+        <Link href={`${BASE}/performance`} onClick={close} tabIndex={open ? 0 : -1}>
+          Performance
+        </Link>
+        <Link href={`${BASE}/accessories`} onClick={close} tabIndex={open ? 0 : -1}>
+          Accessories
+        </Link>
         <Link href={`${BASE}/shop`} onClick={close} tabIndex={open ? 0 : -1}>
           Shop all
         </Link>
