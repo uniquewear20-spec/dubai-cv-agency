@@ -106,13 +106,13 @@ export function LiquidGlassTabBar({ tabs, active, onSelect, hideOnScroll = true,
   useEffect(() => {
     const b = bar.current!, l = lens.current!, m = mag.current!, root = nav.current!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let W = b.clientWidth, slot = W / n;
+    let W = b.clientWidth, slot = W / Math.max(1, n);
     const lensW = () => Math.min(slot + 14, 96);
 
     // refraction for browsers that take SVG filters on backdrops
     const chromium = typeof (window as unknown as { chrome?: unknown }).chrome !== "undefined";
     const bend = () => {
-      if (!chromium || !feImg.current) return;
+      if (!chromium || !feImg.current || W < 40) return;
       const url = capsuleMap(Math.round(W), 64);
       feImg.current.setAttribute("href", url);
       feImg.current.setAttribute("width", String(Math.round(W)));
@@ -166,7 +166,8 @@ export function LiquidGlassTabBar({ tabs, active, onSelect, hideOnScroll = true,
     };
     const ro = new ResizeObserver(() => {
       W = b.clientWidth;
-      slot = W / n;
+      slot = W / Math.max(1, n);
+      if (W < 40) return;
       x = drag ?? (target.current + 0.5) * slot;
       bend();
       paint();

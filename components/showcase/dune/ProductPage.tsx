@@ -11,8 +11,11 @@ import { useDialog } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { BASE, Icon, ProductCard, stockNote } from "./Chrome";
 import { useDune } from "./store";
+import { ShotImg } from "./Shot";
+import type { Shot } from "@/lib/showcase/dune";
 
-function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+function Zoom({ shot, onClose }: { shot: Shot; onClose: () => void }) {
+  const alt = shot.alt;
   const box = useDialog(true, onClose);
   const img = useRef<HTMLDivElement>(null);
   const move = (e: React.PointerEvent) => {
@@ -27,7 +30,9 @@ function Zoom({ src, alt, onClose }: { src: string; alt: string; onClose: () => 
           <Icon name="close" />
         </button>
         <div className="du-zoom-img" ref={img}>
-          <Img src={src} alt={alt} sizes="200vw" widths={[1600]} eager />
+          <span className="du-zoom-frame">
+            <ShotImg shot={shot} sizes="200vw" widths={[1600]} eager />
+          </span>
         </div>
       </div>
     </div>
@@ -144,13 +149,13 @@ export default function ProductPage({ slug }: { slug: string }) {
           <div className="du-thumbs" role="tablist" aria-label="Views">
             {shots.map((s, i) => (
               <button key={s.alt} type="button" role="tab" aria-selected={i === shot} aria-label={s.alt} onClick={() => setShot(i)}>
-                <Img src={s.src} alt="" sizes="90px" widths={[240]} />
+                <ShotImg shot={s} alt="" sizes="90px" widths={[240]} />
               </button>
             ))}
           </div>
           <button type="button" className="du-stage" onClick={() => setZoom(true)} data-cursor="Zoom" aria-label={`Zoom in: ${cur.alt}`}>
             <span key={cur.src + shot} className="du-stage-img">
-              <Img src={cur.src} alt={cur.alt} eager sizes="(min-width: 1000px) 55vw, 100vw" widths={[800, 1200, 1600]} />
+              <ShotImg shot={cur} eager sizes="(min-width: 1000px) 55vw, 100vw" widths={[800, 1200, 1600]} />
             </span>
             <span className="du-stage-hint">
               <Icon name="zoom" /> {shot + 1} / {shots.length}
@@ -172,7 +177,7 @@ export default function ProductPage({ slug }: { slug: string }) {
               {p.colours.map((x, i) => (
                 <button key={x.id} type="button" aria-pressed={i === ci} aria-label={x.name} onClick={() => pick(i)}>
                   <span>
-                    <Img src={x.shots[0].src} alt="" sizes="64px" widths={[240]} />
+                    <ShotImg shot={x.shots[0]} alt="" sizes="64px" widths={[240]} />
                   </span>
                   <i style={{ background: x.hex }} />
                 </button>
@@ -289,7 +294,7 @@ export default function ProductPage({ slug }: { slug: string }) {
         </button>
       </div>
 
-      {zoom && <Zoom src={cur.src} alt={cur.alt} onClose={closeZoom} />}
+      {zoom && <Zoom shot={cur} onClose={closeZoom} />}
       {guide && <SizeGuide onClose={closeGuide} />}
     </div>
   );

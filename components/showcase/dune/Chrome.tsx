@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "../kit/hooks";
 import { Img } from "../kit/Img";
+import { ShotImg } from "./Shot";
 import { BrandDefs, Camel, LogoVertical, Wordmark } from "./Brand";
 import { DuneProvider, useDune } from "./store";
 import { LiquidGlassTabBar } from "@/components/ui/liquid-glass-tab-bar";
@@ -147,11 +148,11 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       <div className="du-card-media" data-cursor="View">
         <Link href={`${BASE}/product/${p.slug}?colour=${c.id}`} className="du-card-link" aria-label={`${p.name}, ${c.name}`}>
           <span className="du-card-img">
-            <Img src={front.src} alt={front.alt} eager={priority} sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" widths={[480, 800, 1200]} />
+            <ShotImg shot={front} eager={priority} sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" widths={[480, 800, 1200]} />
           </span>
           {second && (
             <span className="du-card-img du-card-img-2" aria-hidden>
-              <Img src={second.src} alt="" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" widths={[480, 800, 1200]} />
+              <ShotImg shot={second} alt="" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" widths={[480, 800, 1200]} />
             </span>
           )}
         </Link>
@@ -336,7 +337,7 @@ export function BagLines({ compact = false }: { compact?: boolean }) {
         return (
           <li key={l.key} className={flash === l.key ? "is-new" : ""}>
             <Link href={`${BASE}/product/${p.slug}?colour=${c.id}`} className="du-line-img">
-              <Img src={c.shots[0].src} alt="" sizes="96px" widths={[240]} />
+              <ShotImg shot={c.shots[0]} alt="" sizes="96px" widths={[240]} />
             </Link>
             <div className="du-line-text">
               <strong>{p.name}</strong>
@@ -485,7 +486,7 @@ function Search() {
             <li key={p.slug} role="option" aria-selected={i === hi}>
               <Link href={`${BASE}/product/${p.slug}`} onClick={close} className={i === hi ? "is-hi" : ""} onMouseEnter={() => setHi(i)}>
                 <span className="du-search-img">
-                  <Img src={p.colours[0].shots[0].src} alt="" sizes="80px" widths={[240]} />
+                  <ShotImg shot={p.colours[0].shots[0]} alt="" sizes="80px" widths={[240]} />
                 </span>
                 <span>
                   <strong>{p.name}</strong>
@@ -524,7 +525,7 @@ function QuickView() {
         <div className="du-qv-imgs">
           {c.shots.slice(0, 2).map((s) => (
             <span key={s.src || s.alt}>
-              <Img src={s.src} alt={s.alt} sizes="(min-width: 900px) 30vw, 80vw" widths={[480, 800, 1200]} />
+              <ShotImg shot={s} sizes="(min-width: 900px) 30vw, 80vw" widths={[480, 800, 1200]} />
             </span>
           ))}
         </div>

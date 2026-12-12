@@ -3085,3 +3085,46 @@ main > .du-page > .du-sec:first-child {
     gap: 2px;
   }
 }
+
+/* product photographs with the embroidered master logo (components/showcase/dune/Shot) */
+.du-shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+}
+.du-shot-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--a, 0.75)));
+  aspect-ratio: var(--a, 0.75);
+  transform: translate(-50%, -50%);
+}
+.du-shot-frame > .kit-img,
+.du-shot-frame > .kit-img img,
+.du-shot-frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.du-mark {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.du-line-img,
+.du-search-img,
+.du-thumbs button,
+.du-swatch-row button > span,
+.du-qv-imgs > span {
+  position: relative;
+}
+.du-zoom-frame {
+  position: absolute;
+  inset: 0;
+}

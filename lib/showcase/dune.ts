@@ -64,7 +64,9 @@ export const CATEGORIES: { id: Category; name: string; line: string }[] = [
 export const SIZES_APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const SIZES_ONE = ["One size"] as const;
 
-export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn" };
+/** Where the master logo is embroidered onto a photograph: centre and width as fractions of the image. */
+export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; kind?: "lockup" | "camel" | "wordmark" };
+export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[] };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
 export type Product = {
   slug: string;
@@ -84,7 +86,7 @@ export type Product = {
   added: number;
 };
 
-const s = (src: string, alt: string, kind: Shot["kind"]): Shot => ({ src, alt, kind });
+const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, aspect });
 
 export const PRODUCTS: Product[] = [
   {
