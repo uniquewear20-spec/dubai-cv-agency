@@ -62,6 +62,8 @@ export const HERO_DESKTOP: { cut: HeroCut; scenes: SceneCfg[] } = {
       key: [1, 1],
       heat: 0.5,
       sand: 0.7,
+      // the lockup, small on his chest: the camel the next shot pushes into
+      patch: { x: 0.41, y: 0.305, w: 0.015, kind: "lockup" },
     },
     {
       src: PHOTO.heroMacro,

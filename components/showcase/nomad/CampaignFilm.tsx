@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { CHAPTERS, type Chapter } from "@/lib/showcase/nomad-chapters";
 import { Img } from "../kit/Img";
 import { BASE } from "./Chrome";
+import { MarkArt } from "./Shot";
 import { createWind, type Wind } from "./wind";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -206,6 +207,7 @@ export function CampaignFilm({ chapters = CHAPTERS }: { chapters?: Chapter[] }) 
               <figure key={c.id} className="du-film-fig" data-fig style={i ? { clipPath: "inset(100% 0 0 0)" } : undefined}>
                 <div className="du-film-frame" data-film data-aspect={v.aspect} data-focus={JSON.stringify(v.focus)} data-at={JSON.stringify(v.at)}>
                   <Img src={v.src} alt={c.alt} sizes={phone ? "260vw" : "100vw"} widths={[960, 1440, 1600]} eager={i === 0} />
+                  {v.src === c.src && c.marks?.map((m, j) => <MarkArt key={j} m={m} src={c.src} aspect={c.aspect} />)}
                   <p
                     className={`du-film-words${i === active ? " is-on" : ""}${v.at[0] === 0.5 && !phone ? " is-mid" : v.at[0] > 0.5 ? " is-right" : ""}${c.tone === "ink" && !phone ? " is-ink" : ""}`}
                     style={{ ["--s" as string]: phone ? 1 : (c.size ?? 1) }}

@@ -2,6 +2,8 @@
 // into the shop. Positions are fractions of what the frame shows when the chapter opens (0,0 = its top left), so
 // the words land on open sky or ground whatever the screen's shape, then travel with the photograph.
 
+import type { Mark } from "./nomad";
+
 const hf = (id: string) => `https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/${id}_min.webp`;
 
 export type Chapter = {
@@ -31,6 +33,8 @@ export type Chapter = {
   atPhone?: [number, number];
   href: string;
   cta: string;
+  /** the NOMAD lockup embroidered on what they wear, in fractions of the (desktop) photograph */
+  marks?: Mark[];
 };
 
 export const CHAPTERS: Chapter[] = [
@@ -53,6 +57,7 @@ export const CHAPTERS: Chapter[] = [
     atPhone: [0.07, 0.06],
     href: "/women",
     cta: "Shop women",
+    marks: [{ kind: "lockup", x: 0.385, y: 0.39, w: 0.014 }, { kind: "lockup", x: 0.61, y: 0.72, w: 0.024 }],
   },
   {
     id: "the-long-walk",
@@ -67,6 +72,7 @@ export const CHAPTERS: Chapter[] = [
     at: [0.05, 0.6],
     href: "/men",
     cta: "Shop men",
+    marks: [{ kind: "lockup", x: 0.41, y: 0.305, w: 0.015 }, { kind: "lockup", x: 0.597, y: 0.372, w: 0.011 }],
   },
   {
     id: "after-dark",
@@ -81,6 +87,7 @@ export const CHAPTERS: Chapter[] = [
     at: [0.97, 0.63],
     href: "/lookbook",
     cta: "See the lookbook",
+    marks: [{ kind: "lockup", x: 0.462, y: 0.31, w: 0.018, tone: "ink", thread: "#3a2618" }, { kind: "lockup", x: 0.69, y: 0.29, w: 0.02 }],
   },
   {
     id: "blue-hour",
@@ -96,5 +103,6 @@ export const CHAPTERS: Chapter[] = [
     at: [0.5, 0.022],
     href: "/shop",
     cta: "Shop the collection",
+    marks: [{ kind: "lockup", x: 0.38, y: 0.345, w: 0.022 }, { kind: "lockup", x: 0.69, y: 0.385, w: 0.02, tone: "ink", thread: "#3a2618" }],
   },
 ];
