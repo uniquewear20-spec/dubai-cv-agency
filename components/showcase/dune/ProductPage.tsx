@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CATEGORIES, DELIVERY, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/dune";
+import { CATEGORIES, DELIVERY, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug, shotsOf } from "@/lib/showcase/dune";
 import { useDialog } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { BASE, Icon, ProductCard, stockNote } from "./Chrome";
@@ -104,7 +104,7 @@ export default function ProductPage({ slug }: { slug: string }) {
   const [guide, setGuide] = useState(false);
   const closeZoom = useCallback(() => setZoom(false), []);
   const closeGuide = useCallback(() => setGuide(false), []);
-  const shots = c.shots;
+  const shots = shotsOf(c);
   const cur = shots[Math.min(shot, shots.length - 1)];
   const liked = wish.includes(p.slug);
   const left = size ? (c.stock[size] ?? 0) : null;

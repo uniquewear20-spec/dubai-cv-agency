@@ -13,7 +13,7 @@ import { ShotImg } from "./Shot";
 import { BrandDefs, Camel, LogoVertical, Wordmark } from "./Brand";
 import { DuneProvider, useDune } from "./store";
 import { LiquidGlassTabBar } from "@/components/ui/liquid-glass-tab-bar";
-import { CATEGORIES, PRODUCTS, PHOTO, aed, bySlug, type Product } from "@/lib/showcase/dune";
+import { CATEGORIES, PRODUCTS, PHOTO, aed, bySlug, shotsOf, type Product } from "@/lib/showcase/dune";
 
 export const BASE = "/showcase/dune";
 
@@ -139,8 +139,9 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
   const { wish, toggleWish, add, setQuick } = useDune();
   const [ci, setCi] = useState(0);
   const c = p.colours[ci];
-  const front = c.shots[0];
-  const second = c.shots.find((x, i) => i > 0 && x.kind !== "detail") ?? c.shots[1];
+  const real = shotsOf(c);
+  const front = real[0];
+  const second = real.find((x, i) => i > 0 && x.kind !== "detail");
   const liked = wish.includes(p.slug);
   const left = Object.values(c.stock).reduce((a, b) => a + b, 0);
   return (
@@ -523,7 +524,7 @@ function QuickView() {
           <Icon name="close" />
         </button>
         <div className="du-qv-imgs">
-          {c.shots.slice(0, 2).map((s) => (
+          {shotsOf(c).slice(0, 2).map((s) => (
             <span key={s.src || s.alt}>
               <ShotImg shot={s} sizes="(min-width: 900px) 30vw, 80vw" widths={[480, 800, 1200]} />
             </span>

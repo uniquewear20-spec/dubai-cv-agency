@@ -3096,15 +3096,19 @@ main > .du-page > .du-sec:first-child {
 }
 .du-shot-frame {
   position: absolute;
+  overflow: hidden;
   left: 50%;
   top: 50%;
   width: max(100cqw, calc(100cqh * var(--a, 0.75)));
   aspect-ratio: var(--a, 0.75);
   transform: translate(-50%, -50%);
 }
-.du-shot-frame > .kit-img,
-.du-shot-frame > .kit-img img,
-.du-shot-frame > img {
+.du-shot-view {
+  position: absolute;
+}
+.du-shot-view > .kit-img,
+.du-shot-view > .kit-img img,
+.du-shot-view > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3127,4 +3131,49 @@ main > .du-page > .du-sec:first-child {
 .du-zoom-frame {
   position: absolute;
   inset: 0;
+}
+
+/* review page */
+.du-verify-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 56px;
+}
+.du-verify-list li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+.du-verify-list h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--du-serif);
+  font-weight: 400;
+  font-size: 30px;
+}
+.du-verify-list figure {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.du-verify-img {
+  position: relative;
+  display: block;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--du-chocolate);
+}
+.du-verify-img > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #1a1714;
+}
+.du-verify-list figcaption {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--du-latte);
 }

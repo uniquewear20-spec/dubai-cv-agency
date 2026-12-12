@@ -30,7 +30,7 @@ function Collection() {
         <h2 className="du-h2">
           The first collection, <em>cut for the long way round</em>
         </h2>
-        <p className="du-lead">Heavyweight cotton, a technical shell and the pieces you pack for a week away. Eight designs in the colours of the desert, and the same camel on every one.</p>
+        <p className="du-lead">Heavyweight cotton, a technical shell and the pieces you pack for a week away. Eight pieces in black, charcoal and sand, and the same camel on every one.</p>
       </div>
       <div className="du-grid-4">
         {featured.map((p, i) => (

@@ -15,11 +15,11 @@ export const PHOTO = {
   heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
   hero: hf(""),
   landscape: hf(""),
-  hoodieFront: hf(""),
+  hoodieFront: hf("hf_20261212_133845_39cc6737-890e-44e8-b18d-4336c744a226"),
   hoodieBack: hf(""),
   hoodieAngle: hf(""),
   hoodieSandFront: hf(""),
-  teeFront: hf(""),
+  teeFront: hf("hf_20261212_133957_7650480c-ea51-4f96-a093-4afaffe2f6e5"),
   teeAngle: hf(""),
   poloFront: hf(""),
   poloBack: hf(""),
@@ -66,7 +66,7 @@ export const SIZES_ONE = ["One size"] as const;
 
 /** Where the master logo is embroidered onto a photograph: centre and width as fractions of the image. */
 export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; kind?: "lockup" | "camel" | "wordmark" };
-export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[] };
+export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[]; view?: [number, number, number] };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
 export type Product = {
   slug: string;
@@ -86,7 +86,24 @@ export type Product = {
   added: number;
 };
 
-const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, aspect });
+/** Master-logo placement on each recreated front photograph, matching the original collection. */
+const M: Record<string, Mark[]> = {
+  hoodie: [{ x: 0.588, y: 0.508, w: 0.078 }, { kind: "wordmark", x: 0.689, y: 0.792, w: 0.034, rot: -24 }],
+  tee: [{ x: 0.497, y: 0.405, w: 0.19 }],
+  polo: [],
+  jacket: [],
+  pants: [],
+  cap: [],
+  beanie: [],
+  backpack: [],
+};
+/** Crop of each front photograph: left, top, size (fractions). */
+const V: Record<string, [number, number, number]> = {
+  hoodie: [0.2, 0.3, 0.6],
+  tee: [0.08, 0.04, 0.84],
+};
+
+const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, view, aspect });
 
 export const PRODUCTS: Product[] = [
   {
@@ -100,14 +117,13 @@ export const PRODUCTS: Product[] = [
     spec: [
       { title: "Fabric", items: ["480 gsm heavyweight organic cotton fleece, brushed inside", "Pre-shrunk and enzyme-washed for a soft hand from the first wear"] },
       { title: "Construction", items: ["Flatlock side and sleeve seams, coverstitched hems", "Double-layer hood that holds its shape in the wind", "Kangaroo pocket with a hidden zip pocket for a phone"] },
-      { title: "Trims", items: ["2 x 2 rib cuffs and hem with 5% elastane for recovery", "Flat 12 mm drawcords with matte espresso metal tips"] },
+      { title: "Trims", items: ["2 x 2 rib cuffs and hem with 5% elastane for recovery", "Flat 12 mm drawcords with silver metal tips"] },
       { title: "Embroidery", items: ["Master camel, 7 cm on the left chest, raised cream satin stitch"] },
     ],
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in espresso, from the front", "front"), s(PHOTO.hoodieBack, "The back, with the large embroidered camel and wordmark", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.camelMacro, "Close-up of the camel embroidery on the fleece", "detail"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
-      { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.hoodieSandFront, "The Ridge Hoodie in sand, from the front", "front"), s(PHOTO.lookSandSet, "The sand hoodie and joggers worn in the mountains", "worn")], stock: { XS: 0, S: 5, M: 7, L: 6, XL: 2, XXL: 0 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front", "front", M.hoodie, V.hoodie), s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",
@@ -128,7 +144,7 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "Relaxed with a dropped shoulder.",
     care: ["Wash cold with dark colours", "Line dry", "Do not tumble dry"],
-    colours: [{ id: "charcoal", name: "Charcoal", hex: "#2E2C2A", shots: [s(PHOTO.teeFront, "The Caravan Tee in charcoal, from the front", "front"), s(PHOTO.teeAngle, "Three-quarter view of the tee", "angle"), s(PHOTO.lookTee, "Worn against a sandstone wall in late sun", "worn")], stock: { XS: 6, S: 10, M: 3, L: 9, XL: 7, XXL: 4 } }],
+    colours: [{ id: "charcoal", name: "Charcoal", hex: "#3B3631", shots: [s(PHOTO.teeFront, "The Caravan Tee in charcoal, from the front", "front", M.tee, V.tee), s(PHOTO.teeAngle, "Three-quarter view of the tee", "angle"), s(PHOTO.lookTee, "Worn against a sandstone wall in late sun", "worn")], stock: { XS: 6, S: 10, M: 3, L: 9, XL: 7, XXL: 4 } }],
     sizes: SIZES_APPAREL,
     added: 5,
   },
@@ -148,8 +164,7 @@ export const PRODUCTS: Product[] = [
     fit: "Regular. True to size.",
     care: ["Wash at 30°C", "Dry flat", "Warm iron, avoiding the embroidery"],
     colours: [
-      { id: "sand", name: "Sand", hex: "#D6C8AA", shots: [s(PHOTO.poloFront, "The Oasis Polo in sand, from the front", "front"), s(PHOTO.poloBack, "The back of the sand polo with the large camel", "back"), s(PHOTO.lookPoloBack, "Worn, facing the mountains at dusk", "worn")], stock: { XS: 2, S: 6, M: 9, L: 8, XL: 3, XXL: 1 } },
-      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.poloBlackFront, "The Oasis Polo in espresso, from the front", "front")], stock: { XS: 4, S: 7, M: 0, L: 5, XL: 6, XXL: 2 } },
+      { id: "sand", name: "Sand", hex: "#D6C8AA", shots: [s(PHOTO.poloFront, "The Oasis Polo in sand, from the front", "front", M.polo, V.polo), s(PHOTO.poloBack, "The back of the sand polo", "back"), s(PHOTO.lookPoloBack, "Worn, facing the mountains at dusk", "worn")], stock: { XS: 2, S: 6, M: 9, L: 8, XL: 3, XXL: 1 } },
     ],
     sizes: SIZES_APPAREL,
     added: 4,
@@ -169,7 +184,7 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "Regular, with room for a hoodie underneath.",
     care: ["Wash cold on a gentle cycle", "Do not use fabric softener", "Tumble dry low to refresh the water repellency"],
-    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.jacketFront, "The Sirocco Shell, from the front", "front"), s(PHOTO.jacketAngle, "Three-quarter view showing the sleeve camel", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.jacketFront, "The Sirocco Shell in black, from the front", "front", M.jacket, V.jacket), s(PHOTO.jacketAngle, "Three-quarter view of the jacket", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
     sizes: SIZES_APPAREL,
     badge: "New",
     added: 0,
@@ -189,7 +204,7 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "Tapered. True to size.",
     care: ["Wash cold, inside out", "Line dry", "Cool iron if needed"],
-    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant, from the front", "front"), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant in black, from the front", "front", M.pants, V.pants), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
     sizes: SIZES_APPAREL,
     added: 3,
   },
@@ -209,8 +224,7 @@ export const PRODUCTS: Product[] = [
     fit: "One size, adjustable.",
     care: ["Spot clean with a damp cloth", "Air dry on a rounded surface"],
     colours: [
-      { id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.capFront, "The Nomad Cap in espresso", "front"), s(PHOTO.capBack, "The back strap and buckle", "back")], stock: { "One size": 14 } },
-      { id: "sand", name: "Sand", hex: "#C8B696", shots: [s(PHOTO.capSandFront, "The Nomad Cap in sand", "front")], stock: { "One size": 3 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.capFront, "The Nomad Cap in black", "front", M.cap, V.cap), s(PHOTO.capBack, "The back strap and buckle", "back")], stock: { "One size": 14 } },
     ],
     sizes: SIZES_ONE,
     added: 6,
@@ -230,7 +244,7 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "One size.",
     care: ["Hand wash cold", "Dry flat"],
-    colours: [{ id: "sand", name: "Sand", hex: "#D9CCB0", shots: [s(PHOTO.beanieFront, "The Rib Beanie in sand", "front"), s(PHOTO.beanieFlat, "Folded, showing the knit and the cuff embroidery", "detail"), s(PHOTO.lookWoman, "Worn with the Sirocco Shell", "worn")], stock: { "One size": 9 } }],
+    colours: [{ id: "sand", name: "Sand", hex: "#D9CCB0", shots: [s(PHOTO.beanieFront, "The Rib Beanie in sand", "front", M.beanie, V.beanie), s(PHOTO.beanieFlat, "Folded, showing the knit and the cuff", "detail"), s(PHOTO.lookWoman, "Worn with the Sirocco Shell", "worn")], stock: { "One size": 9 } }],
     sizes: SIZES_ONE,
     added: 7,
   },
@@ -239,17 +253,17 @@ export const PRODUCTS: Product[] = [
     name: "Caravan Pack",
     category: "accessories",
     price: 1150,
-    line: "Coated nylon and leather, a laptop sleeve, and nothing that rattles.",
-    story: "A 22-litre pack in matte coated nylon with espresso leather trim, a hidden front pocket, a padded sleeve for a 16-inch laptop and gunmetal hardware throughout.",
-    fabric: ["Matte coated nylon, water-resistant", "Espresso leather trim and grab handle", "Padded 16-inch laptop sleeve", "22 litres"],
+    line: "Smooth black leather, a rounded shape and a laptop sleeve.",
+    story: "A rounded leather backpack in smooth matte black, with a top zip, a padded sleeve for a 16-inch laptop and the camel on the front panel.",
+    fabric: ["Smooth matte black leather", "Top zip and padded shoulder straps", "Padded 16-inch laptop sleeve", "20 litres"],
     spec: [
-      { title: "Fabric", items: ["20-litre body in 1000D coated ballistic nylon", "Full-grain leather trims and grab handle"] },
+      { title: "Fabric", items: ["Smooth full-grain leather body with a matte finish", "Water-repellent lining in 420D nylon"] },
       { title: "Construction", items: ["Padded sleeve for a 16-inch laptop and a quick-access top pocket", "Water-resistant zips; luggage pass-through on the back"] },
       { title: "Embroidery", items: ["Master camel on the front panel"] },
     ],
     fit: "48 x 31 x 15 cm.",
     care: ["Wipe clean with a damp cloth", "Condition the leather twice a year"],
-    colours: [{ id: "espresso", name: "Espresso", hex: "#2A1C15", shots: [s(PHOTO.backpackFront, "The Caravan Pack, from the front", "front"), s(PHOTO.backpackAngle, "Three-quarter view showing the side zip and straps", "angle"), s(PHOTO.lookNight, "By a campfire under the stars", "worn")], stock: { "One size": 4 } }],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.backpackFront, "The Caravan Pack in black leather, from the front", "front", M.backpack, V.backpack), s(PHOTO.backpackAngle, "Three-quarter view showing the straps", "angle"), s(PHOTO.lookNight, "By a campfire under the stars", "worn")], stock: { "One size": 4 } }],
     sizes: SIZES_ONE,
     badge: "Few left",
     added: 2,
@@ -276,6 +290,12 @@ export const DELIVERY = [
   { id: "gcc", name: "GCC delivery", note: "4 to 6 working days", price: 95 },
 ];
 
+/** The photographs that exist for a colour (missing ones are skipped), or its first slot as a placeholder. */
+export const shotsOf = (c: Colour) => {
+  const real = c.shots.filter((x) => x.src);
+  return real.length ? real : c.shots.slice(0, 1);
+};
+
 /** Shown with every specification: these are design proposals for a concept, not production data. */
 export const SPEC_NOTE = "Proposed specification for a concept brand. DUNE has not produced, tested or certified any garment; weights, fabrics and performance figures are design targets only.";
 
@@ -283,8 +303,8 @@ export const SPEC_NOTE = "Proposed specification for a concept brand. DUNE has n
 export const DESIGN_LANGUAGE = [
   { name: "One camel", text: "The emblem comes from a single master file, traced from the original embroidered patch. Same proportions, same cream satin stitch, same placement rules on every piece." },
   { name: "The horizon line", text: "A two-millimetre honey tipping where a collar, cuff or neck tape meets the body: the line the camel walks along, carried into the clothes." },
-  { name: "Espresso hardware", text: "Drawcord tips, zip pullers and clasps in matte espresso metal, cast with a small notch the width of the horizon line." },
-  { name: "Colours of the dunes", text: "Espresso, cocoa, caramel and sand, dyed to sit together, so any two pieces from the collection can be worn as a set." },
+  { name: "Matte black hardware", text: "Drawcord tips, zip pullers and clasps in matte black metal, cast with a small notch the width of the horizon line." },
+  { name: "Three colours", text: "Black, charcoal and sand, dyed to sit together, so any two pieces from the collection can be worn as a set." },
 ];
 
 export const FAQ = [

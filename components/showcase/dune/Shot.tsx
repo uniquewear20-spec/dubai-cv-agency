@@ -76,11 +76,15 @@ export function MarkArt({ m }: { m: Mark }) {
  */
 export function ShotImg({ shot, sizes, widths, eager, alt }: { shot: ShotData; sizes: string; widths?: number[]; eager?: boolean; alt?: string }) {
   const aspect = shot.aspect ?? 3 / 4;
+  // the visible part of the photograph: left, top and size as fractions (a square in fractions keeps the ratio)
+  const [vx, vy, vs] = shot.view ?? [0, 0, 1];
   return (
     <span className="du-shot" style={{ ["--a" as string]: aspect }}>
       <span className="du-shot-frame">
-        <Img src={shot.src} alt={alt ?? shot.alt} sizes={sizes} widths={widths} eager={eager} />
-        {shot.src && shot.marks?.map((m, i) => <MarkArt key={i} m={m} />)}
+        <span className="du-shot-view" style={{ left: `${(-vx / vs) * 100}%`, top: `${(-vy / vs) * 100}%`, width: `${100 / vs}%`, height: `${100 / vs}%` }}>
+          <Img src={shot.src} alt={alt ?? shot.alt} sizes={sizes} widths={widths} eager={eager} />
+          {shot.src && shot.marks?.map((m, i) => <MarkArt key={i} m={m} />)}
+        </span>
       </span>
     </span>
   );

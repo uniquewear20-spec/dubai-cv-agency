@@ -125,7 +125,7 @@ void main() {
   vec2 q = s - 0.5; q.x *= uRes.x / uRes.y;
   col *= 1.0 - smoothstep(0.5, 1.3, length(q)) * 0.5;
   col = mix(col, vec3(0.082, 0.059, 0.051), uDark);
-  float half_ = uAperture * 0.62;
+  float half_ = uAperture * (max(uApertureY, 1.0 - uApertureY) + 0.01);
   float px = 1.5 / uRes.y;
   col *= smoothstep(half_ + px, half_ - px, abs(s.y - uApertureY)) * step(0.0005, uAperture);
   col += (hash(s * uRes + fract(uTime * 24.0) * 91.7) - 0.5) * uGrain;

@@ -18,9 +18,9 @@ const SORTS = [
 type Sort = (typeof SORTS)[number]["id"];
 
 const COLOURS = [
-  { id: "espresso", name: "Espresso", hex: "#2A1C15" },
+  { id: "black", name: "Black", hex: "#141414" },
   { id: "sand", name: "Sand", hex: "#C8B696" },
-  { id: "charcoal", name: "Charcoal", hex: "#3B3633" },
+  { id: "charcoal", name: "Charcoal", hex: "#3B3631" },
 ];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "One size"];
 const PRICE_MAX = 1500;
@@ -116,7 +116,7 @@ export default function Shop() {
       <header className="du-shop-head">
         <p className="du-label">{current ? "Shop" : "The collection"}</p>
         <h1 className="du-h2">{current ? current.name : "Everything"}</h1>
-        <p className="du-lead">{current ? current.line : "Eight pieces for the long way round, in espresso, sand and the colours between."}</p>
+        <p className="du-lead">{current ? current.line : "Eight pieces for the long way round, in black, charcoal and sand."}</p>
         <nav className="du-cat-tabs" aria-label="Categories">
           <button type="button" aria-pressed={!cat} onClick={() => set({ c: null })}>
             All

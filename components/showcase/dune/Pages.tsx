@@ -28,11 +28,10 @@ function PageHead({ label, title, lead }: { label: string; title: React.ReactNod
 /* ───────── lookbook: the caravan ───────── */
 
 const LOOKS = [
-  { src: PHOTO.lookHoodieBack, alt: "Ridge Hoodie in espresso with the Wadi Cargo Pant", pieces: ["ridge-hoodie", "wadi-cargo", "nomad-cap"] },
+  { src: PHOTO.lookHoodieBack, alt: "Ridge Hoodie in black with the Wadi Cargo Pant", pieces: ["ridge-hoodie", "wadi-cargo", "nomad-cap"] },
   { src: PHOTO.lookJacket, alt: "Sirocco Shell over the Caravan Tee", pieces: ["sirocco-shell", "caravan-tee", "wadi-cargo"] },
   { src: PHOTO.lookPoloBack, alt: "Oasis Polo in sand", pieces: ["oasis-polo", "wadi-cargo"] },
-  { src: PHOTO.lookSandSet, alt: "Ridge Hoodie in sand with the Rib Beanie", pieces: ["ridge-hoodie", "rib-beanie"] },
-  { src: PHOTO.lookTee, alt: "Caravan Tee and the Caravan Pack", pieces: ["caravan-tee", "caravan-pack", "nomad-cap"] },
+    { src: PHOTO.lookTee, alt: "Caravan Tee and the Caravan Pack", pieces: ["caravan-tee", "caravan-pack", "nomad-cap"] },
   { src: PHOTO.lookWoman, alt: "Sirocco Shell with the Rib Beanie", pieces: ["sirocco-shell", "rib-beanie"] },
 ];
 
@@ -117,7 +116,7 @@ export function Craft() {
               </tr>
               <tr>
                 <th scope="row">Thread</th>
-                <td>Cream satin stitch on dark cloth, espresso on sand</td>
+                <td>Cream satin stitch on black and charcoal, black on sand</td>
               </tr>
             </tbody>
           </table>
