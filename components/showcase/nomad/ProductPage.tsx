@@ -4,11 +4,11 @@
 // fit and care, delivery and returns, related pieces and add to bag.
 
 import Link from "next/link";
+import { FlipGallery } from "@/components/ui/flip-gallery";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { CATEGORIES, DELIVERY, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug, shotsOf } from "@/lib/showcase/nomad";
 import { useDialog } from "../kit/hooks";
-import { Img } from "../kit/Img";
 import { BASE, Icon, ProductCard, stockNote } from "./Chrome";
 import { useNomad } from "./store";
 import { ShotImg } from "./Shot";
@@ -90,6 +90,8 @@ function SizeGuide({ onClose }: { onClose: () => void }) {
   );
 }
 
+const VIEW_NAME: Record<Shot["kind"], string> = { front: "Front", back: "Back", angle: "Side", detail: "Close-up", worn: "Worn" };
+
 export default function ProductPage({ slug }: { slug: string }) {
   const p = bySlug(slug)!;
   const q = useSearchParams();
@@ -103,6 +105,7 @@ export default function ProductPage({ slug }: { slug: string }) {
   const [zoom, setZoom] = useState(false);
   const [guide, setGuide] = useState(false);
   const closeZoom = useCallback(() => setZoom(false), []);
+  const openZoom = useCallback(() => setZoom(true), []);
   const closeGuide = useCallback(() => setGuide(false), []);
   const shots = shotsOf(c);
   const cur = shots[Math.min(shot, shots.length - 1)];
@@ -111,7 +114,6 @@ export default function ProductPage({ slug }: { slug: string }) {
   const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.category === p.category || x.category === "headwear" || x.category === "accessories")).slice(0, 4);
 
   const pick = (i: number) => {
-    setShot(0);
     router.replace(`${BASE}/product/${p.slug}?colour=${p.colours[i].id}`, { scroll: false });
   };
   const addToBag = () => {
@@ -124,17 +126,6 @@ export default function ProductPage({ slug }: { slug: string }) {
     add(p.slug, c.id, size);
   };
 
-  // arrow keys step through the gallery
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (zoom || guide || (e.target as HTMLElement).closest("input,select,textarea")) return;
-      if (e.key === "ArrowRight") setShot((s) => (s + 1) % shots.length);
-      if (e.key === "ArrowLeft") setShot((s) => (s - 1 + shots.length) % shots.length);
-    };
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, [shots.length, zoom, guide]);
-
   return (
     <div className="du-pdp">
       <nav className="du-crumbs" aria-label="Breadcrumb">
@@ -146,21 +137,16 @@ export default function ProductPage({ slug }: { slug: string }) {
       </nav>
       <div className="du-pdp-main">
         <div className="du-gallery">
-          <div className="du-thumbs" role="tablist" aria-label="Views">
-            {shots.map((s, i) => (
-              <button key={s.alt} type="button" role="tab" aria-selected={i === shot} aria-label={s.alt} onClick={() => setShot(i)}>
-                <ShotImg shot={s} alt="" sizes="90px" widths={[240]} />
-              </button>
-            ))}
-          </div>
-          <button type="button" className="du-stage" onClick={() => setZoom(true)} data-cursor="Zoom" aria-label={`Zoom in: ${cur.alt}`}>
-            <span key={cur.src + shot} className="du-stage-img">
-              <ShotImg shot={cur} eager sizes="(min-width: 1000px) 55vw, 100vw" widths={[800, 1200, 1600]} />
-            </span>
-            <span className="du-stage-hint">
-              <Icon name="zoom" /> {shot + 1} / {shots.length}
-            </span>
-          </button>
+          <FlipGallery
+            key={c.id}
+            items={shots.map((s) => ({ src: s.src, alt: s.alt, title: VIEW_NAME[s.kind], note: s.alt }))}
+            render={(i) => <ShotImg shot={shots[i]} eager={i === 0} sizes="(min-width: 1000px) 50vw, 100vw" widths={[800, 1200, 1600]} />}
+            onChange={setShot}
+            onOpen={openZoom}
+            paused={zoom || guide}
+            label={`${p.name} in ${c.name}`}
+            openLabel="Zoom in"
+          />
         </div>
 
         <div className="du-buy">
