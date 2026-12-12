@@ -2493,7 +2493,11 @@ main > .du-page > .du-sec:first-child {
 .fg {
   --fg-g: 8px;
   --fg-gap: 10px;
-  --fg-tw: calc((100cqw - var(--fg-gap) - 0.8 * (var(--fg-n) - 1) * var(--fg-g)) / (var(--fg-n) + 1));
+  /* the widest viewer (4:5) that still fits the screen with its caption bar, and the gallery width that gives it */
+  --fg-vmax: calc((100svh - var(--head) - 176px) * 0.8);
+  --fg-w: min(100cqw, calc(var(--fg-vmax) * (var(--fg-n) + 1) / var(--fg-n) + var(--fg-gap) - 0.8 * (var(--fg-n) - 1) * var(--fg-g) / var(--fg-n)));
+  --fg-tw: calc((var(--fg-w) - var(--fg-gap) - 0.8 * (var(--fg-n) - 1) * var(--fg-g)) / (var(--fg-n) + 1));
+  width: var(--fg-w);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--fg-tw);
@@ -2503,6 +2507,7 @@ main > .du-page > .du-sec:first-child {
   outline: none;
 }
 .fg-single {
+  --fg-w: min(100cqw, var(--fg-vmax));
   grid-template-columns: 1fr;
   grid-template-areas: "viewer" "bar";
 }
@@ -2512,7 +2517,6 @@ main > .du-page > .du-sec:first-child {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: calc(100svh - var(--head) - 110px);
   padding: 0;
   border: 0;
   background: var(--du-espresso);
@@ -3187,12 +3191,10 @@ main > .du-page > .du-sec:first-child {
     position: static;
   }
   .fg {
+    width: auto;
     grid-template-columns: 1fr;
     grid-template-areas: "viewer" "rail" "bar";
     row-gap: 8px;
-  }
-  .fg-viewer {
-    max-height: none;
   }
   .fg-rail {
     grid-template-rows: none;
