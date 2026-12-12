@@ -27,7 +27,7 @@ export function Camel({ size = 120, className = "", title, draw = false, mark = 
   );
 }
 
-/** The letters as SVG children in the 756 x 100 wordmark space, for use inside another SVG. */
+/** The letters as SVG children in the 722 x 100 wordmark space, for use inside another SVG. */
 export function WordmarkGlyphs({ variant = WORDMARK_STYLE, uid }: { variant?: WordmarkStyle; uid: string }) {
   const shape = variant === "facet" ? W.facet : W.mono;
   const cut = variant === "cut";
@@ -51,9 +51,10 @@ export function WordmarkGlyphs({ variant = WORDMARK_STYLE, uid }: { variant?: Wo
           <path d={W.n} />
         </g>
         <path transform="translate(656 0)" d={W.e} />
+        <path transform="translate(656 0)" d={W.arm} />
       </g>
-      <g className="du-wm-arm" transform="translate(656 0)">
-        <path d={W.arm} fill="none" strokeWidth={W.stroke} style={{ stroke: "var(--du-arm, #D4AF6A)" }} />
+      <g className="du-wm-arm">
+        <path d={W.horizon} fill="none" strokeWidth={3} style={{ stroke: "var(--du-arm, #D4AF6A)" }} />
         <path className="du-wm-sun" d={W.sun} stroke="none" style={{ fill: "var(--du-arm, #D4AF6A)" }} />
       </g>
     </g>
@@ -62,7 +63,7 @@ export function WordmarkGlyphs({ variant = WORDMARK_STYLE, uid }: { variant?: Wo
 
 type WordmarkProps = { width?: number | string; className?: string; title?: string; glint?: boolean; variant?: WordmarkStyle; style?: CSSProperties };
 
-/** DUNE in the master wordmark. The E's horizon and its setting sun are the brand's one gold element. */
+/** DUNE in the master wordmark. The sun setting inside the D is the brand's one gold element. */
 export function Wordmark({ width = 160, className = "", title, glint = false, variant, style }: WordmarkProps) {
   const uid = useId().replace(/:/g, "");
   return (

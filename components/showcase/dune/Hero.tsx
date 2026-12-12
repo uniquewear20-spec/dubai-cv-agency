@@ -26,8 +26,8 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const PAD = 60;
 const TEX_W = W.w + PAD * 2;
 const TEX_H = 104 + PAD * 2;
-// the setting sun in the E's mouth: the flare blooms from here
-const ARM = [(PAD + 656 + 63) / TEX_W, (PAD + 45) / TEX_H] as const;
+// the sun setting inside the D: the flare blooms from here
+const ARM = [(PAD + 37) / TEX_W, (PAD + 46) / TEX_H] as const;
 
 function wordTexture() {
   const c = document.createElement("canvas");
@@ -58,13 +58,12 @@ function wordTexture() {
   at(436, W.n, true);
   if (WORDMARK_STYLE === "cut") g.clearRect(-10, 45, 650, 10);
   at(656, W.e);
+  at(656, W.arm);
   g.globalCompositeOperation = "lighter";
   g.strokeStyle = g.fillStyle = "#00ff00";
-  at(656, W.arm);
-  g.save();
-  g.translate(656, 0);
+  g.lineWidth = 3;
+  g.stroke(new Path2D(W.horizon));
   g.fill(new Path2D(W.sun));
-  g.restore();
   return c;
 }
 
@@ -107,7 +106,8 @@ function patchTextures() {
       at(436, W_.n, true);
       at(656, W_.e);
       at(656, W_.arm);
-      g.translate(656, 0);
+      g.lineWidth = 3;
+      g.stroke(new Path2D(W_.horizon));
       g.fill(new Path2D(W_.sun));
     } else {
       g.setTransform(k, 0, 0, k, pad * k, pad * k);
