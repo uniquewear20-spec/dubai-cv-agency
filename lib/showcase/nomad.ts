@@ -3,6 +3,8 @@
 // the scenes were generated for this concept with Seedream 4.5 on Higgsfield (unlimited mode). The shop works in the browser: bag, wishlist,
 // search and checkout are real interface; no payment is taken and no order is sent.
 
+import { NEW_PRODUCTS } from "./nomad-catalog";
+
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
 const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 
@@ -68,15 +70,31 @@ export const PHOTO = {
   legionCap: hf("hf_20261212_190848_db15fda3-8262-429d-ae9b-06dba53c656a"),
 };
 
-export type Category = "hoodies" | "t-shirts" | "polos" | "jackets" | "pants" | "headwear" | "accessories";
+export type Category = "hoodies" | "t-shirts" | "shirts" | "knitwear" | "jackets" | "pants" | "shorts" | "headwear" | "bags" | "accessories" | "footwear";
+export type Gender = "men" | "women" | "unisex";
+export type Group = "apparel" | "accessories" | "bags" | "footwear";
+export type CollectionId = "new" | "best" | "performance" | "essentials" | "seasonal";
 export const CATEGORIES: { id: Category; name: string; line: string }[] = [
-  { id: "hoodies", name: "Hoodies", line: "Heavyweight fleece, brushed inside" },
-  { id: "t-shirts", name: "T-shirts", line: "Garment-dyed jersey" },
-  { id: "polos", name: "Polos", line: "Piqué with a zip placket" },
-  { id: "jackets", name: "Jackets", line: "Technical shells for wind and sand" },
-  { id: "pants", name: "Pants", line: "Cargo cut, cuffed at the ankle" },
-  { id: "headwear", name: "Caps and knits", line: "Six-panel, legionnaire and rib knit" },
-  { id: "accessories", name: "Accessories", line: "The leather pack" },
+  { id: "hoodies", name: "Hoodies", line: "Heavyweight fleece and technical grid fleece" },
+  { id: "t-shirts", name: "T-shirts", line: "Heavy jersey, long sleeves and a quick-dry tee" },
+  { id: "shirts", name: "Polos and shirts", line: "Piqué with a zip placket, brushed twill" },
+  { id: "knitwear", name: "Knitwear", line: "Dense wool for desert nights" },
+  { id: "jackets", name: "Jackets", line: "Shells, an anorak, a windbreaker and insulation" },
+  { id: "pants", name: "Trousers", line: "Cargo, technical and fleece" },
+  { id: "shorts", name: "Shorts", line: "Ripstop and fleece" },
+  { id: "headwear", name: "Caps and knits", line: "Structured, technical and rib knit" },
+  { id: "bags", name: "Bags", line: "Packs, a crossbody, a duffel and a weekender" },
+  { id: "accessories", name: "Accessories", line: "Scarf, gloves, socks and belt" },
+  { id: "footwear", name: "Footwear", line: "Runner, outdoor mid and court" },
+];
+
+/** The merchandising collections across the categories. */
+export const COLLECTIONS: { id: CollectionId; name: string; line: string }[] = [
+  { id: "new", name: "New arrivals", line: "The latest pieces, just added" },
+  { id: "best", name: "Best sellers", line: "The pieces the collection is built around" },
+  { id: "performance", name: "Performance", line: "Technical fabrics and cuts for moving in heat and wind" },
+  { id: "essentials", name: "Everyday essentials", line: "The pieces you reach for every day" },
+  { id: "seasonal", name: "Desert Winter 26", line: "For the cold that comes after sunset" },
 ];
 
 export const SIZES_APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
@@ -103,6 +121,9 @@ export type Product = {
   sizes: readonly string[];
   badge?: string;
   added: number;
+  gender?: Gender;
+  group?: Group;
+  collections?: CollectionId[];
 };
 
 /**
@@ -129,7 +150,7 @@ const V: Record<string, [number, number, number] | undefined> = { hoodie: [0.2, 
 
 const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, view, aspect });
 
-export const PRODUCTS: Product[] = [
+const CORE: Product[] = [
   {
     slug: "ridge-hoodie",
     name: "Ridge Hoodie",
@@ -152,6 +173,7 @@ export const PRODUCTS: Product[] = [
     sizes: SIZES_APPAREL,
     badge: "Signature",
     added: 1,
+    gender: "unisex", group: "apparel", collections: ["best", "essentials"],
   },
   {
     slug: "caravan-tee",
@@ -171,11 +193,12 @@ export const PRODUCTS: Product[] = [
     colours: [{ id: "charcoal", name: "Charcoal", hex: "#3B3631", shots: [s(PHOTO.teeFront, "The Caravan Tee in charcoal, from the front", "front", M.tee, V.tee), s(PHOTO.teeAngle, "Three-quarter view of the tee", "angle"), s(PHOTO.lookTee, "Worn against a sandstone wall in late sun", "worn")], stock: { XS: 6, S: 10, M: 3, L: 9, XL: 7, XXL: 4 } }],
     sizes: SIZES_APPAREL,
     added: 5,
+    gender: "unisex", group: "apparel", collections: ["essentials", "best"],
   },
   {
     slug: "oasis-polo",
     name: "Oasis Polo",
-    category: "polos",
+    category: "shirts",
     price: 420,
     line: "Cotton piqué with a short zip placket and tipping you only notice up close.",
     story: "A polo for the hours after the trail: breathable piqué, a zip instead of buttons, thin tipping at the collar and cuffs, and the camel worked large across the back.",
@@ -192,6 +215,7 @@ export const PRODUCTS: Product[] = [
     ],
     sizes: SIZES_APPAREL,
     added: 4,
+    gender: "men", group: "apparel", collections: ["seasonal"],
   },
   {
     slug: "sirocco-shell",
@@ -212,6 +236,7 @@ export const PRODUCTS: Product[] = [
     sizes: SIZES_APPAREL,
     badge: "New",
     added: 0,
+    gender: "unisex", group: "apparel", collections: ["performance", "best"],
   },
   {
     slug: "shamal-anorak",
@@ -232,6 +257,7 @@ export const PRODUCTS: Product[] = [
     sizes: SIZES_APPAREL,
     badge: "New",
     added: -1,
+    gender: "unisex", group: "apparel", collections: ["new", "performance", "seasonal"],
   },
   {
     slug: "legion-cap",
@@ -252,6 +278,7 @@ export const PRODUCTS: Product[] = [
     sizes: SIZES_ONE,
     badge: "New",
     added: -2,
+    gender: "unisex", group: "accessories", collections: ["new", "performance"],
   },
   {
     slug: "wadi-cargo",
@@ -271,6 +298,7 @@ export const PRODUCTS: Product[] = [
     colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant in black, from the front", "front", M.pants, V.pants), s(PHOTO.wornCargoWalk, "Worn, walking: the mark small on the left thigh", "worn", M.wornCargoWalk), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
     sizes: SIZES_APPAREL,
     added: 3,
+    gender: "unisex", group: "apparel", collections: ["best", "performance"],
   },
   {
     slug: "nomad-cap",
@@ -292,6 +320,7 @@ export const PRODUCTS: Product[] = [
     ],
     sizes: SIZES_ONE,
     added: 6,
+    gender: "unisex", group: "accessories", collections: ["essentials", "best"],
   },
   {
     slug: "rib-beanie",
@@ -311,11 +340,12 @@ export const PRODUCTS: Product[] = [
     colours: [{ id: "sand", name: "Sand", hex: "#D9CCB0", shots: [s(PHOTO.beanieFront, "The Rib Beanie in sand", "front", M.beanie, V.beanie), s(PHOTO.beanieFlat, "Folded, showing the knit and the cuff", "detail"), s(PHOTO.lookWoman, "Worn with the Sirocco Shell", "worn")], stock: { "One size": 9 } }],
     sizes: SIZES_ONE,
     added: 7,
+    gender: "unisex", group: "accessories", collections: ["seasonal", "essentials"],
   },
   {
     slug: "caravan-pack",
     name: "Caravan Pack",
-    category: "accessories",
+    category: "bags",
     price: 1150,
     line: "Smooth black leather, a rounded shape and a laptop sleeve.",
     story: "A rounded leather backpack in smooth matte black, with a top zip, a padded sleeve for a 16-inch laptop and the camel on the front panel.",
@@ -331,8 +361,12 @@ export const PRODUCTS: Product[] = [
     sizes: SIZES_ONE,
     badge: "Few left",
     added: 2,
+    gender: "unisex", group: "bags", collections: ["best"],
   },
 ];
+
+/** The whole collection: the first pieces, then the wider range as its photography lands. */
+export const PRODUCTS: Product[] = [...CORE, ...NEW_PRODUCTS];
 
 export const bySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 export const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;

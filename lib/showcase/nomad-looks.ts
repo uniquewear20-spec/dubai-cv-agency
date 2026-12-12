@@ -81,6 +81,19 @@ export const LOOKS: Look[] = [
       { slug: "wadi-cargo", pin: [0.4, 0.66], crop: LEGS },
     ],
   },
+  {
+    id: "shamal-her",
+    who: "her",
+    name: "The Shamal uniform, hers",
+    src: hf("hf_20261212_191416_d1cd07b6-857a-4d8c-8483-aea1a92b2500"),
+    keyed: true,
+    alt: "The ambassador in the black Shamal Anorak, the black Nomad Cap and the Wadi Cargo Pant",
+    pieces: [
+      { slug: "nomad-cap", pin: [0.5, 0.04], crop: HEAD },
+      { slug: "shamal-anorak", pin: [0.58, 0.3], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.38, 0.66], crop: LEGS },
+    ],
+  },
 ];
 
 export const FEET_CROP = FEET;

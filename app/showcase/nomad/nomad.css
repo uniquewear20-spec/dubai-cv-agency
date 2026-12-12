@@ -3505,3 +3505,31 @@ main > .du-page > .du-sec:first-child {
     animation: none;
   }
 }
+
+/* shop: the merchandising collections above the categories */
+.du-col-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 26px 0 4px;
+}
+.du-col-tabs button {
+  padding: 9px 16px;
+  border: 1px solid var(--du-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--du-sand);
+  font: 500 12px/1 var(--du-sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.du-col-tabs button:hover {
+  border-color: var(--du-tan);
+  color: var(--du-cream);
+}
+.du-col-tabs button[aria-pressed="true"] {
+  background: var(--du-cream);
+  border-color: var(--du-cream);
+  color: var(--du-ink);
+}

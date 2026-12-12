@@ -1,11 +1,12 @@
 "use client";
 
-// The shop: categories, filters (colour, size, availability, price), sorting and the product grid.
+// The shop: collections, categories, filters (group, men / women / unisex, colour, size, availability, price),
+// sorting and the product grid.
 // Filters live in the URL so a filtered view can be shared or reloaded.
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { CATEGORIES, PRODUCTS, aed, type Category, type Product } from "@/lib/showcase/nomad";
+import { CATEGORIES, COLLECTIONS, PRODUCTS, aed, type Category, type CollectionId, type Product } from "@/lib/showcase/nomad";
 import { useDialog } from "../kit/hooks";
 import { Icon, ProductCard, totalStock } from "./Chrome";
 
@@ -19,11 +20,25 @@ type Sort = (typeof SORTS)[number]["id"];
 
 const COLOURS = [
   { id: "black", name: "Black", hex: "#141414" },
-  { id: "sand", name: "Sand", hex: "#C8B696" },
   { id: "charcoal", name: "Charcoal", hex: "#3B3631" },
+  { id: "sand", name: "Sand", hex: "#C8B696" },
+  { id: "bone", name: "Bone", hex: "#E7DFD2" },
+  { id: "olive", name: "Olive", hex: "#6B6A4C" },
+  { id: "espresso", name: "Espresso", hex: "#412311" },
 ];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "One size"];
-const PRICE_MAX = 1500;
+const PRICE_MAX = 2500;
+const GROUPS = [
+  { id: "apparel", name: "Apparel" },
+  { id: "accessories", name: "Accessories" },
+  { id: "bags", name: "Bags" },
+  { id: "footwear", name: "Footwear" },
+] as const;
+const FOR = [
+  { id: "men", name: "Men" },
+  { id: "women", name: "Women" },
+  { id: "unisex", name: "Unisex" },
+] as const;
 
 const hasSize = (p: Product, size: string) => p.colours.some((c) => (c.stock[size] ?? 0) > 0);
 
@@ -39,6 +54,9 @@ export default function Shop() {
   const sizes = useMemo(() => sizeParam.split(",").filter(Boolean), [sizeParam]);
   const inStock = q.get("stock") === "1";
   const max = Number(q.get("max")) || PRICE_MAX;
+  const col = (q.get("col") as CollectionId | null) ?? null;
+  const group = q.get("g");
+  const forWho = q.get("for");
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const panel = useDialog(open, close);
@@ -56,6 +74,10 @@ export default function Shop() {
 
   const list = useMemo(() => {
     let r = PRODUCTS.filter((p) => (!cat || p.category === cat) && p.price <= max);
+    if (col) r = r.filter((p) => p.collections?.includes(col));
+    if (group) r = r.filter((p) => p.group === group);
+    // men's and women's views include the unisex pieces, as they would in a store
+    if (forWho) r = r.filter((p) => (forWho === "unisex" ? p.gender === "unisex" : p.gender === forWho || p.gender === "unisex"));
     if (colours.length) r = r.filter((p) => p.colours.some((c) => colours.includes(c.id)));
     if (sizes.length) r = r.filter((p) => sizes.some((sz) => hasSize(p, sz)));
     if (inStock) r = r.filter((p) => totalStock(p) > 0);
@@ -64,18 +86,41 @@ export default function Shop() {
     if (sort === "low") by.sort((a, b) => a.price - b.price);
     if (sort === "high") by.sort((a, b) => b.price - a.price);
     return by;
-  }, [cat, max, colours, sizes, inStock, sort]);
+  }, [cat, max, colours, sizes, inStock, sort, col, group, forWho]);
 
   const chips = [
+    ...(group ? [{ label: GROUPS.find((x) => x.id === group)?.name ?? group, clear: () => set({ g: null }) }] : []),
+    ...(forWho ? [{ label: FOR.find((x) => x.id === forWho)?.name ?? forWho, clear: () => set({ for: null }) }] : []),
     ...colours.map((c) => ({ label: COLOURS.find((x) => x.id === c)?.name ?? c, clear: () => toggle("colour", colours, c) })),
     ...sizes.map((sz) => ({ label: sz, clear: () => toggle("size", sizes, sz) })),
     ...(inStock ? [{ label: "In stock", clear: () => set({ stock: null }) }] : []),
     ...(max < PRICE_MAX ? [{ label: `Up to ${aed(max)}`, clear: () => set({ max: null }) }] : []),
   ];
   const current = CATEGORIES.find((c) => c.id === cat);
+  const collection = COLLECTIONS.find((c) => c.id === col);
 
   const filters = (
     <div className="du-filters">
+      <fieldset>
+        <legend className="du-label">Shop</legend>
+        <div className="du-sizes du-sizes-sm">
+          {GROUPS.map((g) => (
+            <button key={g.id} type="button" aria-pressed={group === g.id} onClick={() => set({ g: group === g.id ? null : g.id })}>
+              {g.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="du-label">For</legend>
+        <div className="du-sizes du-sizes-sm">
+          {FOR.map((g) => (
+            <button key={g.id} type="button" aria-pressed={forWho === g.id} onClick={() => set({ for: forWho === g.id ? null : g.id })}>
+              {g.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <fieldset>
         <legend className="du-label">Colour</legend>
         <div className="du-filter-colours">
@@ -114,9 +159,16 @@ export default function Shop() {
   return (
     <div className="du-shop">
       <header className="du-shop-head">
-        <p className="du-label">{current ? "Shop" : "The collection"}</p>
-        <h1 className="du-h2">{current ? current.name : "Everything"}</h1>
-        <p className="du-lead">{current ? current.line : "The collection for the long way round, in black, charcoal and sand."}</p>
+        <p className="du-label">{current || collection ? "Shop" : "The collection"}</p>
+        <h1 className="du-h2">{current ? current.name : collection ? collection.name : "Everything"}</h1>
+        <p className="du-lead">{current ? current.line : collection ? collection.line : "The collection for the long way round, in black, charcoal, sand, bone and olive."}</p>
+        <nav className="du-col-tabs" aria-label="Collections">
+          {COLLECTIONS.map((c) => (
+            <button key={c.id} type="button" aria-pressed={col === c.id} onClick={() => set({ col: col === c.id ? null : c.id })}>
+              {c.name}
+            </button>
+          ))}
+        </nav>
         <nav className="du-cat-tabs" aria-label="Categories">
           <button type="button" aria-pressed={!cat} onClick={() => set({ c: null })}>
             All
@@ -155,7 +207,7 @@ export default function Shop() {
               <Icon name="close" />
             </button>
           ))}
-          <button type="button" className="du-link-btn" onClick={() => set({ colour: null, size: null, stock: null, max: null })}>
+          <button type="button" className="du-link-btn" onClick={() => set({ colour: null, size: null, stock: null, max: null, g: null, for: null })}>
             Clear all
           </button>
         </div>
@@ -175,7 +227,7 @@ export default function Shop() {
           ) : (
             <div className="du-empty">
               <p>Nothing matches those filters.</p>
-              <button type="button" className="du-btn du-btn-ghost" onClick={() => set({ colour: null, size: null, stock: null, max: null })}>
+              <button type="button" className="du-btn du-btn-ghost" onClick={() => set({ colour: null, size: null, stock: null, max: null, g: null, for: null, col: null })}>
                 Clear the filters
               </button>
             </div>

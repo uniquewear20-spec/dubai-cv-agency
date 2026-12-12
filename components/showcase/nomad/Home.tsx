@@ -10,17 +10,9 @@ import { CATEGORIES, PHOTO, PRODUCTS } from "@/lib/showcase/nomad";
 import { Camel } from "./Brand";
 import { BASE, Magnetic, ProductCard } from "./Chrome";
 import { Hero } from "./Hero";
+import { ShotImg } from "./Shot";
 import { ShopTheLook } from "./ShopTheLook";
 
-const CATEGORY_IMG: Record<string, string> = {
-  hoodies: PHOTO.hoodieFront,
-  "t-shirts": PHOTO.teeFront,
-  polos: PHOTO.poloFront,
-  jackets: PHOTO.jacketFront,
-  pants: PHOTO.pantsFront,
-  headwear: PHOTO.capFront,
-  accessories: PHOTO.backpackFront,
-};
 
 function Collection() {
   const ref = useReveal<HTMLElement>();
@@ -114,10 +106,10 @@ function Categories() {
         </Link>
       </div>
       <div className="du-cat-grid">
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.map((c) => ({ c, p: PRODUCTS.find((p) => p.category === c.id) })).filter((x) => x.p).map(({ c, p }) => (
           <Link key={c.id} href={`${BASE}/shop?c=${c.id}`} className="du-cat" data-cursor="Shop">
             <span className="du-cat-img">
-              <Img src={CATEGORY_IMG[c.id]} alt="" sizes="(min-width: 900px) 33vw, 50vw" widths={[480, 800, 1200]} />
+              <ShotImg shot={p!.colours[0].shots[0]} alt="" sizes="(min-width: 900px) 33vw, 50vw" widths={[480, 800, 1200]} />
             </span>
             <span className="du-cat-name">{c.name}</span>
             <span className="du-cat-line">{c.line}</span>
