@@ -23,6 +23,8 @@ export type SceneCfg = {
   key: [number, number];
   heat: number;
   sand: number;
+  /** the master logo embroidered onto the photograph: centre and width in image fractions, rotation in degrees */
+  patch?: { x: number; y: number; w: number; rot?: number; kind: "lockup" | "camel" };
 };
 
 export type HeroCut = {

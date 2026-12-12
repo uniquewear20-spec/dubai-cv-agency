@@ -1,7 +1,7 @@
 "use client";
 
-// A side-by-side check for the client: each garment from the original reference next to its recreation,
-// with the master logo applied. Not linked from the site.
+// A side-by-side check for the client: each garment from the original reference next to its 4K version,
+// with the wordmark applied where the original lettering was. Not linked from the site.
 
 import { PRODUCTS } from "@/lib/showcase/dune";
 import { ShotImg } from "./Shot";
@@ -25,7 +25,10 @@ export default function Verify() {
         <h1 className="du-h2">
           Your originals, <em>recreated</em>
         </h1>
-        <p className="du-lead">Left: the garment cut from your original image. Right: the new photograph, with the master camel applied from the vector traced from your patch.</p>
+        <p className="du-lead">
+          Left: the garment cut from your original image. Right: the same photograph sharpened to 4K, with the camel left exactly as it is. The only change is the
+          lettering under it, which is now the DUNE wordmark with the sunset E, in the same place and at the same size.
+        </p>
       </header>
       <ol className="du-verify-list">
         {ORDER.map(([ref, slug, name]) => {
@@ -47,7 +50,7 @@ export default function Verify() {
                 <span className="du-verify-img">
                   <ShotImg shot={shot} sizes="(min-width: 900px) 40vw, 90vw" widths={[800, 1200, 1600]} eager />
                 </span>
-                <figcaption>{shot.src ? "Recreated" : "Generating"}</figcaption>
+                <figcaption>{shot.src ? "On the site" : "Generating"}</figcaption>
               </figure>
             </li>
           );

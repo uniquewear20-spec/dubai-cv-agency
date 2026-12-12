@@ -11,8 +11,8 @@ import type { Mark, Shot as ShotData } from "@/lib/showcase/dune";
 import { Img } from "../kit/Img";
 import { WordmarkGlyphs } from "./Brand";
 
-function Stitch({ id, tone }: { id: string; tone: "cream" | "ink" }) {
-  const ink = tone === "cream" ? "#efe6d6" : "#221812";
+function Stitch({ id, tone, thread }: { id: string; tone: "cream" | "ink"; thread?: string }) {
+  const ink = thread ?? (tone === "cream" ? "#e6dac6" : "#221812");
   return (
     <defs>
       <filter id={id} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
@@ -39,7 +39,7 @@ function Stitch({ id, tone }: { id: string; tone: "cream" | "ink" }) {
 export function MarkArt({ m }: { m: Mark }) {
   const uid = useId().replace(/:/g, "");
   const tone = m.tone ?? "cream";
-  const { w: LW, camelW, gap } = LOCKUP.vertical;
+  const { w: LW, camelW, camelX, gap } = LOCKUP.vertical;
   const camelH = (camelW * CAMEL.h) / CAMEL.w;
   const box = m.kind === "camel" ? { w: CAMEL.w, h: CAMEL.h } : m.kind === "wordmark" ? { w: W.w, h: 104 } : { w: LW, h: camelH + gap + 102 };
   const style: React.CSSProperties = {
@@ -51,13 +51,13 @@ export function MarkArt({ m }: { m: Mark }) {
   };
   return (
     <svg className="du-mark" viewBox={`0 0 ${box.w} ${box.h}`} style={style} aria-hidden>
-      <Stitch id={`${uid}-st`} tone={tone} />
+      <Stitch id={`${uid}-st`} tone={tone} thread={m.thread} />
       <g filter={`url(#${uid}-st)`} fill="#fff" stroke="#fff" style={{ color: "#fff", ["--du-arm" as string]: "#fff" }}>
         {m.kind === "camel" && <path d={CAMEL.d} fillRule="evenodd" stroke="none" />}
         {m.kind === "wordmark" && <WordmarkGlyphs uid={uid} />}
         {(!m.kind || m.kind === "lockup") && (
           <>
-            <g transform={`translate(${(LW - camelW) / 2} 0) scale(${camelW / CAMEL.w})`}>
+            <g transform={`translate(${camelX} 0) scale(${camelW / CAMEL.w})`}>
               <path d={CAMEL.d} fillRule="evenodd" stroke="none" />
             </g>
             <g transform={`translate(0 ${camelH + gap})`}>

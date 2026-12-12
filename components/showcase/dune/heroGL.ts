@@ -18,6 +18,12 @@ export type Layer = {
   key: [number, number, number];
   /** heat haze, drifting sand, horizon v */
   fx: [number, number, number];
+  /** the master logo embroidered onto the photograph: centre x, centre y, width (fraction of image width), rotation (rad); width 0 = none */
+  patch: [number, number, number, number];
+  /** which patch texture: 0 = lockup (camel over wordmark), 1 = camel alone */
+  patchKind: number;
+  /** image aspect, for the patch geometry */
+  aspect: number;
 };
 
 export type Frame = {
@@ -49,7 +55,10 @@ in vec2 vS;
 out vec4 outColor;
 uniform vec2 uRes;
 uniform float uTime;
-uniform sampler2D uTexA, uTexB, uWord, uMaskA, uMaskB;
+uniform sampler2D uTexA, uTexB, uWord, uMaskA, uMaskB, uPatch0, uPatch1;
+uniform vec4 uPatchA, uPatchB;
+uniform vec2 uPatchKA, uPatchKB;
+uniform vec2 uPatchAsp;
 uniform vec4 uCovA, uCovB, uCamA, uCamB, uWordA, uWordB;
 uniform vec3 uKeyA, uKeyB, uFxA, uFxB;
 uniform float uMix, uFlare, uPush, uDark, uAperture, uApertureY, uExposure, uGrain;
@@ -69,7 +78,41 @@ vec2 toImage(vec2 s, vec4 cov, vec2 foc, float zoom) {
   return foc + (c - foc) / zoom;
 }
 
-vec3 scene(sampler2D tex, sampler2D msk, vec2 s, vec4 cov, vec4 cam, vec4 word, vec3 key, vec3 fx, float push) {
+// The master logo as raised cream satin stitch: shaded from the blurred alpha, a thread grain along the
+// stitch direction, and a soft shadow on the cloth.
+vec4 patchSample(float kind, vec2 q) {
+  return kind < 0.5 ? texture(uPatch0, q) : texture(uPatch1, q);
+}
+float patchLod(float kind, vec2 q, float lod) {
+  return kind < 0.5 ? textureLod(uPatch0, q, lod).r : textureLod(uPatch1, q, lod).r;
+}
+vec3 embroider(vec3 col, vec2 uv, vec4 P, vec2 K) {
+  if (P.z <= 0.0) return col;
+  float asp = K.y;
+  float texAsp = K.x < 0.5 ? uPatchAsp.x : uPatchAsp.y;
+  vec2 d = (uv - P.xy) * vec2(asp, 1.0);
+  float cr = cos(-P.w), sr = sin(-P.w);
+  d = vec2(cr * d.x - sr * d.y, sr * d.x + cr * d.y);
+  float pw = P.z * asp, ph = pw / texAsp;
+  vec2 q = d / vec2(pw, ph) + 0.5;
+  if (q.x < -0.05 || q.x > 1.05 || q.y < -0.05 || q.y > 1.2) return col;
+  float a = patchSample(K.x, q).r;
+  vec2 e = vec2(1.0 / 512.0, 0.0);
+  float b0 = patchLod(K.x, q, 2.0);
+  float bx = patchLod(K.x, q + e.xy, 2.0) - patchLod(K.x, q - e.xy, 2.0);
+  float by = patchLod(K.x, q + e.yx, 2.0) - patchLod(K.x, q - e.yx, 2.0);
+  vec3 n = normalize(vec3(-bx * 6.0, -by * 6.0, 1.0));
+  vec3 L = normalize(vec3(-0.55, -0.6, 0.6));
+  float lam = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 14.0);
+  float grain = 0.92 + 0.08 * sin((q.x * 0.6 + q.y) * 900.0);
+  vec3 thread = vec3(0.93, 0.89, 0.82) * (0.62 + 0.42 * lam) * grain + spec * 0.28;
+  float sh = patchLod(K.x, q + vec2(0.0, -0.012), 3.0);
+  col *= 1.0 - sh * 0.35 * (1.0 - a);
+  return mix(col, thread, a * (0.55 + 0.45 * b0));
+}
+
+vec3 scene(sampler2D tex, sampler2D msk, vec2 s, vec4 cov, vec4 cam, vec4 word, vec3 key, vec3 fx, float push, vec4 P, vec2 K) {
   vec2 uv = toImage(s, cov, cam.xy, cam.z);
   // heat shimmer in a thin band over the horizon
   float band = exp(-pow((uv.y - fx.z) / 0.045, 2.0)) * fx.x;
@@ -85,6 +128,7 @@ vec3 scene(sampler2D tex, sampler2D msk, vec2 s, vec4 cov, vec4 cam, vec4 word, 
   } else {
     col = texture(tex, uv).rgb;
   }
+  col = embroider(col, uv, P, K);
   float sky = texture(msk, uv).r;
   // wind-blown sand: thin bright veils drifting across the shadowed ground
   if (fx.y > 0.001) {
@@ -108,8 +152,8 @@ vec3 scene(sampler2D tex, sampler2D msk, vec2 s, vec4 cov, vec4 cam, vec4 word, 
 
 void main() {
   vec2 s = vS;
-  vec3 col = scene(uTexA, uMaskA, s, uCovA, uCamA, uWordA, uKeyA, uFxA, uPush);
-  if (uMix > 0.002) col = mix(col, scene(uTexB, uMaskB, s, uCovB, uCamB, uWordB, uKeyB, uFxB, 0.0), uMix);
+  vec3 col = scene(uTexA, uMaskA, s, uCovA, uCamA, uWordA, uKeyA, uFxA, uPush, uPatchA, uPatchKA);
+  if (uMix > 0.002) col = mix(col, scene(uTexB, uMaskB, s, uCovB, uCamB, uWordB, uKeyB, uFxB, 0.0, uPatchB, uPatchKB), uMix);
   if (uFlare > 0.002) {
     vec2 d = (s - uFlarePos) * vec2(uRes.x / uRes.y, 1.0);
     float streak = exp(-abs(d.y) * mix(140.0, 26.0, uFlare)) * exp(-abs(d.x) * mix(3.2, 0.9, uFlare));
@@ -137,6 +181,8 @@ export class HeroGL {
   private prog: WebGLProgram;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private word: WebGLTexture | null = null;
+  private patches: (WebGLTexture | null)[] = [null, null];
+  private patchAsp: [number, number] = [1, 1];
   private black: WebGLTexture | null;
 
   static supported() {
@@ -171,13 +217,15 @@ export class HeroGL {
     const loc = gl.getAttribLocation(p, "aPos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ["uRes", "uTime", "uTexA", "uTexB", "uWord", "uMaskA", "uMaskB", "uCovA", "uCovB", "uCamA", "uCamB", "uWordA", "uWordB", "uKeyA", "uKeyB", "uFxA", "uFxB", "uMix", "uFlare", "uPush", "uDark", "uAperture", "uApertureY", "uExposure", "uGrain", "uFlarePos"])
+    for (const n of ["uRes", "uTime", "uTexA", "uTexB", "uWord", "uMaskA", "uMaskB", "uPatch0", "uPatch1", "uPatchA", "uPatchB", "uPatchKA", "uPatchKB", "uPatchAsp", "uCovA", "uCovB", "uCamA", "uCamB", "uWordA", "uWordB", "uKeyA", "uKeyB", "uFxA", "uFxB", "uMix", "uFlare", "uPush", "uDark", "uAperture", "uApertureY", "uExposure", "uGrain", "uFlarePos"])
       this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.uTexA, 0);
     gl.uniform1i(this.u.uTexB, 1);
     gl.uniform1i(this.u.uWord, 2);
     gl.uniform1i(this.u.uMaskA, 3);
     gl.uniform1i(this.u.uMaskB, 4);
+    gl.uniform1i(this.u.uPatch0, 5);
+    gl.uniform1i(this.u.uPatch1, 6);
     this.black = this.upload(Object.assign(document.createElement("canvas"), { width: 2, height: 2 }), false);
   }
 
@@ -235,6 +283,12 @@ export class HeroGL {
     this.word = this.upload(canvas);
   }
 
+  /** The master logo for embroidering: 0 = lockup, 1 = camel alone. White on transparent. */
+  setPatch(i: 0 | 1, canvas: HTMLCanvasElement) {
+    this.patches[i] = this.upload(canvas);
+    this.patchAsp[i] = canvas.width / canvas.height;
+  }
+
   resize(w: number, h: number, dpr: number) {
     const c = this.canvas;
     const W = Math.round(w * dpr), H = Math.round(h * dpr);
@@ -258,6 +312,11 @@ export class HeroGL {
     gl.bindTexture(gl.TEXTURE_2D, f.a.mask ?? this.black);
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, f.b?.mask ?? this.black);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.patches[0] ?? this.black);
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.patches[1] ?? this.black);
+    gl.uniform2f(u.uPatchAsp, this.patchAsp[0], this.patchAsp[1]);
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(u.uTime, f.time);
     const layer = (l: Layer, k: "A" | "B") => {
@@ -266,6 +325,8 @@ export class HeroGL {
       gl.uniform4fv(u["uWord" + k], l.word);
       gl.uniform3fv(u["uKey" + k], l.key);
       gl.uniform3fv(u["uFx" + k], l.fx);
+      gl.uniform4fv(u["uPatch" + k], l.patch);
+      gl.uniform2f(u["uPatchK" + k], l.patchKind, l.aspect);
     };
     layer(f.a, "A");
     layer(f.b ?? f.a, "B");

@@ -8,7 +8,8 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { HERO_DESKTOP, HERO_PHONE, type SceneCfg } from "@/lib/showcase/dune-hero";
-import { WORDMARK as W, WORDMARK_STYLE } from "@/lib/showcase/dune-brand";
+import { CAMEL, LOCKUP, WORDMARK as W, WORDMARK_STYLE } from "@/lib/showcase/dune-brand";
+const W_ = W;
 import { sized } from "@/lib/showcase/media";
 import { Img } from "../kit/Img";
 import { Camel, Wordmark } from "./Brand";
@@ -23,9 +24,10 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // The wordmark texture: letters in red, the gold arm in green, with room around it for the glow.
 const PAD = 60;
-const TEX_W = 722 + PAD * 2;
+const TEX_W = W.w + PAD * 2;
 const TEX_H = 104 + PAD * 2;
-const ARM = [(PAD + 656 + 34) / TEX_W, (PAD + 50) / TEX_H] as const;
+// the setting sun in the E's mouth: the flare blooms from here
+const ARM = [(PAD + 656 + 63) / TEX_W, (PAD + 45) / TEX_H] as const;
 
 function wordTexture() {
   const c = document.createElement("canvas");
@@ -57,9 +59,63 @@ function wordTexture() {
   if (WORDMARK_STYLE === "cut") g.clearRect(-10, 45, 650, 10);
   at(656, W.e);
   g.globalCompositeOperation = "lighter";
-  g.strokeStyle = "#00ff00";
+  g.strokeStyle = g.fillStyle = "#00ff00";
   at(656, W.arm);
+  g.save();
+  g.translate(656, 0);
+  g.fill(new Path2D(W.sun));
+  g.restore();
   return c;
+}
+
+/** The lockup and the camel alone, drawn white on transparent from the master geometry, for the shader. */
+function patchTextures() {
+  const camel = new Path2D(CAMEL.d);
+  const one = (lockup: boolean) => {
+    const W = 1400;
+    const { w: LW, camelW, camelX, gap } = LOCKUP.vertical;
+    const camelH = (camelW * CAMEL.h) / CAMEL.w;
+    const boxW = lockup ? LW : CAMEL.w, boxH = lockup ? camelH + gap + 104 : CAMEL.h;
+    const pad = 0.08 * boxW;
+    const k = W / (boxW + pad * 2);
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = Math.round((boxH + pad * 2) * k);
+    const g = c.getContext("2d")!;
+    g.fillStyle = g.strokeStyle = "#fff";
+    if (lockup) {
+      g.setTransform(k * (camelW / CAMEL.w), 0, 0, k * (camelW / CAMEL.w), (pad + camelX) * k, pad * k);
+      g.fill(camel, "evenodd");
+      g.setTransform(k, 0, 0, k, pad * k, (pad + camelH + gap) * k);
+      g.lineWidth = W_.stroke;
+      g.lineCap = "butt";
+      g.lineJoin = "miter";
+      const shape = WORDMARK_STYLE === "facet" ? W_.facet : W_.mono;
+      const at = (x: number, d: string, clip = false) => {
+        g.save();
+        g.translate(x, 0);
+        if (clip) {
+          g.beginPath();
+          g.rect(0, 0, 80, 100);
+          g.clip();
+        }
+        g.stroke(new Path2D(d));
+        g.restore();
+      };
+      at(0, shape.d);
+      at(216, shape.u);
+      at(436, W_.n, true);
+      at(656, W_.e);
+      at(656, W_.arm);
+      g.translate(656, 0);
+      g.fill(new Path2D(W_.sun));
+    } else {
+      g.setTransform(k, 0, 0, k, pad * k, pad * k);
+      g.fill(camel, "evenodd");
+    }
+    return c;
+  };
+  return [one(true), one(false)] as const;
 }
 
 type Loaded = { tex: WebGLTexture | null; mask: WebGLTexture | null; aspect: number; horizon: number };
@@ -113,6 +169,9 @@ export function Hero() {
     };
     if (gl) {
       gl.setWord(wordTexture());
+      const [lk, cm] = patchTextures();
+      gl.setPatch(0, lk);
+      gl.setPatch(1, cm);
       const first = reduce ? 1 : 0;
       load(first).then(() => {
         firstReady = true;
@@ -181,6 +240,9 @@ export function Hero() {
         word: [sc.word?.x ?? 0.5, wordY, ww, wh],
         key: [sc.key[0], sc.key[1], sc.word ? vis : 0],
         fx: [sc.heat, sc.sand, loaded[i]?.horizon ?? sc.horizon],
+        patch: sc.patch && sc.src ? [sc.patch.x, sc.patch.y, sc.patch.w, ((sc.patch.rot ?? 0) * Math.PI) / 180] : [0, 0, 0, 0],
+        patchKind: sc.patch?.kind === "camel" ? 1 : 0,
+        aspect,
       };
     };
     const screenOf = (l: Layer, px: number, py: number, text = false): [number, number] =>
@@ -283,6 +345,17 @@ export function Hero() {
       set(tagB.current, Math.max(clamp(typeIn * 1.25), ramp(p, 0.21, 0.29)));
       set(tagC.current, Math.max(1 - ramp(p, 0.42, 0.5), ramp(p, 0.58, 0.64)));
       const draw = ramp(p, 0.8, 0.95);
+      // the drawn emblem sits exactly on the embroidered camel of the last shot
+      const sc2 = cfg.scenes[2];
+      if (end.current && sc2.patch && loaded[2]) {
+        const l2 = layerOf(2, u2, 0.5, 0);
+        const half = (sc2.patch.w * 0.862) / 2;
+        const a2 = screenOf(l2, sc2.patch.x - half, sc2.patch.y), b2 = screenOf(l2, sc2.patch.x + half, sc2.patch.y);
+        const c2 = screenOf(l2, sc2.patch.x, sc2.patch.y);
+        end.current.style.left = (c2[0] * w).toFixed(1) + "px";
+        end.current.style.top = (c2[1] * h).toFixed(1) + "px";
+        end.current.style.width = ((b2[0] - a2[0]) * w).toFixed(1) + "px";
+      }
       if (end.current) {
         end.current.style.setProperty("--draw", draw.toFixed(3));
         end.current.style.setProperty("--k", (1 - ramp(p, 0.78, 0.86)).toFixed(3));

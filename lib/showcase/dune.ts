@@ -1,12 +1,12 @@
 // DUNE: a fictional luxury desert outdoor-fashion label. A concept website by Zenith Dubai. The brand,
-// products, prices, stock and stores are invented, and the photographs were generated for this concept
-// with Seedream 4.5 on Higgsfield (unlimited mode). The shop works in the browser: bag, wishlist,
+// products, prices, stock and stores are invented. The product photographs are the client's own originals;
+// the scenes were generated for this concept with Seedream 4.5 on Higgsfield (unlimited mode). The shop works in the browser: bag, wishlist,
 // search and checkout are real interface; no payment is taken and no order is sent.
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
 const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 
-/** Every photograph, by shot. Filled from the Higgsfield library once each shot is generated. */
+/** Every photograph, by shot: Higgsfield stills, and the client's own product originals served from /showcase/dune/products. */
 export const PHOTO = {
   heroLand: hf("hf_20261211_225824_ec7d2120-f7bd-47d6-b639-dc995fbd9fc3"),
   heroFigure: hf(""),
@@ -15,25 +15,25 @@ export const PHOTO = {
   heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
   hero: hf(""),
   landscape: hf(""),
-  hoodieFront: hf("hf_20261212_133845_39cc6737-890e-44e8-b18d-4336c744a226"),
+  hoodieFront: "/showcase/dune/products/hoodie.jpg",
   hoodieBack: hf(""),
   hoodieAngle: hf(""),
   hoodieSandFront: hf(""),
-  teeFront: hf("hf_20261212_133957_7650480c-ea51-4f96-a093-4afaffe2f6e5"),
+  teeFront: "/showcase/dune/products/tee.jpg",
   teeAngle: hf(""),
-  poloFront: hf(""),
+  poloFront: "/showcase/dune/products/polo.jpg",
   poloBack: hf(""),
   poloBlackFront: hf(""),
-  jacketFront: hf(""),
+  jacketFront: "/showcase/dune/products/jacket.jpg",
   jacketAngle: hf(""),
-  pantsFront: hf(""),
+  pantsFront: "/showcase/dune/products/pants.jpg",
   pantsSide: hf(""),
-  capFront: hf(""),
+  capFront: "/showcase/dune/products/cap.jpg",
   capBack: hf(""),
   capSandFront: hf(""),
-  beanieFront: hf(""),
+  beanieFront: "/showcase/dune/products/beanie.jpg",
   beanieFlat: hf(""),
-  backpackFront: hf(""),
+  backpackFront: "/showcase/dune/products/backpack.jpg",
   backpackAngle: hf(""),
   camelMacro: hf(""),
   wordmarkMacro: hf(""),
@@ -65,7 +65,8 @@ export const SIZES_APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const SIZES_ONE = ["One size"] as const;
 
 /** Where the master logo is embroidered onto a photograph: centre and width as fractions of the image. */
-export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; kind?: "lockup" | "camel" | "wordmark" };
+/** An embroidered mark laid on a photograph. `thread` matches the thread colour of the embroidery already in the photo. */
+export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; thread?: string; kind?: "lockup" | "camel" | "wordmark" };
 export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[]; view?: [number, number, number] };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
 export type Product = {
@@ -86,22 +87,13 @@ export type Product = {
   added: number;
 };
 
-/** Master-logo placement on each recreated front photograph, matching the original collection. */
-const M: Record<string, Mark[]> = {
-  hoodie: [{ x: 0.588, y: 0.508, w: 0.078 }, { kind: "wordmark", x: 0.689, y: 0.792, w: 0.034, rot: -24 }],
-  tee: [{ x: 0.497, y: 0.405, w: 0.19 }],
-  polo: [],
-  jacket: [],
-  pants: [],
-  cap: [],
-  beanie: [],
-  backpack: [],
-};
-/** Crop of each front photograph: left, top, size (fractions). */
-const V: Record<string, [number, number, number]> = {
-  hoodie: [0.2, 0.3, 0.6],
-  tee: [0.08, 0.04, 0.84],
-};
+/**
+ * The front photographs are the client's own originals (4x upscale, original lettering replaced by the DUNE
+ * wordmark in the same place, framed 3:4), so nothing is laid on top of them. Kept for added shots.
+ */
+const M: Record<string, Mark[]> = { hoodie: [], tee: [], polo: [], jacket: [], pants: [], cap: [], beanie: [], backpack: [] };
+/** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
+const V: Record<string, [number, number, number] | undefined> = {};
 
 const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, view, aspect });
 

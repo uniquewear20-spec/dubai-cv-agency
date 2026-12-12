@@ -27,7 +27,7 @@ export function Camel({ size = 120, className = "", title, draw = false, mark = 
   );
 }
 
-/** The letters as SVG children in the 722 x 100 wordmark space, for use inside another SVG. */
+/** The letters as SVG children in the 756 x 100 wordmark space, for use inside another SVG. */
 export function WordmarkGlyphs({ variant = WORDMARK_STYLE, uid }: { variant?: WordmarkStyle; uid: string }) {
   const shape = variant === "facet" ? W.facet : W.mono;
   const cut = variant === "cut";
@@ -52,22 +52,25 @@ export function WordmarkGlyphs({ variant = WORDMARK_STYLE, uid }: { variant?: Wo
         </g>
         <path transform="translate(656 0)" d={W.e} />
       </g>
-      <path className="du-wm-arm" transform="translate(656 0)" d={W.arm} fill="none" strokeWidth={W.stroke} style={{ stroke: "var(--du-arm, #D4AF6A)" }} />
+      <g className="du-wm-arm" transform="translate(656 0)">
+        <path d={W.arm} fill="none" strokeWidth={W.stroke} style={{ stroke: "var(--du-arm, #D4AF6A)" }} />
+        <path className="du-wm-sun" d={W.sun} stroke="none" style={{ fill: "var(--du-arm, #D4AF6A)" }} />
+      </g>
     </g>
   );
 }
 
 type WordmarkProps = { width?: number | string; className?: string; title?: string; glint?: boolean; variant?: WordmarkStyle; style?: CSSProperties };
 
-/** DUNE in the master wordmark. The middle arm of the E is the brand's one gold element. */
+/** DUNE in the master wordmark. The E's horizon and its setting sun are the brand's one gold element. */
 export function Wordmark({ width = 160, className = "", title, glint = false, variant, style }: WordmarkProps) {
   const uid = useId().replace(/:/g, "");
   return (
     <svg
-      viewBox="0 -2 722 104"
+      viewBox={`0 -2 ${W.w} 104`}
       width={width}
       className={`du-wm${glint ? " is-glint" : ""} ${className}`}
-      style={{ aspectRatio: "722 / 104", height: "auto", ...style }}
+      style={{ aspectRatio: `${W.w} / 104`, height: "auto", ...style }}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -85,12 +88,12 @@ export function BrandDefs() {
 /** Camel over the wordmark: the primary lockup. */
 export function LogoVertical({ width = 180, className = "", title = "DUNE" }: { width?: number | string; className?: string; title?: string }) {
   const uid = useId().replace(/:/g, "");
-  const { w, camelW, gap } = LOCKUP.vertical;
+  const { w, camelW, camelX, gap } = LOCKUP.vertical;
   const camelH = (camelW * CAMEL.h) / CAMEL.w;
   const h = camelH + gap + 102;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width={width} className={`du-lockup-v ${className}`} style={{ aspectRatio: `${w} / ${h}`, height: "auto" }} role="img" aria-label={title}>
-      <g transform={`translate(${(w - camelW) / 2} 0) scale(${camelW / CAMEL.w})`}>
+      <g transform={`translate(${camelX} 0) scale(${camelW / CAMEL.w})`}>
         <path d={CAMEL.d} fill="currentColor" fillRule="evenodd" />
       </g>
       <g transform={`translate(0 ${camelH + gap})`}>
