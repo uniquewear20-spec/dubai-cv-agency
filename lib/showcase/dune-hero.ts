@@ -73,7 +73,7 @@ export const HERO_DESKTOP: { cut: HeroCut; scenes: SceneCfg[] } = {
       key: [1, 1],
       heat: 0,
       sand: 0,
-      patch: { x: 0.58, y: 0.43, w: 0.3, rot: -6, kind: "camel" },
+      patch: { x: 0.58, y: 0.43, w: 0.3, rot: 0, kind: "camel" },
     },
   ],
 };
@@ -116,7 +116,7 @@ export const HERO_PHONE: { cut: HeroCut; scenes: SceneCfg[] } = {
       key: [1, 1],
       heat: 0,
       sand: 0,
-      patch: { x: 0.58, y: 0.43, w: 0.3, rot: -6, kind: "camel" },
+      patch: { x: 0.58, y: 0.43, w: 0.3, rot: 0, kind: "camel" },
     },
   ],
 };
