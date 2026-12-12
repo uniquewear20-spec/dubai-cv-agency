@@ -5,14 +5,15 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import RunwayLookbook from "@/components/ui/runway-lookbook";
-import { DELIVERY, DESIGN_LANGUAGE, FAQ, FREE_SHIPPING, LOOK_CUTS, PHOTO, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/nomad";
+import { useState } from "react";
+import { DELIVERY, DESIGN_LANGUAGE, FAQ, FREE_SHIPPING, PHOTO, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/nomad";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Camel, LogoVertical } from "./Brand";
 import { BASE, BagLines, ProductCard } from "./Chrome";
+import { NomadRunway } from "./Runway";
+import { ShopTheLook } from "./ShopTheLook";
 import { useNomad } from "./store";
 
 function PageHead({ label, title, lead }: { label: string; title: React.ReactNode; lead?: string }) {
@@ -27,47 +28,14 @@ function PageHead({ label, title, lead }: { label: string; title: React.ReactNod
 
 /* ───────── lookbook: the caravan ───────── */
 
-const LOOKS = [
-  { src: LOOK_CUTS.hoodieBack, alt: "The Ridge Hoodie in black, the camel and wordmark across the back", pieces: ["ridge-hoodie", "wadi-cargo", "nomad-cap"] },
-  { src: LOOK_CUTS.jacket, alt: "The Sirocco Shell, the camel on the sleeve", pieces: ["sirocco-shell", "caravan-tee", "wadi-cargo"] },
-  { src: LOOK_CUTS.poloBack, alt: "The Oasis Polo in sand, the camel and wordmark on the back", pieces: ["oasis-polo", "wadi-cargo"] },
-  { src: LOOK_CUTS.sandSet, alt: "Hoodie and cargo pant worn in sand", pieces: ["ridge-hoodie", "wadi-cargo", "rib-beanie"] },
-];
-
 export function Lookbook() {
-  const { setQuick, add } = useNomad();
-  const looks = useMemo(
-    () =>
-      LOOKS.map((l) => ({
-        src: l.src,
-        alt: l.alt,
-        keyed: false,
-        pieces: l.pieces.map((slug) => {
-          const p = bySlug(slug)!;
-          return {
-            name: p.name,
-            price: aed(p.price),
-            src: p.colours[0].shots[0].src || undefined,
-            onAdd: () => (p.sizes.length === 1 ? add(p.slug, p.colours[0].id, p.sizes[0]) : setQuick(p.slug)),
-          };
-        }),
-      })),
-    [add, setQuick],
-  );
   return (
     <>
-      <RunwayLookbook
-        className="du-runway"
-        looks={looks}
-        title="The caravan"
-        blurb="Four looks from the collection, walking the ridge. Scroll to bring the next one forward; the pieces it wears wait on the right."
-        ctaLabel="Shop this look"
-        onShopLook={(i) => setQuick(LOOKS[i].pieces[0])}
-        ariaLabel="NOMAD lookbook"
-      />
+      <NomadRunway />
+      <ShopTheLook />
       <section className="du-sec du-look-grid" aria-label="Campaign">
         <figure className="du-look-a">
-          <Img src={PHOTO.lookCampaign} alt="Two figures crossing a dune ridge at dusk" sizes="(min-width: 900px) 66vw, 100vw" widths={[960, 1440, 1600]} />
+          <Img src={PHOTO.wornShellEditorial} alt="The ambassador in the Sirocco Shell, the Rib Beanie and the pack, in a pale haze" sizes="(min-width: 900px) 66vw, 100vw" widths={[960, 1440, 1600]} />
         </figure>
         <figure className="du-look-b">
           <Img src={PHOTO.lookNight} alt="The NOMAD box: the camel and wordmark on the lid, and a card that reads More than clothing, it\u2019s a mindset" sizes="(min-width: 900px) 33vw, 100vw" widths={[800, 1200]} />

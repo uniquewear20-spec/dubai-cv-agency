@@ -27,21 +27,21 @@ export const PHOTO = {
   hoodieBack: hf(""),
   hoodieAngle: hf(""),
   hoodieSandFront: hf(""),
-  teeFront: "/showcase/nomad/products/tee.jpg",
+  teeFront: hf("hf_20261212_133957_7650480c-ea51-4f96-a093-4afaffe2f6e5"),
   teeAngle: hf(""),
-  poloFront: "/showcase/nomad/products/polo.jpg",
+  poloFront: hf("hf_20261212_134302_fcf5e2b4-25d1-44f1-9013-fdd2316fd67a"),
   poloBack: hf(""),
   poloBlackFront: hf(""),
-  jacketFront: "/showcase/nomad/products/jacket.jpg",
+  jacketFront: hf("hf_20261212_134458_2d7600a3-b2cc-4b16-b2e6-79b29b99b4c3"),
   jacketAngle: hf(""),
-  pantsFront: "/showcase/nomad/products/pants.jpg",
+  pantsFront: hf("hf_20261212_135010_9bcf6893-5ee8-4ef1-98b0-81f477a9c677"),
   pantsSide: hf(""),
-  capFront: "/showcase/nomad/products/cap.jpg",
+  capFront: hf("hf_20261212_135020_615b9203-62c2-4964-a0e5-3a05b47a11b5"),
   capBack: hf(""),
   capSandFront: hf(""),
-  beanieFront: "/showcase/nomad/products/beanie.jpg",
+  beanieFront: hf("hf_20261212_135728_7aae0486-654c-4ff0-bc81-b80aa2ff3d20"),
   beanieFlat: hf(""),
-  backpackFront: "/showcase/nomad/products/backpack.jpg",
+  backpackFront: hf("hf_20261212_135744_009cb3ac-6951-4a2d-9a3b-48103494d1ca"),
   backpackAngle: hf(""),
   camelMacro: "/showcase/nomad/originals/camel-macro.jpg",
   wordmarkMacro: hf(""),
@@ -57,16 +57,26 @@ export const PHOTO = {
   lookNight: "/showcase/nomad/originals/packaging.jpg",
   craftEmbroidery: "/showcase/nomad/originals/camel-macro.jpg",
   craftMaterials: hf(""),
+  // the ambassador in the studio, head to toe and close up
+  wornRidgeFull: hf("hf_20261212_190007_794eb587-8554-4617-a18d-bee2610f5750"),
+  wornHoodieClose: hf("hf_20261212_190103_e371f4ad-e118-4b49-b032-bfd91e9ba79c"),
+  wornShellEditorial: hf("hf_20261212_190119_14734dfc-c87c-446e-adce-4ec625d6dd81"),
+  wornShellBack: hf("hf_20261212_190134_638e68f0-a749-4b68-871b-383197ff3150"),
+  wornCargoWalk: hf("hf_20261212_190140_b7d7b10c-afe9-4d12-9ef8-67bc6d8c2a12"),
+  wornAnorak: hf("hf_20261212_190220_e626025a-024b-444b-8750-d44674f7c424"),
+  wornHerShell: hf("hf_20261212_190240_a6df0748-f24a-4b92-ae37-f1f2256e8cfd"),
+  legionCap: hf("hf_20261212_190848_db15fda3-8262-429d-ae9b-06dba53c656a"),
 };
 
-export type Category = "hoodies" | "t-shirts" | "polos" | "jackets" | "pants" | "accessories";
+export type Category = "hoodies" | "t-shirts" | "polos" | "jackets" | "pants" | "headwear" | "accessories";
 export const CATEGORIES: { id: Category; name: string; line: string }[] = [
   { id: "hoodies", name: "Hoodies", line: "Heavyweight fleece, brushed inside" },
   { id: "t-shirts", name: "T-shirts", line: "Garment-dyed jersey" },
   { id: "polos", name: "Polos", line: "Piqué with a zip placket" },
   { id: "jackets", name: "Jackets", line: "Technical shells for wind and sand" },
   { id: "pants", name: "Pants", line: "Cargo cut, cuffed at the ankle" },
-  { id: "accessories", name: "Accessories", line: "Caps, knits and the pack" },
+  { id: "headwear", name: "Caps and knits", line: "Six-panel, legionnaire and rib knit" },
+  { id: "accessories", name: "Accessories", line: "The leather pack" },
 ];
 
 export const SIZES_APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
@@ -96,17 +106,23 @@ export type Product = {
 };
 
 /**
- * The front photographs are the client's own originals (4x upscale, original lettering replaced by the NOMAD
- * wordmark in the same place, framed 3:4), so nothing is laid on top of them. Kept for added shots.
+ * The front photographs are clean 4K studio recreations of the client's eight originals (generated with Seedream 4.5,
+ * unlimited mode, with no lettering); the camel over NOMAD is embroidered on in the browser, small, at the same place on every piece.
  */
 const M: Record<string, Mark[]> = {
-  // 4K studio photograph; the client's camel and NOMAD letters where the original has them (mapped from the tile)
-  hoodie: [
-    { kind: "camel", x: 0.5937, y: 0.5412, w: 0.0644 },
-    { kind: "wordmark", x: 0.5926, y: 0.5754, w: 0.088 },
-    { kind: "wordmark", x: 0.669, y: 0.768, w: 0.066, rot: 13 },
-  ],
-  tee: [], polo: [], jacket: [], pants: [], cap: [], beanie: [], backpack: [],
+  // the camel over NOMAD, small, where a sportswear brand puts its mark: left chest, thigh, cap front, cuff, pack front
+  hoodie: [{ kind: "lockup", x: 0.6, y: 0.5, w: 0.055 }],
+  tee: [{ kind: "lockup", x: 0.6, y: 0.3, w: 0.06 }],
+  polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.085, tone: "ink", thread: "#3a2618" }],
+  jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06 }],
+  pants: [{ kind: "lockup", x: 0.6, y: 0.37, w: 0.05 }],
+  cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.1 }],
+  beanie: [{ kind: "lockup", x: 0.52, y: 0.71, w: 0.09, tone: "ink", thread: "#3a2618" }],
+  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.09 }],
+  wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.085 }],
+  wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.09 }],
+  wornCargoWalk: [{ kind: "lockup", x: 0.68, y: 0.26, w: 0.06 }],
+  wornAnorak: [{ kind: "lockup", x: 0.55, y: 0.43, w: 0.09 }],
 };
 /** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
 const V: Record<string, [number, number, number] | undefined> = { hoodie: [0.2, 0.3, 0.6] };
@@ -131,7 +147,7 @@ export const PRODUCTS: Product[] = [
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front", "front", M.hoodie, V.hoodie), s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle"), s(PHOTO.lookHoodieBack, "Worn above the sea at golden hour", "worn")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front", "front", M.hoodie, V.hoodie), s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up: the camel and NOMAD on the left chest", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",
@@ -192,10 +208,50 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "Regular, with room for a hoodie underneath.",
     care: ["Wash cold on a gentle cycle", "Do not use fabric softener", "Tumble dry low to refresh the water repellency"],
-    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.jacketFront, "The Sirocco Shell in black, from the front", "front", M.jacket, V.jacket), s(PHOTO.jacketAngle, "Three-quarter view of the jacket", "angle"), s(PHOTO.lookJacket, "Worn in a canyon at dusk", "worn")], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.jacketFront, "The Sirocco Shell in black, from the front", "front", M.jacket, V.jacket), s(PHOTO.wornShellBack, "From the back, the mark small below the collar", "back", M.wornShellBack), s(PHOTO.wornShellEditorial, "Worn open over a charcoal tee with the rib beanie and the pack", "worn"), s(PHOTO.wornHerShell, "Worn by the ambassador, head to toe", "worn", undefined, undefined, 9 / 16)], stock: { XS: 1, S: 4, M: 5, L: 3, XL: 2, XXL: 0 } }],
     sizes: SIZES_APPAREL,
     badge: "New",
     added: 0,
+  },
+  {
+    slug: "shamal-anorak",
+    name: "Shamal Anorak",
+    category: "jackets",
+    price: 1690,
+    line: "A pullover shell with a diagonal zip, a funnel neck and one big pocket across the front.",
+    story: "Named for the north wind that drives the sand. Cut long and boxy to go over a hoodie, with a funnel neck that zips up to the chin, a hood that tucks into it and a kangaroo pocket under a single-snap storm flap.",
+    fabric: ["Matte waterproof shell", "Diagonal half zip to the left chest", "Funnel neck with an integrated hood", "Kangaroo pocket under a snap storm flap", "Embroidered camel and NOMAD above the pocket"],
+    spec: [
+      { title: "Fabric", items: ["2-layer recycled polyester shell with a breathable membrane", "Proposed targets: 15,000 mm water column and 10,000 g/m²/24 h breathability. Not tested."] },
+      { title: "Construction", items: ["Asymmetric zip from the collar to the left chest", "Integrated hood with a single-pull adjuster", "Raglan sleeves, adjustable hook-and-loop cuffs, drawcord hem"] },
+      { title: "Embroidery", items: ["Camel and NOMAD, 7 cm wide, centred above the pocket"] },
+    ],
+    fit: "Oversized. Take your usual size for room over a hoodie.",
+    care: ["Wash cold on a gentle cycle", "Do not use fabric softener", "Tumble dry low to refresh the water repellency"],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.wornAnorak, "The Shamal Anorak in black, worn by the ambassador", "worn", M.wornAnorak)], stock: { XS: 2, S: 5, M: 7, L: 6, XL: 3, XXL: 1 } }],
+    sizes: SIZES_APPAREL,
+    badge: "New",
+    added: -1,
+  },
+  {
+    slug: "legion-cap",
+    name: "Legion Cap",
+    category: "headwear",
+    price: 210,
+    line: "A ripstop cap with a sun flap that buttons off, for the hours the sun is straight overhead.",
+    story: "Six panels of light ripstop, a curved brim, brass-tone eyelets for air and a neck flap that snaps on at the sides when the sun is high and packs flat when it is not.",
+    fabric: ["Light cotton-nylon ripstop", "Detachable neck flap on two snaps", "Brass-tone eyelets, tonal top button", "Adjustable shock-cord at the back"],
+    spec: [
+      { title: "Fabric", items: ["Cotton-nylon ripstop with a water-repellent finish"] },
+      { title: "Construction", items: ["Six panels with a soft front", "Removable neck flap, two snaps per side", "Shock-cord adjuster with a cord lock"] },
+      { title: "Embroidery", items: ["Camel and NOMAD, centre front"] },
+    ],
+    fit: "One size, adjustable.",
+    care: ["Hand wash cold", "Air dry on a rounded surface"],
+    colours: [{ id: "sand", name: "Sand", hex: "#C9B48E", shots: [s(PHOTO.legionCap, "The Legion Cap in sand with its neck flap", "front", undefined, undefined, 1)], stock: { "One size": 11 } }],
+    sizes: SIZES_ONE,
+    badge: "New",
+    added: -2,
   },
   {
     slug: "wadi-cargo",
@@ -212,14 +268,14 @@ export const PRODUCTS: Product[] = [
     ],
     fit: "Tapered. True to size.",
     care: ["Wash cold, inside out", "Line dry", "Cool iron if needed"],
-    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant in black, from the front", "front", M.pants, V.pants), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
+    colours: [{ id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.pantsFront, "The Wadi Cargo Pant in black, from the front", "front", M.pants, V.pants), s(PHOTO.wornCargoWalk, "Worn, walking: the mark small on the left thigh", "worn", M.wornCargoWalk), s(PHOTO.pantsSide, "Side view showing the cargo pocket and cuff", "angle")], stock: { XS: 5, S: 9, M: 11, L: 6, XL: 0, XXL: 3 } }],
     sizes: SIZES_APPAREL,
     added: 3,
   },
   {
     slug: "nomad-cap",
     name: "Nomad Cap",
-    category: "accessories",
+    category: "headwear",
     price: 190,
     line: "Six panels of brushed twill and the camel, front and centre.",
     story: "A structured cap with a curved brim, tonal stitching and an adjustable strap with a gunmetal buckle.",
@@ -240,7 +296,7 @@ export const PRODUCTS: Product[] = [
   {
     slug: "rib-beanie",
     name: "Rib Beanie",
-    category: "accessories",
+    category: "headwear",
     price: 160,
     line: "Merino rib for cold desert nights, with the wordmark on the cuff.",
     story: "Knitted from fine merino in a deep rib, with a folded cuff carrying the wordmark and a small camel.",

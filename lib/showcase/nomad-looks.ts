@@ -1,0 +1,86 @@
+// The NOMAD uniforms: head-to-toe looks worn by the two ambassadors, generated for this concept with Seedream 4.5
+// on Higgsfield (unlimited mode) on a green ground and cut out in the browser. Pins, crops and marks are
+// fractions of the cut-out figure (from the top of the head to the soles).
+
+import type { Mark } from "./nomad";
+
+const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
+const hf = (id: string) => `${CDN}${id}_min.webp`;
+
+/** A piece in a look: the product, where its pin sits on the figure, and the slice of the figure its card shows. */
+export type LookPiece = { slug: string; pin: [number, number]; crop: { top: number; bottom: number; x?: number } };
+export type Look = {
+  id: string;
+  who: "him" | "her";
+  name: string;
+  src: string;
+  /** true when the photograph is on a green ground and must be cut out in the browser */
+  keyed: boolean;
+  alt: string;
+  pieces: LookPiece[];
+  marks?: Mark[];
+};
+
+// slices of a standing figure for the rail cards
+const HEAD = { top: 0, bottom: 0.17 };
+const TOP = { top: 0.1, bottom: 0.55 };
+const LEGS = { top: 0.42, bottom: 0.93 };
+const FEET = { top: 0.86, bottom: 1 };
+
+export const LOOKS: Look[] = [
+  {
+    id: "ridge-black",
+    who: "him",
+    name: "The Ridge uniform",
+    src: hf("hf_20261212_191139_b4e7b292-7569-4772-9441-967be60cd3df"),
+    keyed: true,
+    alt: "The ambassador in the black Nomad Cap, Ridge Hoodie and Wadi Cargo Pant",
+    pieces: [
+      { slug: "nomad-cap", pin: [0.5, 0.05], crop: HEAD },
+      { slug: "ridge-hoodie", pin: [0.62, 0.27], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.36, 0.62], crop: LEGS },
+    ],
+  },
+  {
+    id: "sirocco-her",
+    who: "her",
+    name: "The Sirocco uniform",
+    src: hf("hf_20261212_191404_ac9f6244-6461-4385-93e2-755213207713"),
+    keyed: true,
+    alt: "The ambassador in the black Rib Beanie, Sirocco Shell over a charcoal tee and the Wadi Cargo Pant",
+    pieces: [
+      { slug: "rib-beanie", pin: [0.5, 0.04], crop: HEAD },
+      { slug: "sirocco-shell", pin: [0.66, 0.3], crop: TOP },
+      { slug: "caravan-tee", pin: [0.47, 0.3], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.38, 0.64], crop: LEGS },
+    ],
+  },
+  {
+    id: "oasis-pack",
+    who: "him",
+    name: "The Oasis uniform",
+    src: hf("hf_20261212_191154_cd30f163-78f6-45c0-8785-e7c81fbc957a"),
+    keyed: true,
+    alt: "The ambassador in the sand Oasis Polo with the Caravan Pack on his back and the Wadi Cargo Pant",
+    pieces: [
+      { slug: "oasis-polo", pin: [0.5, 0.28], crop: TOP },
+      { slug: "caravan-pack", pin: [0.83, 0.22], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.4, 0.62], crop: LEGS },
+    ],
+  },
+  {
+    id: "shamal-storm",
+    who: "him",
+    name: "The Shamal uniform",
+    src: hf("hf_20261212_191203_a7d84fa6-6e8f-4711-b3bb-f64402395bfc"),
+    keyed: true,
+    alt: "The ambassador in the black Shamal Anorak with the sand Rib Beanie and the Wadi Cargo Pant",
+    pieces: [
+      { slug: "rib-beanie", pin: [0.5, 0.03], crop: HEAD },
+      { slug: "shamal-anorak", pin: [0.55, 0.3], crop: TOP },
+      { slug: "wadi-cargo", pin: [0.4, 0.66], crop: LEGS },
+    ],
+  },
+];
+
+export const FEET_CROP = FEET;

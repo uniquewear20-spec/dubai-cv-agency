@@ -108,7 +108,7 @@ export default function ProductPage({ slug }: { slug: string }) {
   const cur = shots[Math.min(shot, shots.length - 1)];
   const liked = wish.includes(p.slug);
   const left = size ? (c.stock[size] ?? 0) : null;
-  const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.category === p.category || x.category === "accessories")).slice(0, 4);
+  const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.category === p.category || x.category === "headwear" || x.category === "accessories")).slice(0, 4);
 
   const pick = (i: number) => {
     setShot(0);

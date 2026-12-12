@@ -10,6 +10,7 @@ import { CATEGORIES, PHOTO, PRODUCTS } from "@/lib/showcase/nomad";
 import { Camel } from "./Brand";
 import { BASE, Magnetic, ProductCard } from "./Chrome";
 import { Hero } from "./Hero";
+import { ShopTheLook } from "./ShopTheLook";
 
 const CATEGORY_IMG: Record<string, string> = {
   hoodies: PHOTO.hoodieFront,
@@ -17,7 +18,8 @@ const CATEGORY_IMG: Record<string, string> = {
   polos: PHOTO.poloFront,
   jackets: PHOTO.jacketFront,
   pants: PHOTO.pantsFront,
-  accessories: PHOTO.capFront,
+  headwear: PHOTO.capFront,
+  accessories: PHOTO.backpackFront,
 };
 
 function Collection() {
@@ -30,7 +32,7 @@ function Collection() {
         <h2 className="du-h2">
           The first collection, <em>cut for the long way round</em>
         </h2>
-        <p className="du-lead">Heavyweight cotton, a technical shell and the pieces you pack for a week away. Eight pieces in black, charcoal and sand, and the same camel on every one.</p>
+        <p className="du-lead">Heavyweight cotton, technical shells and the pieces you pack for a week away, in black, charcoal and sand, with the same small camel on every one.</p>
       </div>
       <div className="du-grid-4">
         {featured.map((p, i) => (
@@ -40,7 +42,7 @@ function Collection() {
       <div className="du-sec-foot">
         <Magnetic>
           <Link href={`${BASE}/shop`} className="du-cta du-cta-main" data-cursor="Shop">
-            <span>Shop all eight pieces</span>
+            <span>Shop the collection</span>
             <i aria-hidden />
           </Link>
         </Magnetic>
@@ -168,6 +170,7 @@ export default function NomadHome() {
     <>
       <Hero />
       <Collection />
+      <ShopTheLook />
       <Campaign />
       <Philosophy />
       <Categories />
