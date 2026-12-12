@@ -12,6 +12,7 @@ import { BASE, Magnetic, ProductCard } from "./Chrome";
 import { Hero } from "./Hero";
 import { ShotImg } from "./Shot";
 import { ShopTheLook } from "./ShopTheLook";
+import { Spotlight } from "./Spotlight";
 
 
 function Collection() {
@@ -163,6 +164,7 @@ export default function NomadHome() {
       <Hero />
       <Collection />
       <ShopTheLook />
+      <Spotlight />
       <Campaign />
       <Philosophy />
       <Categories />

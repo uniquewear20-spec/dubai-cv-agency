@@ -103,7 +103,8 @@ export const SIZES_ONE = ["One size"] as const;
 /** Where the master logo is embroidered onto a photograph: centre and width as fractions of the image. */
 /** An embroidered mark laid on a photograph. `thread` matches the thread colour of the embroidery already in the photo. */
 export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; thread?: string; kind?: "lockup" | "camel" | "wordmark" };
-export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[]; view?: [number, number, number] };
+/** `fit: "contain"` shows the whole photograph inside the frame over a soft, blurred fill of itself. */
+export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; aspect?: number; marks?: Mark[]; view?: [number, number, number]; fit?: "cover" | "contain" };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
 export type Product = {
   slug: string;

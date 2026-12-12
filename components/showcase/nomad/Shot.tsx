@@ -79,8 +79,14 @@ export function ShotImg({ shot, sizes, widths, eager, alt }: { shot: ShotData; s
   const aspect = shot.aspect ?? 3 / 4;
   // the visible part of the photograph: left, top and size as fractions (a square in fractions keeps the ratio)
   const [vx, vy, vs] = shot.view ?? [0, 0, 1];
+  const contain = shot.fit === "contain";
   return (
-    <span className="du-shot" style={{ ["--a" as string]: aspect }}>
+    <span className={`du-shot${contain ? " du-shot-contain" : ""}`} style={{ ["--a" as string]: aspect }}>
+      {contain && shot.src && (
+        <span className="du-shot-fill" aria-hidden>
+          <Img src={shot.src} alt="" sizes="200px" widths={[320]} />
+        </span>
+      )}
       <span className="du-shot-frame">
         <span className="du-shot-view" style={{ left: `${(-vx / vs) * 100}%`, top: `${(-vy / vs) * 100}%`, width: `${100 / vs}%`, height: `${100 / vs}%` }}>
           <Img src={shot.src} alt={alt ?? shot.alt} sizes={sizes} widths={widths} eager={eager} />

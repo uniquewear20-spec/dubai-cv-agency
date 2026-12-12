@@ -42,6 +42,13 @@ export const SHEETS: Record<string, string> = {
 /** Where the camel over NOMAD sits on each sheet's front view (fractions of that quarter). */
 export const SHEET_MARKS: Record<string, Mark[]> = {};
 
+/** Photographs shown before the sheet's views (a piece can go live on these before its sheet lands), by slug. */
+export const LEAD: Record<string, Shot[]> = {
+  "dune-runner": [
+    { src: hf("hf_20261212_190839_20eee7e8-9a9c-4afe-af03-5f3617092097"), alt: "The Dune Runner in sand suede and cream mesh, in profile", kind: "angle", aspect: 4 / 3, fit: "contain" },
+  ],
+};
+
 /** Extra photographs of a piece (worn by the ambassadors), by slug. */
 const KNIT_SCARF = hf("hf_20261212_191627_9fc2779b-db49-42f8-a0c5-147705351584");
 export const WORN: Record<string, Shot[]> = {
@@ -60,13 +67,17 @@ const Q: Record<"front" | "back" | "side" | "detail", [number, number, number]> 
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
   const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, aspect: 3 / 4, view: Q[k], marks: k === "front" ? SHEET_MARKS[slug] : undefined });
-  return [
-    shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),
-    ...(WORN[slug] ?? []),
-    shot("back", "back", labels.back ?? `The ${name}, from the back`),
-    shot("side", "angle", labels.side ?? `The ${name}, from the side`),
-    shot("detail", "detail", labels.detail ?? `A close look at the ${name}`),
-  ];
+  const views = src
+    ? [
+        shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),
+        ...(LEAD[slug] ?? []),
+        ...(WORN[slug] ?? []),
+        shot("back", "back", labels.back ?? `The ${name}, from the back`),
+        shot("side", "angle", labels.side ?? `The ${name}, from the side`),
+        shot("detail", "detail", labels.detail ?? `A close look at the ${name}`),
+      ]
+    : [...(LEAD[slug] ?? []), ...(WORN[slug] ?? [])];
+  return views;
 }
 
 const APPAREL = ["XS", "S", "M", "L", "XL", "XXL"] as const;
@@ -667,6 +678,6 @@ export const NEW_PRODUCTS: Product[] = DEFS.map((d, i) => {
     sizes,
     colours: [{ ...colour, shots: sheetShots(d.slug, d.name, colour.name, labels), stock: stock(sizes, i + 3) }],
   } satisfies Product;
-}).filter((p) => !!SHEETS[p.slug]);
+}).filter((p) => !!SHEETS[p.slug] || !!LEAD[p.slug]);
 
 export const NEW_CATEGORIES: { id: Category; name: string; line: string }[] = [];

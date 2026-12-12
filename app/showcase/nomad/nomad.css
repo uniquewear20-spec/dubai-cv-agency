@@ -3541,3 +3541,275 @@ main > .du-page > .du-sec:first-child {
   border-color: var(--du-cream);
   color: var(--du-ink);
 }
+
+/* ───────── footwear spotlight: one shoe under a shaft of light, walked through by the scroll ───────── */
+.du-spot {
+  --p: 0;
+  --a: 0;
+  --b: 0;
+  --c: 0;
+  position: relative;
+  height: 360vh;
+  background: #8e8882;
+  color: #1c1612;
+}
+.du-spot-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(70% 90% at 42% 0%, #e3dfda 0%, #b9b3ac 46%, #8e8882 100%);
+}
+.du-spot-beams {
+  position: absolute;
+  inset: -20% -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 38%, rgb(255 250 242 / 0.16) 44%, transparent 52%),
+    linear-gradient(104deg, transparent 58%, rgb(255 250 242 / 0.1) 63%, transparent 70%),
+    linear-gradient(118deg, transparent 18%, rgb(255 250 242 / 0.08) 24%, transparent 31%);
+  filter: blur(18px);
+  transform: translateX(calc(var(--p) * -6%));
+}
+.du-spot-mark {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  z-index: 1;
+  width: min(88vw, 1240px);
+  transform: translate(-50%, calc(var(--a) * -18vh)) scale(calc(1 - var(--a) * 0.35));
+  opacity: calc(0.92 - var(--a) * 0.6);
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.1) brightness(0.55);
+  pointer-events: none;
+}
+.du-spot-shoe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  transform: translate(calc(var(--a) * -14vw), calc(var(--a) * 4vh)) scale(calc(1.08 - var(--a) * 0.2));
+  transform-origin: 46% 62%;
+  -webkit-mask: radial-gradient(64% 72% at 48% 60%, #000 62%, transparent 100%);
+  mask: radial-gradient(64% 72% at 48% 60%, #000 62%, transparent 100%);
+  animation: du-spot-in 0.9s var(--ease);
+}
+.du-spot-shoe[data-dir="-1"] {
+  animation-name: du-spot-in-back;
+}
+@keyframes du-spot-in {
+  from {
+    opacity: 0;
+    translate: 6vw 0;
+    rotate: 3deg;
+  }
+}
+@keyframes du-spot-in-back {
+  from {
+    opacity: 0;
+    translate: -6vw 0;
+    rotate: -3deg;
+  }
+}
+.du-spot-shoe img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 44% 55%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.du-spot-words {
+  position: absolute;
+  right: var(--pad);
+  top: 50%;
+  z-index: 3;
+  width: min(44vw, 620px);
+  margin: 0;
+  transform: translateY(-58%);
+  font-family: var(--du-display);
+  font-size: clamp(30px, 4.4vw, 74px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--c) * 1.6);
+}
+.du-spot-words span {
+  display: inline-block;
+  margin: 0 0.32em 0 calc(var(--x) * 1em);
+  opacity: clamp(0, calc(var(--b) * 7.5 - var(--k)), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--b) * 7.5 - var(--k)), 1)) * 0.5em));
+}
+.du-spot-spec {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(84px, 13vh, 130px);
+  z-index: 4;
+  display: grid;
+  gap: 18px;
+  max-width: 980px;
+  padding: 24px 26px 22px;
+  background: rgb(28 22 18 / 0.82);
+  color: var(--du-cream);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: var(--c);
+  transform: translateY(calc((1 - var(--c)) * 40px));
+  pointer-events: none;
+}
+.du-spot[style*="--c: 1"] .du-spot-spec,
+.du-spot-spec:focus-within {
+  pointer-events: auto;
+}
+.du-spot-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--du-line);
+  font-family: var(--du-display);
+  font-size: clamp(18px, 2vw, 26px);
+}
+.du-spot-name span:last-child {
+  font-style: italic;
+  color: var(--du-tan);
+}
+.du-spot-cols {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 28px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--du-sand);
+}
+.du-spot-cols h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--du-cream);
+}
+.du-spot-cols p,
+.du-spot-cols ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.du-spot-buy {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+}
+.du-spot-find {
+  color: var(--du-cream);
+  border-bottom: 1px solid currentColor;
+  text-decoration: none;
+  font-weight: 600;
+}
+.du-spot-quick {
+  margin-left: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--du-cream);
+  background: none;
+  color: var(--du-cream);
+  font: 600 12px/1 var(--du-sans);
+  cursor: pointer;
+}
+.du-spot-quick:hover {
+  background: var(--du-cream);
+  color: var(--du-ink);
+}
+.du-spot-nav {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(24px, 4vh, 40px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+.du-spot-nav button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(28 22 18 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+  color: #1c1612;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.du-spot-nav button:hover {
+  background: rgb(255 255 255 / 0.5);
+}
+.du-spot-nav svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.du-spot-count {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.du-spot-label {
+  color: rgb(28 22 18 / 0.6);
+}
+.du-spot[style*="--n: 1;"] .du-spot-nav button {
+  display: none;
+}
+@media (max-width: 800px) {
+  .du-spot {
+    height: 300vh;
+  }
+  .du-spot-shoe {
+    transform: translate(0, calc(var(--a) * -12vh)) scale(calc(1.25 - var(--a) * 0.2));
+  }
+  .du-spot-words {
+    left: var(--pad);
+    right: var(--pad);
+    top: auto;
+    bottom: 34%;
+    width: auto;
+    transform: none;
+    font-size: clamp(28px, 8vw, 40px);
+  }
+  .du-spot-cols {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .du-spot-cols div:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .du-spot-shoe {
+    animation: none;
+  }
+}
+.du-shot-contain .du-shot-frame {
+  width: min(100cqw, calc(100cqh * var(--a, 0.75)));
+}
+.du-shot-fill {
+  position: absolute;
+  inset: -12%;
+  filter: blur(28px) saturate(0.9);
+  opacity: 0.9;
+}
+.du-shot-fill .kit-img,
+.du-shot-fill img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
