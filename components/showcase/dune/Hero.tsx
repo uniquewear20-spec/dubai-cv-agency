@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { HERO_DESKTOP, HERO_PHONE, type SceneCfg } from "@/lib/showcase/dune-hero";
-import { CAMEL, LOCKUP, WORDMARK as W, WORDMARK_STYLE } from "@/lib/showcase/dune-brand";
+import { CAMEL_IMG, LOCKUP, WORDMARK as W, WORDMARK_STYLE } from "@/lib/showcase/dune-brand";
 const W_ = W;
 import { sized } from "@/lib/showcase/media";
 import { Img } from "../kit/Img";
@@ -67,24 +67,29 @@ function wordTexture() {
   return c;
 }
 
-/** The lockup and the camel alone, drawn white on transparent from the master geometry, for the shader. */
-function patchTextures() {
-  const camel = new Path2D(CAMEL.d);
+/** The lockup and the camel alone for the shader: the client's camel PNG laid over black, so the red channel
+ *  carries its exact silhouette and its stitch texture; the wordmark is drawn in white below it. */
+async function patchTextures(): Promise<[HTMLCanvasElement, HTMLCanvasElement]> {
+  const img = new Image();
+  img.src = CAMEL_IMG.src;
+  await img.decode();
   const one = (lockup: boolean) => {
     const W = 1400;
-    const { w: LW, camelW, camelX, gap } = LOCKUP.vertical;
-    const camelH = (camelW * CAMEL.h) / CAMEL.w;
-    const boxW = lockup ? LW : CAMEL.w, boxH = lockup ? camelH + gap + 104 : CAMEL.h;
+    const { w: LW, camelW, gap } = LOCKUP.vertical;
+    const camelX = (LW - camelW) / 2;
+    const camelH = (camelW * CAMEL_IMG.h) / CAMEL_IMG.w;
+    const boxW = lockup ? LW : CAMEL_IMG.w, boxH = lockup ? camelH + gap + 104 : CAMEL_IMG.h;
     const pad = 0.08 * boxW;
     const k = W / (boxW + pad * 2);
     const c = document.createElement("canvas");
     c.width = W;
     c.height = Math.round((boxH + pad * 2) * k);
     const g = c.getContext("2d")!;
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = g.strokeStyle = "#fff";
     if (lockup) {
-      g.setTransform(k * (camelW / CAMEL.w), 0, 0, k * (camelW / CAMEL.w), (pad + camelX) * k, pad * k);
-      g.fill(camel, "evenodd");
+      g.drawImage(img, (pad + camelX) * k, pad * k, camelW * k, camelH * k);
       g.setTransform(k, 0, 0, k, pad * k, (pad + camelH + gap) * k);
       g.lineWidth = W_.stroke;
       g.lineCap = "butt";
@@ -110,12 +115,11 @@ function patchTextures() {
       g.stroke(new Path2D(W_.horizon));
       g.fill(new Path2D(W_.sun));
     } else {
-      g.setTransform(k, 0, 0, k, pad * k, pad * k);
-      g.fill(camel, "evenodd");
+      g.drawImage(img, pad * k, pad * k, CAMEL_IMG.w * k, CAMEL_IMG.h * k);
     }
     return c;
   };
-  return [one(true), one(false)] as const;
+  return [one(true), one(false)];
 }
 
 type Loaded = { tex: WebGLTexture | null; mask: WebGLTexture | null; aspect: number; horizon: number };
@@ -167,11 +171,16 @@ export function Hero() {
         })
         .catch(() => {});
     };
+    let alive = true;
     if (gl) {
       gl.setWord(wordTexture());
-      const [lk, cm] = patchTextures();
-      gl.setPatch(0, lk);
-      gl.setPatch(1, cm);
+      patchTextures()
+        .then(([lk, cm]) => {
+          if (!alive) return;
+          gl.setPatch(0, lk);
+          gl.setPatch(1, cm);
+        })
+        .catch(() => {});
       const first = reduce ? 1 : 0;
       load(first).then(() => {
         firstReady = true;
@@ -378,6 +387,7 @@ export function Hero() {
     io.observe(s);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();

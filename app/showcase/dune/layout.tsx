@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "DUNE, a concept website by Zenith Dubai", template: "%s | DUNE, a concept by Zenith Dubai" },
   description: "DUNE is a fictional performance-luxury label from the desert: heavyweight hoodies, tees, polos, a technical shell and travel pieces. A concept e-commerce website by Zenith Dubai; nothing here is for sale.",
   robots: { index: false, follow: true },
-  icons: { icon: "/showcase/dune/icon.svg" },
+  icons: { icon: "/showcase/dune/icon.png", apple: "/showcase/dune/apple-icon.png" },
 };
 
 export default function DuneLayout({ children }: { children: ReactNode }) {

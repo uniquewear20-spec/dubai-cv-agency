@@ -1111,20 +1111,40 @@ html.du-intro .du-tabbar {
   width: 130px;
 }
 
-/* camel drawing (loader and the opening) */
-.du-loader .du-camel.is-draw .du-camel-line,
-.du-intro.is-play .du-camel.is-draw .du-camel-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: du-draw 1.5s var(--ease-in-out) 0.2s forwards;
+/* the camel: the client's PNG as supplied, or its exact silhouette in the ink colour */
+.du-camel {
+  display: inline-block;
+  position: relative;
+  line-height: 0;
+  vertical-align: middle;
 }
+.du-camel > .du-camel-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.du-camel-ink {
+  background: currentColor;
+  -webkit-mask: url("/showcase/dune/brand/dune-camel-silhouette.png") center / contain no-repeat;
+  mask: url("/showcase/dune/brand/dune-camel-silhouette.png") center / contain no-repeat;
+}
+@keyframes du-stitch {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* camel reveal, like a line of stitching (loader and the opening) */
 .du-loader .du-camel.is-draw .du-camel-fill,
 .du-intro.is-play .du-camel.is-draw .du-camel-fill {
-  opacity: 0;
-  animation: du-fade 0.7s ease 1.15s forwards;
+  animation: du-stitch 1.5s var(--ease-in-out) 0.2s both;
 }
-.du-intro.is-quick .du-camel-line {
-  display: none;
+.du-intro.is-quick .du-camel.is-draw .du-camel-fill {
+  animation: none;
 }
 
 /* footer */
@@ -1337,12 +1357,8 @@ main#du-main {
   color: var(--du-cream);
   pointer-events: none;
 }
-.du-hero-camel .du-camel-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--draw, 0));
-}
 .du-hero-camel .du-camel-fill {
-  opacity: clamp(0, calc((var(--draw, 0) - 0.55) * 2.4), 1);
+  clip-path: inset(0 calc((1 - var(--draw, 0)) * 100%) 0 0);
 }
 .du-tag-d {
   position: absolute;
@@ -1741,9 +1757,8 @@ main#du-main {
 .du-tabbar {
   display: none;
 }
-.du-tabbar .lgt2-item svg.du-camel {
+.du-tabbar .lgt2-item .du-camel {
   width: 30px;
-  height: 20px;
 }
 @media (max-width: 760px) {
   .du-tabbar {
@@ -2799,20 +2814,12 @@ main > .du-page > .du-sec:first-child {
 .du-emblem-art {
   color: var(--du-cream);
 }
-.du-emblem-camel.is-draw .du-camel-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.6s var(--ease-in-out);
-}
 .du-emblem-camel.is-draw .du-camel-fill {
-  opacity: 0;
-  transition: opacity 0.9s ease 1.8s;
-}
-.is-in .du-emblem-camel.is-draw .du-camel-line {
-  stroke-dashoffset: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 2.4s var(--ease-in-out);
 }
 .is-in .du-emblem-camel.is-draw .du-camel-fill {
-  opacity: 1;
+  clip-path: inset(0 0 0 0);
 }
 .du-language {
   background: var(--du-caramel);
@@ -2966,14 +2973,8 @@ main > .du-page > .du-sec:first-child {
   color: var(--du-caramel);
   margin-bottom: 26px;
 }
-.du-confirm-camel .du-camel-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: du-draw 1.6s var(--ease-in-out) forwards;
-}
 .du-confirm-camel .du-camel-fill {
-  opacity: 0;
-  animation: du-fade 0.7s ease 1.2s forwards;
+  animation: du-stitch 1.6s var(--ease-in-out) both;
 }
 .du-confirm-box {
   width: min(560px, 100%);

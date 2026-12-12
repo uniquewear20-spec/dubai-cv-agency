@@ -1,29 +1,31 @@
 "use client";
 
-// DUNE's logo system, drawn from the master geometry in lib/showcase/dune-brand.ts: the camel traced from
-// the client's reference and the original wordmark. Everything uses currentColor, so a parent sets the ink.
+// DUNE's logo system. The camel is the client's own artwork, used exactly as supplied: the ivory thread PNG,
+// or (tone "ink") its exact silhouette filled with currentColor where it has to take the surrounding ink.
 
 import { useId, type CSSProperties } from "react";
-import { CAMEL, CAMEL_MARK, LOCKUP, WORDMARK as W, WORDMARK_STYLE, type WordmarkStyle } from "@/lib/showcase/dune-brand";
+import { CAMEL_IMG, LOCKUP, WORDMARK as W, WORDMARK_STYLE, type WordmarkStyle } from "@/lib/showcase/dune-brand";
 
-type CamelProps = { size?: number | string; className?: string; title?: string; draw?: boolean; mark?: boolean; style?: CSSProperties };
+type CamelProps = { size?: number | string; className?: string; title?: string; draw?: boolean; mark?: boolean; tone?: "thread" | "ink"; style?: CSSProperties };
 
-/** The camel emblem. `draw` traces its outline, then fills it (CSS in dune.css; skipped for reduced motion). */
-export function Camel({ size = 120, className = "", title, draw = false, mark = false, style }: CamelProps) {
-  const g = mark ? CAMEL_MARK : { x: 0, y: 0, ...CAMEL };
+/** The camel. `draw` reveals it left to right like a line of stitching (CSS in dune.css; instant for reduced motion). */
+export function Camel({ size = 120, className = "", title, draw = false, mark = false, tone, style }: CamelProps) {
+  const t = tone ?? (mark ? "ink" : "thread");
   return (
-    <svg
-      viewBox={`${g.x} ${g.y} ${g.w} ${g.h}`}
-      width={size}
-      className={`du-camel${draw ? " is-draw" : ""} ${className}`}
-      style={{ aspectRatio: `${g.w} / ${g.h}`, height: "auto", ...style }}
+    <span
+      className={`du-camel du-camel-${t}${draw ? " is-draw" : ""} ${className}`}
+      style={{ width: size, aspectRatio: `${CAMEL_IMG.w} / ${CAMEL_IMG.h}`, ...style }}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <path className="du-camel-fill" d={g.d} fill="currentColor" fillRule="evenodd" />
-      {draw && <path className="du-camel-line" d={g.d} pathLength={1} fill="none" stroke="currentColor" strokeWidth={5} />}
-    </svg>
+      {t === "thread" ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="du-camel-fill" src={CAMEL_IMG.src} alt="" draggable={false} decoding="async" />
+      ) : (
+        <span className="du-camel-fill du-camel-ink" />
+      )}
+    </span>
   );
 }
 
@@ -88,38 +90,23 @@ export function BrandDefs() {
 
 /** Camel over the wordmark: the primary lockup. */
 export function LogoVertical({ width = 180, className = "", title = "DUNE" }: { width?: number | string; className?: string; title?: string }) {
-  const uid = useId().replace(/:/g, "");
-  const { w, camelW, camelX, gap } = LOCKUP.vertical;
-  const camelH = (camelW * CAMEL.h) / CAMEL.w;
-  const h = camelH + gap + 102;
+  const { w, camelW, gap } = LOCKUP.vertical;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width={width} className={`du-lockup-v ${className}`} style={{ aspectRatio: `${w} / ${h}`, height: "auto" }} role="img" aria-label={title}>
-      <g transform={`translate(${camelX} 0) scale(${camelW / CAMEL.w})`}>
-        <path d={CAMEL.d} fill="currentColor" fillRule="evenodd" />
-      </g>
-      <g transform={`translate(0 ${camelH + gap})`}>
-        <WordmarkGlyphs uid={uid} />
-      </g>
-    </svg>
+    <span className={`du-lockup-v ${className}`} style={{ width, display: "inline-flex", flexDirection: "column", alignItems: "center" }} role="img" aria-label={title}>
+      <Camel size={`${(camelW / w) * 100}%`} />
+      <span aria-hidden style={{ display: "block", width: "100%", paddingTop: `${(gap / w) * 100}%` }} />
+      <Wordmark width="100%" />
+    </span>
   );
 }
 
 /** Wordmark, a hairline, then the camel. */
 export function LogoHorizontal({ height = 40, className = "", title = "DUNE" }: { height?: number; className?: string; title?: string }) {
-  const uid = useId().replace(/:/g, "");
-  const { h, gap } = LOCKUP.horizontal;
-  const camelW = (h * CAMEL.w) / CAMEL.h;
-  const x = W.w + gap * 2 + 4;
-  const total = x + camelW;
   return (
-    <svg viewBox={`0 0 ${total} ${h}`} height={height} className={`du-lockup-h ${className}`} style={{ aspectRatio: `${total} / ${h}`, width: "auto" }} role="img" aria-label={title}>
-      <g transform={`translate(0 ${(h - 100) / 2})`}>
-        <WordmarkGlyphs uid={uid} />
-      </g>
-      <path d={`M${W.w + gap} 0V${h}`} stroke="currentColor" strokeOpacity={0.45} strokeWidth={3} />
-      <g transform={`translate(${x} 0) scale(${h / CAMEL.h})`}>
-        <path d={CAMEL.d} fill="currentColor" fillRule="evenodd" />
-      </g>
-    </svg>
+    <span className={`du-lockup-h ${className}`} style={{ display: "inline-flex", alignItems: "center", gap: height * 0.6, height }} role="img" aria-label={title}>
+      <Wordmark width={(height * W.w) / 140} />
+      <span style={{ width: 1, alignSelf: "stretch", background: "currentColor", opacity: 0.45 }} />
+      <Camel size={(height * CAMEL_IMG.w) / CAMEL_IMG.h} />
+    </span>
   );
 }

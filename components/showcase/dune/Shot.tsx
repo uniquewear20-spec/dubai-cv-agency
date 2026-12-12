@@ -6,7 +6,7 @@
 // of the image, with a little rotation and perspective to sit on the cloth.
 
 import { useId } from "react";
-import { CAMEL, LOCKUP, WORDMARK as W } from "@/lib/showcase/dune-brand";
+import { CAMEL_IMG, LOCKUP, WORDMARK as W } from "@/lib/showcase/dune-brand";
 import type { Mark, Shot as ShotData } from "@/lib/showcase/dune";
 import { Img } from "../kit/Img";
 import { WordmarkGlyphs } from "./Brand";
@@ -39,9 +39,10 @@ function Stitch({ id, tone, thread }: { id: string; tone: "cream" | "ink"; threa
 export function MarkArt({ m }: { m: Mark }) {
   const uid = useId().replace(/:/g, "");
   const tone = m.tone ?? "cream";
-  const { w: LW, camelW, camelX, gap } = LOCKUP.vertical;
-  const camelH = (camelW * CAMEL.h) / CAMEL.w;
-  const box = m.kind === "camel" ? { w: CAMEL.w, h: CAMEL.h } : m.kind === "wordmark" ? { w: W.w, h: 104 } : { w: LW, h: camelH + gap + 102 };
+  const { w: LW, camelW, gap } = LOCKUP.vertical;
+  const camelX = (LW - camelW) / 2;
+  const camelH = (camelW * CAMEL_IMG.h) / CAMEL_IMG.w;
+  const box = m.kind === "camel" ? { w: CAMEL_IMG.w, h: CAMEL_IMG.h } : m.kind === "wordmark" ? { w: W.w, h: 104 } : { w: LW, h: camelH + gap + 102 };
   const style: React.CSSProperties = {
     left: `${m.x * 100}%`,
     top: `${m.y * 100}%`,
@@ -53,13 +54,11 @@ export function MarkArt({ m }: { m: Mark }) {
     <svg className="du-mark" viewBox={`0 0 ${box.w} ${box.h}`} style={style} aria-hidden>
       <Stitch id={`${uid}-st`} tone={tone} thread={m.thread} />
       <g filter={`url(#${uid}-st)`} fill="#fff" stroke="#fff" style={{ color: "#fff", ["--du-arm" as string]: "#fff" }}>
-        {m.kind === "camel" && <path d={CAMEL.d} fillRule="evenodd" stroke="none" />}
+        {m.kind === "camel" && <image href={CAMEL_IMG.src} x={0} y={0} width={CAMEL_IMG.w} height={CAMEL_IMG.h} />}
         {m.kind === "wordmark" && <WordmarkGlyphs uid={uid} />}
         {(!m.kind || m.kind === "lockup") && (
           <>
-            <g transform={`translate(${camelX} 0) scale(${camelW / CAMEL.w})`}>
-              <path d={CAMEL.d} fillRule="evenodd" stroke="none" />
-            </g>
+            <image href={CAMEL_IMG.src} x={camelX} y={0} width={camelW} height={camelH} />
             <g transform={`translate(0 ${camelH + gap})`}>
               <WordmarkGlyphs uid={uid} />
             </g>
