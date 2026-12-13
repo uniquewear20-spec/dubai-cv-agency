@@ -501,6 +501,7 @@ export function Confirmation() {
                     {l.colourName}
                     {l.size !== "One size" ? `, ${l.size}` : ""}
                   </em>
+                  {l.note && <span className="du-line-note">{l.note}</span>}
                 </span>
                 <span>{aed(l.price * l.qty)}</span>
               </li>

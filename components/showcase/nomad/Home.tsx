@@ -4,6 +4,7 @@
 // stands for, the categories, the craft and the dispatch (in the footer).
 
 import Link from "next/link";
+import { Studio } from "./Studio";
 import { CampaignFilm } from "./CampaignFilm";
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
@@ -142,6 +143,7 @@ export default function NomadHome() {
       <Collection />
       <ShopTheLook />
       <Spotlight />
+      <Studio />
       <CampaignFilm />
       <Philosophy />
       <Categories />

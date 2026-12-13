@@ -7,13 +7,13 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { usePersist } from "../kit/hooks";
 import { FREE_SHIPPING, bySlug } from "@/lib/showcase/nomad";
 
-export type Line = { key: string; slug: string; colour: string; size: string; qty: number };
+export type Line = { key: string; slug: string; colour: string; size: string; qty: number; /** e.g. a monogram: "Initials ABC, honey thread" */ note?: string };
 export type Order = { id: string; at: string; lines: (Line & { name: string; price: number; colourName: string })[]; delivery: string; deliveryPrice: number; total: number; name: string; city: string };
 type Overlay = "bag" | "search" | "menu" | null;
 
 type Ctx = {
   lines: Line[];
-  add: (slug: string, colour: string, size: string, qty?: number) => void;
+  add: (slug: string, colour: string, size: string, qty?: number, note?: string) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
@@ -46,9 +46,9 @@ export function NomadProvider({ children }: { children: ReactNode }) {
     const subtotal = lines.reduce((a, l) => a + (bySlug(l.slug)?.price ?? 0) * l.qty, 0);
     return {
       lines,
-      add: (slug, colour, size, qty = 1) => {
-        const key = `${slug}|${colour}|${size}`;
-        setLines((ls) => (ls.some((l) => l.key === key) ? ls.map((l) => (l.key === key ? { ...l, qty: Math.min(MAX, l.qty + qty) } : l)) : [...ls, { key, slug, colour, size, qty: Math.min(MAX, qty) }]));
+      add: (slug, colour, size, qty = 1, note) => {
+        const key = `${slug}|${colour}|${size}${note ? `|${note}` : ""}`;
+        setLines((ls) => (ls.some((l) => l.key === key) ? ls.map((l) => (l.key === key ? { ...l, qty: Math.min(MAX, l.qty + qty) } : l)) : [...ls, { key, slug, colour, size, qty: Math.min(MAX, qty), ...(note ? { note } : {}) }]));
         setFlash(key);
         setOverlay("bag");
         window.setTimeout(() => setFlash((f) => (f === key ? null : f)), 1800);

@@ -47,7 +47,12 @@ export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: nu
   const LW = WM.lx[1] - WM.lx[0], LH = WM.ly[1] - WM.ly[0];
   const camelW = LOCKUP.camelW * LW, camelX = (LW - camelW) / 2, gap = LOCKUP.gap * LW;
   const camelH = (camelW * CAMEL_IMG.h) / CAMEL_IMG.w;
-  const box = m.kind === "camel" ? { w: CAMEL_IMG.w, h: CAMEL_IMG.h } : m.kind === "wordmark" ? { w: LW, h: LH } : { w: LW, h: camelH + gap + LH };
+  const box = m.kind === "text" ? { w: 1000, h: 420 } : m.kind === "camel" ? { w: CAMEL_IMG.w, h: CAMEL_IMG.h } : m.kind === "wordmark" ? { w: LW, h: LH } : { w: LW, h: camelH + gap + LH };
+  const text = (fill?: string) => (
+    <text x={500} y={318} textAnchor="middle" fontSize={330} fontWeight={500} letterSpacing={36} fill={fill} style={{ fontFamily: "var(--du-display), Georgia, serif" }}>
+      {m.text}
+    </text>
+  );
   // the letters image placed so its letter box lands on [0, LW] x [y, y + LH]
   const letters = (y: number) => <image href={WM.letters} x={-WM.lx[0]} y={y - WM.ly[0]} width={WM.w} height={WM.h} />;
   const style: React.CSSProperties = {
@@ -59,11 +64,13 @@ export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: nu
   };
   // the camel is the client's embroidered artwork: shown as it is (with a shadow on the cloth) in cream; in dark
   // thread on light cloth its exact silhouette is stitched in the ink colour instead
-  const camelFilter = tone === "ink" ? `url(#${uid}-st)` : `url(#${uid}-cam)`;
+  // in a chosen light thread, the artwork keeps its own stitches and takes the new colour
+  const camelFilter = tone === "ink" ? `url(#${uid}-st)` : m.thread ? `url(#${uid}-tint)` : `url(#${uid}-cam)`;
   // the cloth's light under the mark (rotation is small enough to leave out)
   const [shade, setShade] = useState<string | null>(null);
   const hasCamel = m.kind === "camel" || !m.kind || m.kind === "lockup";
   const hasLetters = m.kind === "wordmark" || !m.kind || m.kind === "lockup";
+  const isText = m.kind === "text";
   useEffect(() => {
     if (!src || !aspect) return;
     let alive = true;
@@ -82,10 +89,20 @@ export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: nu
         <filter id={`${uid}-cam`} x="-6%" y="-6%" width="112%" height="116%" colorInterpolationFilters="sRGB">
           <feDropShadow dx="0" dy="1.4" stdDeviation="1.4" floodColor="#000" floodOpacity="0.45" />
         </filter>
+        {m.thread && tone === "cream" && (
+          <filter id={`${uid}-tint`} x="-6%" y="-6%" width="112%" height="116%" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="0.4 0.4 0.4 0 0  0.4 0.4 0.4 0 0  0.4 0.4 0.4 0 0  0 0 0 1 0" result="lum" />
+            <feFlood floodColor={m.thread} result="ink" />
+            <feBlend in="ink" in2="lum" mode="multiply" result="dyed" />
+            <feComposite in="dyed" in2="SourceAlpha" operator="in" result="thread" />
+            <feDropShadow in="thread" dx="0" dy="1.4" stdDeviation="1.4" floodColor="#000" floodOpacity="0.45" />
+          </filter>
+        )}
         {shade && (
           <mask id={`${uid}-thread`} maskUnits="userSpaceOnUse" x={0} y={0} width={box.w} height={box.h}>
             {hasCamel && <image href={CAMEL_IMG.mask} x={m.kind === "camel" ? 0 : camelX} y={0} width={m.kind === "camel" ? CAMEL_IMG.w : camelW} height={m.kind === "camel" ? CAMEL_IMG.h : camelH} />}
             {hasLetters && letters(m.kind === "wordmark" ? 0 : camelH + gap)}
+            {isText && text("#fff")}
           </mask>
         )}
       </defs>
@@ -93,6 +110,7 @@ export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: nu
         <image href={CAMEL_IMG.src} x={m.kind === "camel" ? 0 : camelX} y={0} width={m.kind === "camel" ? CAMEL_IMG.w : camelW} height={m.kind === "camel" ? CAMEL_IMG.h : camelH} filter={camelFilter} />
       )}
       {hasLetters && <g filter={`url(#${uid}-st)`}>{letters(m.kind === "wordmark" ? 0 : camelH + gap)}</g>}
+      {isText && <g filter={`url(#${uid}-st)`}>{text("#fff")}</g>}
       {shade && (
         <image
           href={shade}

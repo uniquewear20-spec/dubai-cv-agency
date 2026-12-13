@@ -362,6 +362,7 @@ export function BagLines({ compact = false }: { compact?: boolean }) {
                 {c.name}
                 {l.size !== "One size" ? `, ${l.size}` : ""}
               </span>
+                {l.note && <span className="du-line-note">{l.note}</span>}
               <span className="du-qty" role="group" aria-label={`Quantity of ${p.name}`}>
                 <button type="button" onClick={() => setQty(l.key, l.qty - 1)} aria-label="One fewer" disabled={l.qty <= 1}>
                   <Icon name="minus" />
