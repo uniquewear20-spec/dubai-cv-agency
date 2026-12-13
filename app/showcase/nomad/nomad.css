@@ -4753,11 +4753,25 @@ html.du-hero-sky .du-tag-b {
   inset: 0;
   animation: du-poster-push 16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.du-poster-media img {
+.du-poster-media {
+  container-type: size;
+  --fx: 0.62;
+  --fy: 0.45;
+}
+/* the photograph covers the screen like object-fit: cover, but as a box, so marks can sit on the garments */
+.du-poster-frame {
+  position: absolute;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  left: calc((100cqw - max(100cqw, 100cqh * 16 / 9)) * var(--fx));
+  top: calc((100cqh - max(100cqw, 100cqh * 16 / 9) * 9 / 16) * var(--fy));
+}
+.du-poster-frame > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 45%;
 }
 @keyframes du-poster-push {
   from { transform: scale(1.14); }
@@ -4822,8 +4836,8 @@ html.du-hero-sky .du-tag-b {
   animation: du-poster-rise 1.6s var(--ease) 1.3s both;
 }
 @media (max-width: 760px) {
-  .du-poster-media img {
-    object-position: 68% 45%;
+  .du-poster-media {
+    --fx: 0.7;
   }
   .du-poster-copy {
     width: 90vw;
