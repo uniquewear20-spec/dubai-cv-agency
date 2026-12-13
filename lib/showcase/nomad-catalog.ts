@@ -95,7 +95,7 @@ export const FLAT_NAMES = { side: "Folded" };
 const NAMES: Record<string, Partial<Record<keyof typeof Q, string>>> = {
   "dune-runner": SHOE_NAMES,
   "erg-mid": SHOE_NAMES,
-  "medina-court": SHOE_NAMES,
+  "medina-court": { front: "Profile", back: "Front", side: "Heel", detail: "Close-up" },
   "webbing-belt": { front: "Coiled", back: "Laid out", side: "Fastened", detail: "Buckle" },
   "mirage-tee": FLAT_NAMES,
   "wahiba-overshirt": FLAT_NAMES,
@@ -710,6 +710,7 @@ const DEFS: Def[] = [
   },
   {
     slug: "medina-court",
+    labels: { front: "The Medina Court in bone, in profile", back: "The Medina Court in bone, from the front" },
     name: "Medina Court",
     category: "footwear",
     price: 790,

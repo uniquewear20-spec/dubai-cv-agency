@@ -769,8 +769,9 @@ export function NomadShell({ children }: { children: ReactNode }) {
         <QuickView />
         <TabBar />
         <Cursor />
-        <Link href={`${BASE}/help#faq`} className="du-concept">
-          Concept website. NOMAD is fictional.
+        <Link href={`${BASE}/help#faq`} className="du-concept" aria-label="Concept website. NOMAD is fictional.">
+          <b>Concept</b>
+          <span>{"\u00a0"}website. NOMAD is fictional.</span>
         </Link>
       </div>
     </NomadProvider>

@@ -512,6 +512,16 @@ html.du-intro .du-tabbar {
 }
 
 /* concept note */
+.du-concept b {
+  font-weight: inherit;
+}
+.du-concept span {
+  display: inline-block;
+  max-width: 32ch;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 .du-concept {
   position: fixed;
   left: 14px;
@@ -1756,6 +1766,19 @@ main#du-main {
   }
   .du-concept {
     bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  /* on a phone the notice folds to one word after a few seconds, so it never sits over a button */
+  .du-concept span {
+    animation: du-concept-fold 0.6s var(--ease) 5s forwards;
+  }
+  .du-concept:hover span,
+  .du-concept:focus-visible span {
+    animation: none;
+  }
+}
+@keyframes du-concept-fold {
+  to {
+    max-width: 0;
   }
 }
 
