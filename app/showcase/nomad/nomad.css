@@ -5047,3 +5047,53 @@ html.du-hero-sky .du-tag-b {
   .du-caps-arrows { display: none; }
   .du-caps-stage { --w: min(68vw, 320px); }
 }
+
+/* the eclipse in the hero's O, drawn live and driven by the scroll (--sp: 0 at the top, 1 as the hero leaves) */
+.du-poster-wm {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+}
+.du-sun {
+  position: absolute;
+  left: 29.814%;
+  top: 48%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.du-sun > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.du-sun-band {
+  width: calc(20cqw + 30cqw * var(--sp, 0));
+  height: calc(3cqw + 1.4cqw * var(--sp, 0));
+  background: radial-gradient(closest-side, rgb(255 150 64 / 0.6), rgb(255 118 40 / 0.22) 55%, transparent);
+  opacity: calc(0.7 + 0.3 * var(--sp, 0));
+}
+.du-sun-streak {
+  width: calc(36cqw + 56cqw * var(--sp, 0));
+  height: max(1px, 0.14cqw);
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, transparent, rgb(255 205 150 / 0.75) 32%, #fff4e4 50%, rgb(255 205 150 / 0.75) 68%, transparent);
+}
+.du-sun-core {
+  width: calc(6cqw + 10cqw * var(--sp, 0));
+  height: calc(1.1cqw + 0.5cqw * var(--sp, 0));
+  background: radial-gradient(closest-side, #fffaf1, rgb(255 236 205 / 0.75) 45%, transparent);
+}
+.du-sun-rim {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  box-shadow: 0 0 calc(0.4cqw + 0.4cqw * var(--sp, 0)) 0.14cqw rgb(255 246 230 / 0.85), inset 0 0 0.25cqw rgb(255 240 215 / 0.9);
+}
+.du-sun-disc {
+  width: 0.95cqw;
+  height: 0.95cqw;
+  background: radial-gradient(circle at 40% 35%, #1c130c, #050302 70%);
+  transform: translate(calc(-50% - (1 - min(1, var(--sp, 0) * 1.8)) * 1.2cqw), -50%) !important;
+}

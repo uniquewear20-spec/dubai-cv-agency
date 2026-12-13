@@ -103,12 +103,11 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
     }
     // the shadowed green floor round the feet: too dark for the key, still plainly green. Gone, and any green tint
     // left on the soles pulled back to neutral
-    const gd = px[i + 1] - (px[i] > px[i + 2] ? px[i] : px[i + 2]);
-    if (gd > (y > H * 0.7 ? 6 : 18)) a = 0;
-    else if (y > H * 0.7 && gd > 2) {
-      a = Math.min(a, 1 - gd / 8);
-      px[i + 1] = px[i] > px[i + 2] ? px[i] : px[i + 2];
-    }
+    // (dark cloth with a faint green cast is kept whole and only neutralised, never punched through)
+    const mx = px[i] > px[i + 2] ? px[i] : px[i + 2];
+    const gd = px[i + 1] - mx;
+    if (gd > Math.max(y > H * 0.7 ? 10 : 18, px[i + 1] * 0.25)) a = 0;
+    else if (y > H * 0.7 && gd > 0) px[i + 1] = mx;
     px[i + 3] = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
   }
   // thin leftovers round the feet (a cable, a strip of floor tape, a grey ghost of the ground) are narrower than any

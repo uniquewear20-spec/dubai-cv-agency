@@ -10,6 +10,7 @@ import { CATEGORIES, aed, bySlug } from "@/lib/showcase/nomad";
 import { LOOKS, type Look } from "@/lib/showcase/nomad-looks";
 import { BASE } from "./Chrome";
 import { keyGreen } from "./keyer";
+import { stitchOnto } from "./stitch-canvas";
 import { useNomad } from "./store";
 
 /**
@@ -20,7 +21,7 @@ export function useCutLooks(looks: Look[] = LOOKS) {
   const [ready, setReady] = useState<(Look & { cut: string })[] | null>(null);
   useEffect(() => {
     let alive = true;
-    Promise.allSettled(looks.map((l) => (l.keyed ? keyGreen(l.src, 1600).then((k) => k.url) : Promise.resolve(l.src)))).then((res) => {
+    Promise.allSettled(looks.map((l) => (l.keyed ? keyGreen(l.src, 1600).then((k) => (l.stitch?.length ? stitchOnto(k.url, l.stitch) : k.url)) : Promise.resolve(l.src)))).then((res) => {
       if (!alive) return;
       setReady(res.flatMap((r, i) => (r.status === "fulfilled" ? [{ ...looks[i], cut: r.value }] : [])));
     });

@@ -173,7 +173,7 @@ const CORE: Product[] = [
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), marks: undefined, baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), marks: undefined, baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", [{ kind: "lockup", x: 0.36, y: 0.255, w: 0.07 }, { kind: "camel", x: 0.303, y: 0.528, w: 0.035 }], undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",
