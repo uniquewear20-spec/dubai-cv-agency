@@ -125,13 +125,13 @@ const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, numb
  */
 const VIEW_MARKS: Record<string, Partial<Record<"side" | "detail", Mark[]>>> = {
   "wahiba-overshirt": {
-    side: [{ kind: "lockup", x: 0.338, y: 0.817, w: 0.03, rot: 20, tone: "ink", thread: "#3a2618" }],
+    side: [{ kind: "lockup", x: 0.3225, y: 0.836, w: 0.028, rot: 20, tone: "ink", thread: "#3a2618" }],
     detail: [{ kind: "lockup", x: 0.796, y: 0.844, w: 0.062, tone: "ink", thread: "#3a2618" }],
   },
   "dune-knit": { side: [{ kind: "lockup", x: 0.354, y: 0.686, w: 0.0345, rot: -8 }] },
   "mirage-tee": { side: [{ kind: "camel", x: 0.374, y: 0.719, w: 0.02, rot: -10 }] },
   "khamsin-jacket": { side: [{ kind: "lockup", x: 0.391, y: 0.753, w: 0.031, rot: -15 }] },
-  "liwa-crop-hoodie": { side: [{ kind: "lockup", x: 0.296, y: 0.635, w: 0.028, tone: "ink", thread: "#3a2618" }] },
+  "liwa-crop-hoodie": { side: [{ kind: "lockup", x: 0.296, y: 0.7, w: 0.028, tone: "ink", thread: "#3a2618" }] },
   "liwa-longsleeve": { side: [{ kind: "camel", x: 0.369, y: 0.712, w: 0.019, rot: -25, tone: "ink", thread: "#3a2618" }] },
   "mesa-cap": { side: [{ kind: "camel", x: 0.249, y: 0.708, w: 0.0324, thread: "#ece2cf", alpha: 0.95 }] },
   "falcon-crossbody": { side: [{ kind: "lockup", x: 0.251, y: 0.894, w: 0.037, tone: "ink", thread: "#3a2618" }] },
