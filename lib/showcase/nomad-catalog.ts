@@ -117,12 +117,30 @@ const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, numb
   "erg-rolltop": { front: [0.095, 0.115, 0.4], back: [0.515, 0.115, 0.4], side: [0.095, 0.535, 0.4], detail: [0.515, 0.535, 0.4] },
 };
 
+/**
+ * The same mark seen again in the other views of a sheet, where the piece shows the spot it is stitched on: the
+ * folded pile, the close look, the second angle. Fractions of the whole sheet, turned and scaled with the piece.
+ */
+const VIEW_MARKS: Record<string, Partial<Record<"side" | "detail", Mark[]>>> = {
+  "wahiba-overshirt": {
+    side: [{ kind: "lockup", x: 0.338, y: 0.817, w: 0.03, rot: 20, tone: "ink", thread: "#3a2618" }],
+    detail: [{ kind: "lockup", x: 0.796, y: 0.844, w: 0.062, tone: "ink", thread: "#3a2618" }],
+  },
+  "dune-knit": { side: [{ kind: "lockup", x: 0.354, y: 0.686, w: 0.0345, rot: -8 }] },
+  "mirage-tee": { side: [{ kind: "camel", x: 0.374, y: 0.719, w: 0.02, rot: -10 }] },
+  "khamsin-jacket": { side: [{ kind: "lockup", x: 0.391, y: 0.753, w: 0.031, rot: -15 }] },
+  "liwa-crop-hoodie": { side: [{ kind: "lockup", x: 0.296, y: 0.635, w: 0.028, tone: "ink", thread: "#3a2618" }] },
+  "liwa-longsleeve": { side: [{ kind: "camel", x: 0.369, y: 0.712, w: 0.019, rot: -25, tone: "ink", thread: "#3a2618" }] },
+  "mesa-cap": { side: [{ kind: "camel", x: 0.249, y: 0.708, w: 0.0324, thread: "#ece2cf", alpha: 0.95 }] },
+  "falcon-crossbody": { side: [{ kind: "lockup", x: 0.251, y: 0.894, w: 0.037, tone: "ink", thread: "#3a2618" }] },
+};
+
 /** Sheets whose first panel crops the piece: their second panel (the whole piece) is shown first. */
 const LEAD_WITH_BACK = new Set(["medina-court"]);
 
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
-  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], anchor: k === "front" ? SHEET_MARKS[slug]?.[0] : undefined, marks: k === "front" && !BAKED.has(slug) ? SHEET_MARKS[slug]?.map(stitched) : undefined, baked: k === "front" && BAKED.has(slug) });
+  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], anchor: k === "front" ? SHEET_MARKS[slug]?.[0] : undefined, marks: BAKED.has(slug) ? undefined : (k === "front" ? SHEET_MARKS[slug] : k === "side" || k === "detail" ? VIEW_MARKS[slug]?.[k] : undefined)?.map(stitched), baked: k === "front" && BAKED.has(slug) });
   const views = src
     ? [
         shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),
