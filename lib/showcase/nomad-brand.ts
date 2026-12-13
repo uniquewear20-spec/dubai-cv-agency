@@ -10,7 +10,7 @@ export const CAMEL_IMG = { src: "/showcase/nomad/brand/nomad-camel.webp", mask: 
  * white mask (no glow) for embroidery and single-colour uses. Letter extent and the flare core, in its pixels.
  */
 export const WORDMARK_IMG = {
-  src: "/showcase/nomad/brand/nomad-wordmark-sun3.webp",
+  src: "/showcase/nomad/brand/nomad-wordmark-sun4.webp",
   letters: "/showcase/nomad/brand/nomad-wordmark-letters.webp",
   w: 2054,
   h: 300,
