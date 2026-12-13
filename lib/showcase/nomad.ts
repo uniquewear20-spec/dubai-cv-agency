@@ -103,7 +103,7 @@ export const SIZES_ONE = ["One size"] as const;
 
 /** Where the master logo is embroidered onto a photograph: centre and width as fractions of the image. */
 /** An embroidered mark laid on a photograph. `thread` matches the thread colour of the embroidery already in the photo. */
-export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; thread?: string; kind?: "lockup" | "camel" | "wordmark" | "text"; /** for kind "text": the letters to stitch */ text?: string };
+export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; thread?: string; kind?: "lockup" | "camel" | "wordmark" | "text"; /** how it is made: satin embroidery (default), a heat-transfer print or self-colour stitching / pressing */ finish?: "stitch" | "print" | "tonal"; /** for kind "text": the letters to stitch */ text?: string };
 /** `fit: "contain"` shows the whole photograph inside the frame over a soft, blurred fill of itself. */
 export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; /** the view's name in the gallery, when the kind alone would mislabel it */ name?: string; /** where the logo sits on the garment (used by the embroidery studio, never painted over the photo) */ anchor?: Mark; /** the logo is part of the photograph itself */ baked?: boolean; aspect?: number; marks?: Mark[]; view?: [number, number, number]; fit?: "cover" | "contain" };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
@@ -135,17 +135,17 @@ export type Product = {
 const M: Record<string, Mark[]> = {
   // the camel over NOMAD, small, where a sportswear brand puts its mark: left chest, thigh, cap front, cuff, pack front
   hoodie: [{ kind: "lockup", x: 0.616, y: 0.45, w: 0.11 }],
-  tee: [{ kind: "lockup", x: 0.6, y: 0.3, w: 0.06 }],
-  polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.06, tone: "ink", thread: "#3a2618" }],
-  jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06 }],
-  pants: [{ kind: "lockup", x: 0.6, y: 0.37, w: 0.05 }],
+  tee: [{ kind: "camel", x: 0.6, y: 0.3, w: 0.0348 }],
+  polo: [{ kind: "camel", x: 0.7, y: 0.31, w: 0.036, tone: "ink", thread: "#3a2618" }],
+  jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06, finish: "print" }],
+  pants: [{ kind: "camel", x: 0.6, y: 0.37, w: 0.031 }],
   cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.075 }],
   beanie: [{ kind: "lockup", x: 0.57, y: 0.64, w: 0.065, rot: 6, tone: "ink", thread: "#3a2618" }],
-  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062 }],
+  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062, finish: "tonal", thread: "#34302c", alpha: 1 }],
   legion: [{ kind: "lockup", x: 0.377, y: 0.41, w: 0.07, rot: 6, tone: "ink", thread: "#3a2618" }],
   wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.07 }],
-  wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.062 }],
-  wornCargoWalk: [{ kind: "lockup", x: 0.68, y: 0.26, w: 0.06 }],
+  wornShellBack: [{ kind: "camel", x: 0.6, y: 0.36, w: 0.0372 }],
+  wornCargoWalk: [{ kind: "camel", x: 0.68, y: 0.26, w: 0.036 }],
   wornAnorak: [{ kind: "lockup", x: 0.55, y: 0.43, w: 0.058 }],
 };
 /** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
