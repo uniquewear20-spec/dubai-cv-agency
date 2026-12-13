@@ -229,7 +229,7 @@ export function Hero() {
       p = reduce ? target : p + (target - p) * (1 - Math.exp(-dt / 110));
       if (Math.abs(target - p) < 0.0002) p = target;
       // while the big NOMAD rises in the sky, the small one in the header steps aside so the two never overlap
-      root.classList.toggle("du-hero-sky", p > 0.004 && p < 0.14);
+      root.classList.toggle("du-hero-sky", p > 0.004 && p < 0.42);
       ptr.x += (ptr.tx - ptr.x) * 0.06;
       ptr.y += (ptr.ty - ptr.y) * 0.06;
 
