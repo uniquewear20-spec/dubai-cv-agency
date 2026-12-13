@@ -4,6 +4,7 @@
 // search and checkout are real interface; no payment is taken and no order is sent.
 
 import { NEW_PRODUCTS } from "./nomad-catalog";
+import { stitched } from "./nomad-thread";
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
 const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
@@ -135,23 +136,23 @@ const M: Record<string, Mark[]> = {
   // the camel over NOMAD, small, where a sportswear brand puts its mark: left chest, thigh, cap front, cuff, pack front
   hoodie: [{ kind: "lockup", x: 0.616, y: 0.45, w: 0.11 }],
   tee: [{ kind: "lockup", x: 0.6, y: 0.3, w: 0.06 }],
-  polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.085, tone: "ink", thread: "#3a2618" }],
+  polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.06, tone: "ink", thread: "#3a2618" }],
   jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06 }],
   pants: [{ kind: "lockup", x: 0.6, y: 0.37, w: 0.05 }],
-  cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.1 }],
-  beanie: [{ kind: "lockup", x: 0.52, y: 0.71, w: 0.09, tone: "ink", thread: "#3a2618" }],
-  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.09 }],
-  wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.085 }],
-  wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.09 }],
+  cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.075 }],
+  beanie: [{ kind: "lockup", x: 0.52, y: 0.71, w: 0.065, tone: "ink", thread: "#3a2618" }],
+  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062 }],
+  wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.07 }],
+  wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.062 }],
   wornCargoWalk: [{ kind: "lockup", x: 0.68, y: 0.26, w: 0.06 }],
-  wornAnorak: [{ kind: "lockup", x: 0.55, y: 0.43, w: 0.09 }],
+  wornAnorak: [{ kind: "lockup", x: 0.55, y: 0.43, w: 0.058 }],
 };
 /** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
 const V: Record<string, [number, number, number] | undefined> = { hoodie: [0.2, 0.3, 0.6] };
 
 // Logos are no longer painted over product photographs: the garments carry them in the photograph itself (generated
 // with the official logo as a reference). The old positions stay as anchors for the embroidery studio's preview.
-const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, anchor: marks?.[0], view, aspect });
+const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, anchor: marks?.[0], marks: marks?.map(stitched), view, aspect });
 
 const CORE: Product[] = [
   {
@@ -171,7 +172,7 @@ const CORE: Product[] = [
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), marks: undefined, baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",

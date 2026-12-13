@@ -5,6 +5,7 @@
 // Specifications are design proposals for a concept brand: nothing has been produced or tested.
 
 import type { Category, Mark, Product, Shot } from "./nomad";
+import { stitched } from "./nomad-thread";
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
 const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
@@ -12,13 +13,13 @@ const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 /** Each piece's four-view sheet, by slug. A piece with no sheet yet stays out of the shop. */
 export const SHEETS: Record<string, string> = {
   "erg-hoodie": "hf_20261213_000046_304f67c5-ffb9-4b50-8e70-fe881508f4ec",
-  "liwa-longsleeve": "hf_20261213_005933_65bc2ee3-9aef-40ec-bb59-c5951128f0fb",
-  "mirage-tee": "hf_20261213_005919_f4863b38-45df-4d5b-9a28-5b8d9033dd2f",
-  "wahiba-overshirt": "hf_20261213_005922_48304dc1-4236-46bd-a505-46eee1313e91",
-  "haboob-windbreaker": "hf_20261213_004809_050454c7-1b20-4151-896f-6c8f08535d77",
-  "khamsin-jacket": "hf_20261213_005925_074c98bf-e468-454b-936e-9c8bdd3c023b",
+  "liwa-longsleeve": "hf_20261213_000048_5205e510-7ffd-40b3-814a-99f16bbad383",
+  "mirage-tee": "hf_20261212_235424_e7376a9d-6641-4c8e-9c12-e81b710f37bb",
+  "wahiba-overshirt": "hf_20261212_235426_a3ead9af-4fba-41b4-b326-cddfd835d246",
+  "haboob-windbreaker": "hf_20261212_235428_8c440d5b-bbdf-4182-a91e-5015cfd572b3",
+  "khamsin-jacket": "hf_20261212_235430_4becee0e-86f4-4009-b13e-3e84038620fc",
   "reg-pant": "hf_20261213_000318_98f57e96-92a1-4200-a71f-4058e09a1e8d",
-  "sahel-jogger": "hf_20261213_005928_48a53cd0-0ca8-4c7e-909f-1b0146e03fac",
+  "sahel-jogger": "hf_20261212_235433_82db11cb-eea8-47bd-9ddb-491193e38fac",
   "sabkha-short": "hf_20261213_000320_2d38b42b-de48-4302-9192-ed22b0361239",
   "ridge-short": "hf_20261213_000044_8ec5fe89-ea23-4582-b1cf-6e8883020873",
   "mesa-cap": "hf_20261212_204446_eb191763-e374-465f-a036-53ed70c3a094",
@@ -34,8 +35,8 @@ export const SHEETS: Record<string, string> = {
   "grip-gloves": "hf_20261212_210739_d8eda5de-bbd7-4bc7-bb96-2f8c796411b3",
   "trail-socks": "",
   "webbing-belt": "hf_20261212_235013_754eacb1-4da3-47af-a856-fdc0823a9505",
-  "dune-knit": "hf_20261213_004802_5b435061-4fe7-4b85-847a-bdb3ed0759f0",
-  "liwa-crop-hoodie": "hf_20261213_004805_260017f3-6948-41cd-aa30-98900a1bae0b",
+  "dune-knit": "hf_20261213_000322_83a7dc20-f5f5-44a8-8dfe-457a31cd68af",
+  "liwa-crop-hoodie": "hf_20261213_000324_6f795bef-e08c-434d-a469-1a182e811ce2",
   "wadi-wide-cargo": "hf_20261213_000326_16ac80b4-86c9-4185-bc51-a77a2dc3b3b0",
 };
 
@@ -86,7 +87,7 @@ const Q: Record<"front" | "back" | "side" | "detail", [number, number, number]> 
 };
 
 /** Sheets photographed with the official logo already made into the garment (embroidered or printed). */
-const BAKED = new Set(["dune-knit", "liwa-crop-hoodie", "haboob-windbreaker", "mirage-tee", "wahiba-overshirt", "khamsin-jacket", "sahel-jogger", "liwa-longsleeve"]);
+const BAKED = new Set<string>([]);
 
 /** What each panel of a sheet shows, where it is not the usual front, back, side and close-up. */
 const SHOE_NAMES = { front: "Profile", back: "Three-quarter", side: "Heel", detail: "Close-up" };
@@ -118,7 +119,7 @@ const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, numb
 
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
-  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], anchor: k === "front" ? SHEET_MARKS[slug]?.[0] : undefined, baked: k === "front" && BAKED.has(slug) });
+  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], anchor: k === "front" ? SHEET_MARKS[slug]?.[0] : undefined, marks: k === "front" && !BAKED.has(slug) ? SHEET_MARKS[slug]?.map(stitched) : undefined, baked: k === "front" && BAKED.has(slug) });
   const views = src
     ? [
         shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),
