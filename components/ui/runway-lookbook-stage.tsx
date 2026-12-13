@@ -399,10 +399,15 @@ export default function RunwayLookbook({
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const on = () => setReduced(mq.matches)
+    // the system setting, or a site switch marking <html data-reduce-motion>
+    const on = () => setReduced(mq.matches || document.documentElement.hasAttribute("data-reduce-motion"))
     on()
     mq.addEventListener("change", on)
-    return () => mq.removeEventListener("change", on)
+    window.addEventListener("nomad:motion", on)
+    return () => {
+      mq.removeEventListener("change", on)
+      window.removeEventListener("nomad:motion", on)
+    }
   }, [])
 
   // Size: the queue is laid out in fractions of the stage.

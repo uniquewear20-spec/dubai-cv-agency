@@ -5,6 +5,7 @@
 // row follows the scroll and jumps to a look.
 
 import Link from "next/link";
+import { prefersLessMotion } from "./motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { aed, bySlug } from "@/lib/showcase/nomad";
 import { LOOKS } from "@/lib/showcase/nomad-looks";
@@ -74,7 +75,7 @@ export function ShopTheLook({ who }: { who?: "him" | "her" } = {}) {
     const row = rowRef.current;
     const f = row?.querySelectorAll<HTMLElement>(".du-stl-fig")[i];
     if (!row || !f) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersLessMotion();
     row.scrollTo({ left: f.offsetLeft + f.offsetWidth / 2 - row.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
   };
 

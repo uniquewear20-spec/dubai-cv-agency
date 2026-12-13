@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { CHAPTERS, type Chapter } from "@/lib/showcase/nomad-chapters";
 import { Img } from "../kit/Img";
 import { BASE } from "./Chrome";
+import { useLessMotion } from "./motion";
 import { MarkArt } from "./Shot";
 import { createWind, type Wind } from "./wind";
 
@@ -56,7 +57,7 @@ export function CampaignFilm({ chapters = CHAPTERS }: { chapters?: Chapter[] }) 
   const [active, setActive] = useState(0);
   const [sound, setSound] = useState(false);
   const phone = useMedia("(max-width: 1000px)");
-  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const reduced = useLessMotion();
   const n = chapters.length;
   const pick = (c: Chapter) => ({
     src: phone && c.srcPhone ? c.srcPhone : c.src,

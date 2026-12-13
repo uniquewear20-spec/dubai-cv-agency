@@ -47,11 +47,17 @@ type Props = {
 type View = { active: number; slots: number[] };
 const RING = 2 * Math.PI * 15; // the ring's circumference: radius 15 in a 36 box
 const QUERY = "(prefers-reduced-motion: reduce)";
+// the system setting, or a site's own switch marking <html data-reduce-motion> (announced with a "nomad:motion" event)
 const subscribe = (cb: () => void) => {
   const m = matchMedia(QUERY);
   m.addEventListener("change", cb);
-  return () => m.removeEventListener("change", cb);
+  addEventListener("nomad:motion", cb);
+  return () => {
+    m.removeEventListener("change", cb);
+    removeEventListener("nomad:motion", cb);
+  };
 };
+const lessMotion = () => matchMedia(QUERY).matches || document.documentElement.hasAttribute("data-reduce-motion");
 const framesOf = (root: HTMLElement) => gsap.utils.toArray<HTMLElement>("[data-frame]", root);
 const placeOf = (root: HTMLElement, i: number, v: View) => root.querySelector<HTMLElement>(i === v.active ? "[data-viewer]" : `[data-slot="${v.slots.indexOf(i)}"]`);
 
@@ -61,7 +67,7 @@ export function FlipGallery({ items, interval = 5, duration = 0.9, className = "
   const caption = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const count = items.length;
-  const reduced = useSyncExternalStore(subscribe, () => matchMedia(QUERY).matches, () => false);
+  const reduced = useSyncExternalStore(subscribe, lessMotion, () => false);
   const [view, setView] = useState<View>(() => ({ active: 0, slots: items.map((_, i) => i).slice(1) }));
   const [shown, setShown] = useState(0); // the caption's picture, which changes mid-roll
   const [auto, setAuto] = useState(interval > 0);

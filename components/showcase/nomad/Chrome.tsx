@@ -5,6 +5,7 @@
 // footer. Everything here lives in the layout, so it survives page changes.
 
 import Link from "next/link";
+import { prefersLessMotion, restoreMotion, setLessMotion, useMotionSwitch } from "./motion";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "../kit/hooks";
@@ -75,7 +76,7 @@ export function Magnetic({ children, className = "", strength = 0.25 }: { childr
   const move = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || prefersLessMotion()) return;
     const r = el.getBoundingClientRect();
     el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * strength}px, ${(e.clientY - r.top - r.height / 2) * strength}px)`;
   };
@@ -608,6 +609,20 @@ function Footer() {
   const [sent, setSent] = useState(false);
   return (
     <footer className="du-foot">
+      <div className="du-marquee" aria-hidden>
+        <div className="du-marquee-track">
+          {[0, 1].map((k) => (
+            <span key={k}>
+              {MARQUEE.map((w) => (
+                <span key={w}>
+                  {w}
+                  <Camel mark size={22} />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="du-foot-top">
         <div className="du-foot-news">
           <p className="du-label">The dispatch</p>
@@ -663,6 +678,7 @@ function Footer() {
         </nav>
       </div>
       <div className="du-foot-base">
+        <FootLive />
         <p className="du-label">Performance / Luxury / Heritage</p>
         <p className="du-small">NOMAD is a fictional brand: a concept website designed and built by Zenith Dubai. Products, prices and stock are invented, photographs are AI-generated, and no orders or payments are taken.</p>
         <p className="du-small">
@@ -670,6 +686,38 @@ function Footer() {
         </p>
       </div>
     </footer>
+  );
+}
+
+const MARQUEE = ["Desert Winter 26", "Built in layers", "Liwa", "Wahiba", "Erg", "Sahel", "Haboob", "Shamal"];
+
+/** Dubai's time, live; where the brand is drawn; and the switch for less motion */
+function FootLive() {
+  const less = useMotionSwitch();
+  const [now, setNow] = useState<string | null>(null);
+  useEffect(() => {
+    restoreMotion();
+    const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    const tick = () => setNow(f.format(new Date()));
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, []);
+  return (
+    <div className="du-foot-live">
+      <p>
+        <span className="du-foot-dot" aria-hidden />
+        Dubai <time suppressHydrationWarning>{now ?? "--:--:--"}</time> GST
+      </p>
+      <p>25.2048° N, 55.2708° E</p>
+      <button type="button" className="du-foot-motion" role="switch" aria-checked={less} onClick={() => setLessMotion(!less)}>
+        Reduce motion
+        <i aria-hidden />
+      </button>
+    </div>
   );
 }
 

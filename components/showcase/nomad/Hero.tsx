@@ -6,6 +6,7 @@
 // framing and type. Reduced motion gets one still frame.
 
 import Link from "next/link";
+import { prefersLessMotion, useLessMotion } from "./motion";
 import { useEffect, useRef } from "react";
 import { HERO_DESKTOP, HERO_PHONE, type SceneCfg } from "@/lib/showcase/nomad-hero";
 import { CAMEL_IMG, LOCKUP, WORDMARK_IMG as WM } from "@/lib/showcase/nomad-brand";
@@ -87,10 +88,11 @@ export function Hero() {
   const cue = useRef<HTMLSpanElement>(null);
   const chapters = useRef<HTMLOListElement>(null);
 
+  const less = useLessMotion();
   useEffect(() => {
     const root = document.documentElement;
     const s = sec.current!, st = stage.current!, cv = canvas.current!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersLessMotion();
     const phone = matchMedia("(max-width: 760px)").matches;
     const cfg = phone ? HERO_PHONE : HERO_DESKTOP;
     const { cut } = cfg;
@@ -346,7 +348,7 @@ export function Hero() {
       root.classList.remove("du-intro");
       gl?.dispose();
     };
-  }, []);
+  }, [less]);
 
   const still = HERO_DESKTOP.scenes[1];
   return (

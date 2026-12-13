@@ -4392,3 +4392,129 @@ main > .du-page > .du-sec:first-child {
     animation: none;
   }
 }
+
+/* ---------- footer: the marquee, Dubai's time, the less-motion switch ---------- */
+.du-marquee {
+  overflow: hidden;
+  margin-bottom: clamp(40px, 6vw, 80px);
+  padding: 22px 0;
+  border-block: 1px solid rgb(247 235 222 / 0.1);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.du-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: du-marquee 70s linear infinite;
+}
+.du-marquee-track > span {
+  display: flex;
+}
+.du-marquee-track > span > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-right: 0.7em;
+  font-family: var(--du-display);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--du-sand);
+}
+.du-marquee-track svg {
+  color: var(--du-honey);
+  opacity: 0.8;
+}
+.du-marquee:hover .du-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes du-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.du-foot-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgb(247 235 222 / 0.08);
+  font-size: 12px;
+  color: var(--du-latte);
+}
+.du-foot-live p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.du-foot-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--du-honey);
+  box-shadow: 0 0 0 3px rgb(227 182 118 / 0.18);
+}
+.du-foot-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--du-cream);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.du-foot-motion i {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 99px;
+  background: rgb(247 235 222 / 0.18);
+  transition: background 0.3s;
+}
+.du-foot-motion i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--du-cream);
+  transition: transform 0.3s var(--ease);
+}
+.du-foot-motion[aria-checked="true"] i {
+  background: var(--du-honey);
+}
+.du-foot-motion[aria-checked="true"] i::after {
+  transform: translateX(14px);
+  background: var(--du-ink);
+}
+.du-foot-motion:focus-visible {
+  outline: 2px solid var(--du-honey);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .du-marquee-track {
+    animation: none;
+  }
+}
+/* the footer switch: every transition and animation on the site stops */
+html[data-reduce-motion] .du-marquee-track {
+  animation: none;
+}
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
