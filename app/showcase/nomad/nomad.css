@@ -4721,3 +4721,13 @@ html[data-reduce-motion] *::after {
     width: 120px;
   }
 }
+
+/* the header's small NOMAD steps aside while the hero's big one is in the sky */
+.du-head-logo {
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+html.du-hero-sky .du-head-logo {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}

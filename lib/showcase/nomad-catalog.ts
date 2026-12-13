@@ -125,7 +125,7 @@ function sheetShots(slug: string, name: string, colour: string, labels: Partial<
         ...(LEAD[slug] ?? []),
         ...(WORN[slug] ?? []),
         shot("back", "back", labels.back ?? `The ${name}, from the back`),
-        shot("side", "angle", labels.side ?? `The ${name}, from the side`),
+        ...(BAKED.has(slug) ? [] : [shot("side", "angle", labels.side ?? `The ${name}, from the side`)]),
         ...(BAKED.has(slug) ? [] : [shot("detail", "detail", labels.detail ?? `A close look at the ${name}`)]),
       ]
     : [...(LEAD[slug] ?? []), ...(WORN[slug] ?? [])];

@@ -4,6 +4,7 @@
 // stands for, the categories, the craft and the dispatch (in the footer).
 
 import Link from "next/link";
+import { NomadRunway } from "./Runway";
 import { Studio } from "./Studio";
 import { CampaignFilm } from "./CampaignFilm";
 import { useReveal } from "../kit/hooks";
@@ -140,11 +141,12 @@ export default function NomadHome() {
   return (
     <>
       <Hero />
+      <NomadRunway title="The uniforms" blurb="Both ambassadors in the collection, head to toe. Pick a look, then shop every piece in it." />
       <Collection />
-      <ShopTheLook />
       <Spotlight />
-      <Studio />
+      <ShopTheLook />
       <CampaignFilm />
+      <Studio />
       <Philosophy />
       <Categories />
       <Craft />

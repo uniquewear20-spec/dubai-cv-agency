@@ -228,6 +228,8 @@ export function Hero() {
       const target = s.classList.contains("is-static") ? 0.5 : clamp(-r.top / span);
       p = reduce ? target : p + (target - p) * (1 - Math.exp(-dt / 110));
       if (Math.abs(target - p) < 0.0002) p = target;
+      // while the big NOMAD rises in the sky, the small one in the header steps aside so the two never overlap
+      root.classList.toggle("du-hero-sky", p < 0.12);
       ptr.x += (ptr.tx - ptr.x) * 0.06;
       ptr.y += (ptr.ty - ptr.y) * 0.06;
 
@@ -346,6 +348,7 @@ export function Hero() {
       ro.disconnect();
       removeEventListener("pointermove", onMove);
       root.classList.remove("du-intro");
+      root.classList.remove("du-hero-sky");
       gl?.dispose();
     };
   }, [less]);
