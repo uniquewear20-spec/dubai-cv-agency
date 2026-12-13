@@ -4731,3 +4731,9 @@ html.du-hero-sky .du-head-logo {
   transform: translateY(-6px);
   pointer-events: none;
 }
+/* while the big NOMAD is in the sky, the two taglines make way so nothing runs into the letters */
+html.du-hero-sky .du-tag-a,
+html.du-hero-sky .du-tag-b {
+  opacity: 0 !important;
+  transition: opacity 0.4s var(--ease);
+}
