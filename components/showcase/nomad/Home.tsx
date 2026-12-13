@@ -4,6 +4,7 @@
 // stands for, the categories, the craft and the dispatch (in the footer).
 
 import Link from "next/link";
+import { PosterHero } from "./PosterHero";
 import { NomadRunway } from "./Runway";
 import { Studio } from "./Studio";
 import { CampaignFilm } from "./CampaignFilm";
@@ -12,7 +13,6 @@ import { Img } from "../kit/Img";
 import { CATEGORIES, PHOTO, PRODUCTS } from "@/lib/showcase/nomad";
 import { Camel } from "./Brand";
 import { BASE, Magnetic, ProductCard } from "./Chrome";
-import { Hero } from "./Hero";
 import { ShotImg } from "./Shot";
 import { ShopTheLook } from "./ShopTheLook";
 import { Spotlight } from "./Spotlight";
@@ -140,7 +140,7 @@ function Craft() {
 export default function NomadHome() {
   return (
     <>
-      <Hero />
+      <PosterHero />
       <NomadRunway title="The uniforms" blurb="Both ambassadors in the collection, head to toe. Pick a look, then shop every piece in it." />
       <Collection />
       <Spotlight />

@@ -4737,3 +4737,111 @@ html.du-hero-sky .du-tag-b {
   opacity: 0 !important;
   transition: opacity 0.4s var(--ease);
 }
+
+/* ---------- the poster hero (PosterHero.tsx) ---------- */
+.du-poster {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #1c120b;
+  color: var(--du-cream);
+  isolation: isolate;
+}
+.du-poster-media {
+  position: absolute;
+  inset: 0;
+  animation: du-poster-push 16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.du-poster-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+}
+@keyframes du-poster-push {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
+.du-poster-grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(21 15 13 / 0.55) 0%, rgb(21 15 13 / 0) 26%, rgb(21 15 13 / 0) 48%, rgb(28 16 8 / 0.82) 100%),
+    radial-gradient(120% 90% at 60% 40%, rgb(0 0 0 / 0) 55%, rgb(21 12 6 / 0.45) 100%);
+}
+.du-poster-grain {
+  position: absolute;
+  inset: -40%;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: du-grain 0.9s steps(5) infinite;
+}
+.du-poster-copy {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(48px, 11vh, 130px);
+  width: min(84vw, 1100px);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.du-poster-kicker,
+.du-poster-line {
+  margin: 0;
+  font-size: clamp(10px, 0.85vw, 13px);
+  letter-spacing: 0.52em;
+  text-transform: uppercase;
+  color: var(--du-sand);
+  animation: du-poster-rise 1.6s var(--ease) 0.9s both;
+}
+.du-poster-title {
+  margin: clamp(14px, 2.6vh, 28px) 0;
+  line-height: 0;
+  animation: du-poster-word 2.4s var(--ease) 0.3s both;
+}
+.du-poster-title img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 34px rgb(21 12 6 / 0.45));
+}
+@keyframes du-poster-word {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes du-poster-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.du-poster-ctas {
+  display: flex;
+  justify-content: center;
+  gap: clamp(28px, 5vw, 72px);
+  margin-top: clamp(26px, 5vh, 56px);
+  animation: du-poster-rise 1.6s var(--ease) 1.3s both;
+}
+@media (max-width: 760px) {
+  .du-poster-media img {
+    object-position: 68% 45%;
+  }
+  .du-poster-copy {
+    width: 90vw;
+    bottom: clamp(90px, 14vh, 140px);
+  }
+  .du-poster-ctas {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .du-poster-media,
+  .du-poster-grain,
+  .du-poster-title,
+  .du-poster-kicker,
+  .du-poster-line,
+  .du-poster-ctas {
+    animation: none;
+  }
+}

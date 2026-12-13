@@ -101,6 +101,14 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
       // and the teal of a blue-green ground pulled back towards red
       if (sc[p] > 0.2 && px[i + 2] > px[i]) px[i + 2] = (px[i + 2] + px[i]) >> 1;
     }
+    // the shadowed green floor round the feet: too dark for the key, still plainly green. Gone, and any green tint
+    // left on the soles pulled back to neutral
+    const gd = px[i + 1] - (px[i] > px[i + 2] ? px[i] : px[i + 2]);
+    if (gd > (y > H * 0.7 ? 6 : 18)) a = 0;
+    else if (y > H * 0.7 && gd > 2) {
+      a = Math.min(a, 1 - gd / 8);
+      px[i + 1] = px[i] > px[i + 2] ? px[i] : px[i + 2];
+    }
     const A = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
     px[i + 3] = A;
     if (A > 140) {
