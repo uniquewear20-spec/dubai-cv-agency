@@ -11,14 +11,14 @@ const hf = (id: string) => (id ? `${CDN}${id}_min.webp` : "");
 
 /** Each piece's four-view sheet, by slug. A piece with no sheet yet stays out of the shop. */
 export const SHEETS: Record<string, string> = {
-  "erg-hoodie": "hf_20261213_004759_fcc0618e-99ce-4e93-b034-e2731fd5a88d",
-  "liwa-longsleeve": "hf_20261213_000048_5205e510-7ffd-40b3-814a-99f16bbad383",
-  "mirage-tee": "hf_20261212_235424_e7376a9d-6641-4c8e-9c12-e81b710f37bb",
-  "wahiba-overshirt": "hf_20261212_235426_a3ead9af-4fba-41b4-b326-cddfd835d246",
+  "erg-hoodie": "hf_20261213_000046_304f67c5-ffb9-4b50-8e70-fe881508f4ec",
+  "liwa-longsleeve": "hf_20261213_005933_65bc2ee3-9aef-40ec-bb59-c5951128f0fb",
+  "mirage-tee": "hf_20261213_005919_f4863b38-45df-4d5b-9a28-5b8d9033dd2f",
+  "wahiba-overshirt": "hf_20261213_005922_48304dc1-4236-46bd-a505-46eee1313e91",
   "haboob-windbreaker": "hf_20261213_004809_050454c7-1b20-4151-896f-6c8f08535d77",
-  "khamsin-jacket": "hf_20261212_235430_4becee0e-86f4-4009-b13e-3e84038620fc",
+  "khamsin-jacket": "hf_20261213_005925_074c98bf-e468-454b-936e-9c8bdd3c023b",
   "reg-pant": "hf_20261213_000318_98f57e96-92a1-4200-a71f-4058e09a1e8d",
-  "sahel-jogger": "hf_20261212_235433_82db11cb-eea8-47bd-9ddb-491193e38fac",
+  "sahel-jogger": "hf_20261213_005928_48a53cd0-0ca8-4c7e-909f-1b0146e03fac",
   "sabkha-short": "hf_20261213_000320_2d38b42b-de48-4302-9192-ed22b0361239",
   "ridge-short": "hf_20261213_000044_8ec5fe89-ea23-4582-b1cf-6e8883020873",
   "mesa-cap": "hf_20261212_204446_eb191763-e374-465f-a036-53ed70c3a094",
@@ -86,7 +86,7 @@ const Q: Record<"front" | "back" | "side" | "detail", [number, number, number]> 
 };
 
 /** Sheets photographed with the official logo already made into the garment (embroidered or printed). */
-const BAKED = new Set(["erg-hoodie", "dune-knit", "liwa-crop-hoodie", "haboob-windbreaker"]);
+const BAKED = new Set(["dune-knit", "liwa-crop-hoodie", "haboob-windbreaker", "mirage-tee", "wahiba-overshirt", "khamsin-jacket", "sahel-jogger", "liwa-longsleeve"]);
 
 /** What each panel of a sheet shows, where it is not the usual front, back, side and close-up. */
 const SHOE_NAMES = { front: "Profile", back: "Three-quarter", side: "Heel", detail: "Close-up" };
@@ -126,7 +126,7 @@ function sheetShots(slug: string, name: string, colour: string, labels: Partial<
         ...(WORN[slug] ?? []),
         shot("back", "back", labels.back ?? `The ${name}, from the back`),
         shot("side", "angle", labels.side ?? `The ${name}, from the side`),
-        shot("detail", "detail", labels.detail ?? `A close look at the ${name}`),
+        ...(BAKED.has(slug) ? [] : [shot("detail", "detail", labels.detail ?? `A close look at the ${name}`)]),
       ]
     : [...(LEAD[slug] ?? []), ...(WORN[slug] ?? [])];
   return views;
