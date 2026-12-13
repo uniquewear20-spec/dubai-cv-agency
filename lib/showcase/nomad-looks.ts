@@ -47,9 +47,9 @@ export const LOOKS: Look[] = [
     name: "The Sirocco uniform",
     src: hf("hf_20261212_191404_ac9f6244-6461-4385-93e2-755213207713"),
     keyed: true,
-    alt: "The ambassador in the black Rib Beanie, Sirocco Shell over a charcoal tee and the Wadi Cargo Pant",
+    alt: "The ambassador in the charcoal Merino Watch Cap, Sirocco Shell over a charcoal tee and the Wadi Cargo Pant",
     pieces: [
-      { slug: "rib-beanie", pin: [0.5, 0.04], crop: HEAD },
+      { slug: "watch-cap", pin: [0.5, 0.04], crop: HEAD },
       { slug: "sirocco-shell", pin: [0.66, 0.3], crop: TOP },
       { slug: "caravan-tee", pin: [0.47, 0.3], crop: TOP },
       { slug: "wadi-cargo", pin: [0.38, 0.64], crop: LEGS },
