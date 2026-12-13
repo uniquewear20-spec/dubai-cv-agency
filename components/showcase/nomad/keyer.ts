@@ -136,6 +136,28 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
     const i = (top * W + q) * 4 + 3;
     if (m[q] < px[i]) px[i] = m[q];
   }
+  // and the specks left standing on their own there (the dots of a broken tape line): any small island that does
+  // not reach up to the legs goes
+  const lab = new Uint8Array(W * rows), minArea = Math.round((H * 0.012) ** 2), stack: number[] = [], comp: number[] = [];
+  const on = (q: number) => px[(top * W + q) * 4 + 3] >= 8;
+  for (let q0 = 0; q0 < W * rows; q0++) {
+    if (lab[q0] || !on(q0)) continue;
+    comp.length = 0;
+    let reachesTop = false;
+    lab[q0] = 1;
+    stack.push(q0);
+    while (stack.length) {
+      const c = stack.pop()!;
+      comp.push(c);
+      const cx = c % W, cy = (c / W) | 0;
+      if (cy === 0) reachesTop = true;
+      if (cx > 0 && !lab[c - 1] && on(c - 1)) { lab[c - 1] = 1; stack.push(c - 1); }
+      if (cx < W - 1 && !lab[c + 1] && on(c + 1)) { lab[c + 1] = 1; stack.push(c + 1); }
+      if (cy > 0 && !lab[c - W] && on(c - W)) { lab[c - W] = 1; stack.push(c - W); }
+      if (cy < rows - 1 && !lab[c + W] && on(c + W)) { lab[c + W] = 1; stack.push(c + W); }
+    }
+    if (!reachesTop && comp.length < minArea) for (const c of comp) px[(top * W + c) * 4 + 3] = 0;
+  }
   for (let p = 0, i = 3; p < N; p++, i += 4) {
     if (px[i] <= 140) continue;
     const x = p % W, y = (p / W) | 0;
