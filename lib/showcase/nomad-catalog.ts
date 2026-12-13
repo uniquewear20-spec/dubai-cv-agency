@@ -28,12 +28,12 @@ export const SHEETS: Record<string, string> = {
   "liwa-duffel": "hf_20261212_233702_5efd7abc-c0b5-4eff-b4eb-4a789809adf7",
   "atlas-weekender": "hf_20261212_233704_138f4178-84e6-46ab-ac3f-8079c740c6c3",
   "dune-runner": "hf_20261212_210909_ba2cb159-4cfc-4c23-b1ba-ef2c3005e050",
-  "erg-mid": "",
+  "erg-mid": "hf_20261212_235009_0d832f17-2f81-45b0-a282-61cde2f0982c",
   "medina-court": "hf_20261212_205303_f0b4c2d9-fc71-4f89-8145-55c5f6844d74",
   "shamal-scarf": "hf_20261212_205425_99847252-4d8e-44cd-8aad-f4312c66bbf1",
   "grip-gloves": "hf_20261212_210739_d8eda5de-bbd7-4bc7-bb96-2f8c796411b3",
   "trail-socks": "",
-  "webbing-belt": "",
+  "webbing-belt": "hf_20261212_235013_754eacb1-4da3-47af-a856-fdc0823a9505",
   "dune-knit": "hf_20261212_210826_f210d382-bfb3-4dcb-af6e-44cd4e4bd9c0",
   "liwa-crop-hoodie": "hf_20261212_210839_e369072f-45c7-43b2-852e-cae43f94f8cf",
   "wadi-wide-cargo": "hf_20261212_210849_80fdd95c-9f0c-4a7a-923f-4f2da6b14fa4",
@@ -79,6 +79,16 @@ const Q: Record<"front" | "back" | "side" | "detail", [number, number, number]> 
   detail: [0.508, 0.509, 0.486],
 };
 
+/** What each panel of a sheet shows, where it is not the usual front, back, side and close-up. */
+const SHOE_NAMES = { front: "Profile", back: "Three-quarter", side: "Heel", detail: "Close-up" };
+export const FLAT_NAMES = { side: "Folded" };
+const NAMES: Record<string, Partial<Record<keyof typeof Q, string>>> = {
+  "dune-runner": SHOE_NAMES,
+  "erg-mid": SHOE_NAMES,
+  "medina-court": SHOE_NAMES,
+  "webbing-belt": { front: "Coiled", back: "Laid out", side: "Fastened", detail: "Buckle" },
+};
+
 /** Sheets whose panels do not fill their quarters exactly. */
 const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, number]>>> = {
   "erg-rolltop": { front: [0.095, 0.115, 0.4], back: [0.515, 0.115, 0.4], side: [0.095, 0.535, 0.4], detail: [0.515, 0.535, 0.4] },
@@ -86,7 +96,7 @@ const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, numb
 
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
-  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], marks: k === "front" ? SHEET_MARKS[slug] : undefined });
+  const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], marks: k === "front" ? SHEET_MARKS[slug] : undefined });
   const views = src
     ? [
         shot("front", "front", labels.front ?? `The ${name} in ${colour.toLowerCase()}, from the front`),
