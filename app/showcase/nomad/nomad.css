@@ -4859,3 +4859,159 @@ html.du-hero-sky .du-tag-b {
     animation: none;
   }
 }
+
+/* ── caps and knits: a turning stage that takes on the colour of the piece in front ── */
+.du-caps {
+  position: relative;
+  padding: clamp(64px, 9vw, 120px) clamp(20px, 5vw, 72px) clamp(56px, 7vw, 96px);
+  background-color: color-mix(in oklab, var(--cap, #3b3631) 44%, var(--du-ink));
+  color: var(--du-cream);
+  overflow: hidden;
+  transition: background-color 0.8s ease;
+}
+.du-caps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% 46%, rgb(255 236 210 / 0.1), transparent 70%), linear-gradient(transparent 60%, rgb(0 0 0 / 0.28));
+  pointer-events: none;
+}
+.du-caps-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.du-caps-head .du-h2 { margin: 0; }
+.du-caps-head p {
+  grid-column: 1;
+  margin: 0;
+  max-width: 46ch;
+  color: rgb(247 235 222 / 0.72);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.du-caps-arrows {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  gap: 10px;
+}
+.du-caps-arrows button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(247 235 222 / 0.35);
+  border-radius: 50%;
+  background: rgb(21 15 13 / 0.2);
+  color: var(--du-cream);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.du-caps-arrows button:hover { background: rgb(247 235 222 / 0.12); border-color: rgb(247 235 222 / 0.7); }
+.du-caps-arrows svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.du-caps-stage {
+  --w: clamp(230px, 28vw, 400px);
+  position: relative;
+  height: calc(var(--w) * 1.25);
+  margin: clamp(32px, 4vw, 52px) auto 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+.du-caps-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--w);
+  height: calc(var(--w) * 1.25);
+  margin-left: calc(var(--w) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--du-espresso);
+  overflow: hidden;
+  cursor: pointer;
+  transform: translateX(calc(var(--d) * var(--w) * 0.84)) scale(calc(1 - var(--ad) * 0.2));
+  transform-origin: 50% 62%;
+  opacity: calc(1 - var(--ad) * 0.42);
+  filter: saturate(calc(1 - var(--ad) * 0.35)) brightness(calc(1 - var(--ad) * 0.2));
+  z-index: calc(10 - var(--ad));
+  box-shadow: 0 40px 70px -34px rgb(0 0 0 / 0.7);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.5s ease, filter 0.5s ease;
+}
+.du-caps-card[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+.du-caps-card.is-front { cursor: default; }
+.du-caps-info {
+  position: relative;
+  margin-top: clamp(22px, 3vw, 34px);
+  text-align: center;
+}
+.du-caps-name {
+  margin: 0;
+  font-family: var(--du-display);
+  font-size: clamp(22px, 2.3vw, 32px);
+  letter-spacing: 0.06em;
+}
+.du-caps-meta {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0 0;
+  color: rgb(247 235 222 / 0.72);
+  font-size: 14px;
+}
+.du-caps-buy {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 18px;
+}
+.du-caps-buy a,
+.du-caps-buy button {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgb(247 235 222 / 0.5);
+  background: none;
+  color: var(--du-cream);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.du-caps-buy a:hover,
+.du-caps-buy button:hover { border-color: var(--du-honey); color: var(--du-honey); }
+.du-caps-dots {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+.du-caps-dots button {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid rgb(247 235 222 / 0.45);
+  border-radius: 50%;
+  background: var(--dot);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.du-caps-dots button[aria-pressed="true"] {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--cap, #3b3631) 44%, var(--du-ink)), 0 0 0 4px var(--du-cream);
+}
+.du-caps button:focus-visible,
+.du-caps a:focus-visible { outline: 2px solid var(--du-honey); outline-offset: 3px; }
+.du-caps.is-still,
+.du-caps.is-still * { transition: none !important; }
+@media (max-width: 700px) {
+  .du-caps-head { grid-template-columns: 1fr; }
+  .du-caps-arrows { display: none; }
+  .du-caps-stage { --w: min(68vw, 320px); }
+}

@@ -16,6 +16,7 @@ import { BASE, Magnetic, ProductCard } from "./Chrome";
 import { ShotImg } from "./Shot";
 import { ShopTheLook } from "./ShopTheLook";
 import { Spotlight } from "./Spotlight";
+import { CapCarousel } from "./CapCarousel";
 
 
 function Collection() {
@@ -144,6 +145,7 @@ export default function NomadHome() {
       <NomadRunway title="The uniforms" blurb="Both ambassadors in the collection, head to toe. Pick a look, then shop every piece in it." />
       <Collection />
       <Spotlight />
+      <CapCarousel />
       <ShopTheLook />
       <CampaignFilm />
       <Studio />
