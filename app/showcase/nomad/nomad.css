@@ -3192,9 +3192,12 @@ main > .du-page > .du-sec:first-child {
   }
   .fg {
     width: auto;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "viewer" "rail" "bar";
     row-gap: 8px;
+  }
+  .fg > * {
+    min-width: 0;
   }
   .fg-rail {
     grid-template-rows: none;
