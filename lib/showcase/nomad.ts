@@ -25,7 +25,7 @@ export const PHOTO = {
   heroMobileLand: hf("hf_20261211_225829_70d7530d-c09c-43ed-87fa-0a8dcc7910af"),
   hero: hf(""),
   landscape: hf(""),
-  hoodieFront: hf("hf_20261212_133845_39cc6737-890e-44e8-b18d-4336c744a226"),
+  hoodieFront: hf("hf_20261213_004827_bfa95533-e2fb-422a-949e-fe79ff72b08e"),
   hoodieBack: hf(""),
   hoodieAngle: hf(""),
   hoodieSandFront: hf(""),
@@ -104,7 +104,7 @@ export const SIZES_ONE = ["One size"] as const;
 /** An embroidered mark laid on a photograph. `thread` matches the thread colour of the embroidery already in the photo. */
 export type Mark = { x: number; y: number; w: number; rot?: number; turn?: number; skew?: number; alpha?: number; tone?: "cream" | "ink"; thread?: string; kind?: "lockup" | "camel" | "wordmark" | "text"; /** for kind "text": the letters to stitch */ text?: string };
 /** `fit: "contain"` shows the whole photograph inside the frame over a soft, blurred fill of itself. */
-export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; /** the view's name in the gallery, when the kind alone would mislabel it */ name?: string; aspect?: number; marks?: Mark[]; view?: [number, number, number]; fit?: "cover" | "contain" };
+export type Shot = { src: string; alt: string; kind: "front" | "back" | "angle" | "detail" | "worn"; /** the view's name in the gallery, when the kind alone would mislabel it */ name?: string; /** where the logo sits on the garment (used by the embroidery studio, never painted over the photo) */ anchor?: Mark; /** the logo is part of the photograph itself */ baked?: boolean; aspect?: number; marks?: Mark[]; view?: [number, number, number]; fit?: "cover" | "contain" };
 export type Colour = { id: string; name: string; hex: string; shots: Shot[]; stock: Record<string, number> };
 export type Product = {
   slug: string;
@@ -133,7 +133,7 @@ export type Product = {
  */
 const M: Record<string, Mark[]> = {
   // the camel over NOMAD, small, where a sportswear brand puts its mark: left chest, thigh, cap front, cuff, pack front
-  hoodie: [{ kind: "lockup", x: 0.6, y: 0.5, w: 0.055 }],
+  hoodie: [{ kind: "lockup", x: 0.616, y: 0.45, w: 0.11 }],
   tee: [{ kind: "lockup", x: 0.6, y: 0.3, w: 0.06 }],
   polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.085, tone: "ink", thread: "#3a2618" }],
   jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06 }],
@@ -149,7 +149,9 @@ const M: Record<string, Mark[]> = {
 /** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
 const V: Record<string, [number, number, number] | undefined> = { hoodie: [0.2, 0.3, 0.6] };
 
-const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, marks, view, aspect });
+// Logos are no longer painted over product photographs: the garments carry them in the photograph itself (generated
+// with the official logo as a reference). The old positions stay as anchors for the embroidery studio's preview.
+const s = (src: string, alt: string, kind: Shot["kind"], marks?: Mark[], view?: [number, number, number], aspect = 3 / 4): Shot => ({ src, alt, kind, anchor: marks?.[0], view, aspect });
 
 const CORE: Product[] = [
   {
@@ -169,7 +171,7 @@ const CORE: Product[] = [
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Black", hex: "#141414", shots: [s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front", "front", M.hoodie, V.hoodie), s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up: the camel and NOMAD on the left chest", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", undefined, undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",

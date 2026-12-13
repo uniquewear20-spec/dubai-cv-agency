@@ -20,14 +20,15 @@ type Thread = (typeof THREADS)[number];
 
 /** the lockup re-threaded, and the initials stitched just under it */
 function design(shot: Shot, thread: Thread, initials: string): { shot: Shot; focus: [number, number] } {
-  const m0 = shot.marks?.[0];
+  const m0 = shot.anchor;
   const aspect = shot.aspect ?? 3 / 4;
   if (!m0) return { shot, focus: [0.5, 0.4] };
-  const lock: Mark = { ...m0, tone: thread.tone, thread: "thread" in thread ? thread.thread : undefined };
+  // a photograph that already carries the embroidered logo only gets the initials; otherwise the preview stitches both
+  const lock: Mark | null = shot.baked ? null : { ...m0, tone: thread.tone, thread: "thread" in thread ? thread.thread : undefined };
   const tw = m0.w * 0.8;
   // the lockup is about 0.86 as tall as wide; the initials 0.42; both measured in the photograph's width
   const dy = aspect * (m0.w * 0.43 + tw * 0.21 + m0.w * 0.12);
-  const marks: Mark[] = [lock];
+  const marks: Mark[] = lock ? [lock] : [];
   if (initials) marks.push({ kind: "text", text: initials, x: m0.x, y: m0.y + dy, w: tw, rot: m0.rot, tone: thread.tone, thread: "thread" in thread ? thread.thread : undefined });
   return { shot: { ...shot, marks }, focus: [m0.x, m0.y + (initials ? dy / 2 : 0)] };
 }
