@@ -19,8 +19,8 @@ export function PosterHero() {
         <div className="du-poster-frame">
           <Img src={STORM} alt="A NOMAD ambassador walking out of a desert sandstorm toward the camera, the sun a pale disc behind the dust" sizes="100vw" widths={[1600, 2400, 3200]} eager />
           {/* the logo, small and stitched into what he wears: the lockup on the anorak's left chest, the camel on the trousers */}
-          <MarkArt m={{ kind: "lockup", x: 0.749, y: 0.369, w: 0.019, alpha: 0.82 }} src={STORM} aspect={16 / 9} />
-          <MarkArt m={{ kind: "camel", x: 0.737, y: 0.648, w: 0.0105, alpha: 0.75 }} src={STORM} aspect={16 / 9} />
+          <MarkArt m={{ kind: "lockup", x: 0.719, y: 0.353, w: 0.019, alpha: 0.9, thread: "#c2b090" }} src={STORM} aspect={16 / 9} />
+          <MarkArt m={{ kind: "camel", x: 0.7, y: 0.752, w: 0.0105, alpha: 0.88, thread: "#c2b090" }} src={STORM} aspect={16 / 9} />
         </div>
       </div>
       <div className="du-poster-grade" aria-hidden />
