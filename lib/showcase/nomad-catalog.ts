@@ -114,7 +114,9 @@ const NAMES: Record<string, Partial<Record<keyof typeof Q, string>>> = {
 
 /** Sheets whose panels do not fill their quarters exactly. */
 const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, number]>>> = {
-  "erg-rolltop": { front: [0.095, 0.115, 0.4], back: [0.515, 0.115, 0.4], side: [0.095, 0.535, 0.4], detail: [0.515, 0.535, 0.4] },
+  "erg-hoodie": { back: [0.509, 0.062, 0.488], side: [0.086, 0.675, 0.318], detail: [0.563, 0.618, 0.382] },
+  "haboob-windbreaker": { front: [0.004, 0.088, 0.489], back: [0.507, 0.088, 0.489], side: [0.114, 0.705, 0.27], detail: [0.578, 0.652, 0.348] },
+  "erg-rolltop": { front: [0.099, 0.144, 0.416], back: [0.549, 0.142, 0.419], side: [0.102, 0.592, 0.406], detail: [0.553, 0.592, 0.406] },
 };
 
 /**
