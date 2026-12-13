@@ -135,17 +135,17 @@ export type Product = {
 const M: Record<string, Mark[]> = {
   // the camel over NOMAD, small, where a sportswear brand puts its mark: left chest, thigh, cap front, cuff, pack front
   hoodie: [{ kind: "lockup", x: 0.616, y: 0.45, w: 0.11 }],
-  tee: [{ kind: "camel", x: 0.6, y: 0.3, w: 0.0348 }],
-  polo: [{ kind: "camel", x: 0.7, y: 0.31, w: 0.036, tone: "ink", thread: "#3a2618" }],
+  tee: [{ kind: "lockup", x: 0.6, y: 0.3, w: 0.06 }],
+  polo: [{ kind: "lockup", x: 0.7, y: 0.31, w: 0.06, tone: "ink", thread: "#3a2618" }],
   jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06, finish: "print" }],
-  pants: [{ kind: "camel", x: 0.6, y: 0.37, w: 0.031 }],
+  pants: [{ kind: "lockup", x: 0.6, y: 0.37, w: 0.05 }],
   cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.075 }],
   beanie: [{ kind: "lockup", x: 0.57, y: 0.64, w: 0.065, rot: 6, tone: "ink", thread: "#3a2618" }],
-  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062, finish: "tonal", thread: "#34302c", alpha: 1 }],
+  backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062, finish: "stitch", thread: "#bdb19c", alpha: 0.95 }],
   legion: [{ kind: "lockup", x: 0.377, y: 0.41, w: 0.07, rot: 6, tone: "ink", thread: "#3a2618" }],
   wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.07 }],
-  wornShellBack: [{ kind: "camel", x: 0.6, y: 0.36, w: 0.0372 }],
-  wornCargoWalk: [{ kind: "camel", x: 0.68, y: 0.26, w: 0.036 }],
+  wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.062 }],
+  wornCargoWalk: [{ kind: "lockup", x: 0.68, y: 0.26, w: 0.06 }],
   wornAnorak: [{ kind: "lockup", x: 0.55, y: 0.43, w: 0.058 }],
 };
 /** Crop of a photograph: left, top, size (fractions). None needed for the originals. */
@@ -173,7 +173,7 @@ const CORE: Product[] = [
     fit: "Relaxed. True to size; size down for a closer fit.",
     care: ["Wash cold, inside out", "Dry flat in the shade", "Iron on the reverse, away from the embroidery"],
     colours: [
-      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), marks: undefined, baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", [{ kind: "lockup", x: 0.36, y: 0.255, w: 0.07 }, { kind: "camel", x: 0.303, y: 0.528, w: 0.035 }], undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
+      { id: "black", name: "Black", hex: "#141414", shots: [{ ...s(PHOTO.hoodieFront, "The Ridge Hoodie in black, from the front, the camel and NOMAD embroidered on the left chest", "front", M.hoodie, V.hoodie), marks: undefined, baked: true }, s(PHOTO.hoodieBack, "The back of the hoodie", "back"), s(PHOTO.wornHoodieClose, "Worn by the ambassador, close up", "worn", M.wornHoodieClose), s(PHOTO.wornRidgeFull, "The Ridge uniform head to toe: cap, hoodie and cargo pant", "worn", [{ kind: "lockup", x: 0.36, y: 0.255, w: 0.07 }, { kind: "lockup", x: 0.303, y: 0.528, w: 0.055 }], undefined, 9 / 16), s(PHOTO.hoodieAngle, "Three-quarter view showing the hood and drawcords", "angle")], stock: { XS: 3, S: 8, M: 12, L: 0, XL: 4, XXL: 2 } },
     ],
     sizes: SIZES_APPAREL,
     badge: "Signature",

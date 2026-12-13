@@ -5097,3 +5097,19 @@ html.du-hero-sky .du-tag-b {
   background: radial-gradient(circle at 40% 35%, #1c130c, #050302 70%);
   transform: translate(calc(-50% - (1 - min(1, var(--sp, 0) * 1.8)) * 1.2cqw), -50%) !important;
 }
+
+/* the hero holds while the page rises over it; meanwhile the O lifts to the photograph's sun and eclipses it */
+.du-poster { overflow: hidden; }
+.du-poster-media,
+.du-poster-copy { translate: 0 var(--pin, 0px); }
+.du-poster-wm {
+  transform-origin: 29.814% 48%;
+  translate: calc(var(--wm-dx, 0px) * var(--sm, 0)) calc(var(--wm-dy, 0px) * var(--sm, 0));
+  scale: calc(1 + (var(--wm-k, 1) - 1) * var(--sm, 0));
+}
+.du-poster-kicker,
+.du-poster-line,
+.du-poster-ctas { opacity: calc(1 - var(--sm, 0) * 1.8) !important; }
+.du-sun-disc,
+.du-sun-rim { scale: calc(1 + (var(--disc-k, 1) - 1) * var(--se, 0)); }
+.du-sun-core { scale: calc(1 + (var(--disc-k, 1) - 1) * var(--se, 0) * 0.7); }

@@ -32,7 +32,7 @@ const FEET = { top: 0.86, bottom: 1 };
 export const LOOKS: Look[] = [
   {
     id: "ridge-black",
-    stitch: [{ kind: "lockup", x: 0.693, y: 0.26, w: 0.085 }, { kind: "camel", x: 0.73, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.693, y: 0.26, w: 0.085 }, { kind: "lockup", x: 0.73, y: 0.68, w: 0.065 }],
     who: "him",
     name: "The Ridge uniform",
     src: hf("hf_20261212_191139_b4e7b292-7569-4772-9441-967be60cd3df"),
@@ -46,7 +46,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "sirocco-her",
-    stitch: [{ kind: "lockup", x: 0.735, y: 0.264, w: 0.085 }, { kind: "camel", x: 0.735, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.735, y: 0.264, w: 0.085 }, { kind: "lockup", x: 0.735, y: 0.68, w: 0.065 }],
     who: "her",
     name: "The Sirocco uniform",
     src: hf("hf_20261212_191404_ac9f6244-6461-4385-93e2-755213207713"),
@@ -61,7 +61,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "oasis-pack",
-    stitch: [{ kind: "lockup", x: 0.621, y: 0.265, w: 0.085, tone: "ink", thread: "#3a2618" }, { kind: "camel", x: 0.694, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.621, y: 0.265, w: 0.085, tone: "ink", thread: "#3a2618" }, { kind: "lockup", x: 0.694, y: 0.68, w: 0.065 }],
     who: "him",
     name: "The Oasis uniform",
     src: hf("hf_20261212_191154_cd30f163-78f6-45c0-8785-e7c81fbc957a"),
@@ -75,7 +75,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "shamal-storm",
-    stitch: [{ kind: "lockup", x: 0.682, y: 0.295, w: 0.085 }, { kind: "camel", x: 0.682, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.682, y: 0.295, w: 0.085 }, { kind: "lockup", x: 0.682, y: 0.68, w: 0.065 }],
     who: "him",
     name: "The Shamal uniform",
     src: hf("hf_20261212_191203_a7d84fa6-6e8f-4711-b3bb-f64402395bfc"),
@@ -89,7 +89,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "shamal-her",
-    stitch: [{ kind: "lockup", x: 0.69, y: 0.297, w: 0.085 }, { kind: "camel", x: 0.69, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.69, y: 0.297, w: 0.085 }, { kind: "lockup", x: 0.69, y: 0.68, w: 0.065 }],
     who: "her",
     name: "The Shamal uniform, hers",
     src: hf("hf_20261212_191416_d1cd07b6-857a-4d8c-8483-aea1a92b2500"),
@@ -103,7 +103,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "sand-her",
-    stitch: [{ kind: "lockup", x: 0.667, y: 0.281, w: 0.085, tone: "ink", thread: "#3a2618" }, { kind: "camel", x: 0.707, y: 0.68, w: 0.045, tone: "ink", thread: "#3a2618" }],
+    stitch: [{ kind: "lockup", x: 0.667, y: 0.281, w: 0.085, tone: "ink", thread: "#3a2618" }, { kind: "lockup", x: 0.707, y: 0.68, w: 0.065, tone: "ink", thread: "#3a2618" }],
     who: "her",
     name: "The sand uniform",
     src: hf("hf_20261212_204218_b579332e-f5b0-44de-8e89-41b8b28b508e"),
@@ -118,7 +118,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "dune-knit",
-    stitch: [{ kind: "lockup", x: 0.68, y: 0.29, w: 0.085 }, { kind: "camel", x: 0.69, y: 0.68, w: 0.045 }],
+    stitch: [{ kind: "lockup", x: 0.68, y: 0.29, w: 0.085 }, { kind: "lockup", x: 0.69, y: 0.68, w: 0.065 }],
     who: "him",
     name: "The Desert Winter uniform",
     src: hf("hf_20261212_204401_999c7f11-aa95-48e5-9d22-7d2caabd6424"),

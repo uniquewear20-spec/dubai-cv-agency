@@ -14,6 +14,8 @@ import { useLessMotion } from "./motion";
 
 /** The wordmark with a clean, empty O: the eclipse in it is drawn live, so it can answer the scroll. */
 const RING = "/showcase/nomad/brand/nomad-wordmark-ring.webp";
+/** The sun in the storm photograph: its centre and its width, as fractions of the photograph. */
+const SUN = { x: 0.443, y: 0.163, d: 0.0775 };
 
 const STORM = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261213_002244_3dcf81ac-6382-4cab-b5bf-d65759e5c1a7_min.webp";
 
@@ -28,19 +30,53 @@ export function PosterHero() {
       el.style.setProperty("--sp", "1");
       return;
     }
+    const wm = el.querySelector<HTMLElement>(".du-poster-wm");
+    const frame = el.querySelector<HTMLElement>(".du-poster-frame");
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const c01 = (v: number) => Math.min(1, Math.max(0, v));
     let raf = 0;
+    // where the photograph's sun is on screen, and how far and how large the O must travel to hold it
+    const measure = () => {
+      if (!wm || !frame) return;
+      wm.style.translate = "none";
+      wm.style.scale = "none";
+      const f = frame.getBoundingClientRect(), w = wm.getBoundingClientRect();
+      wm.style.translate = "";
+      wm.style.scale = "";
+      const sx = f.left + SUN.x * f.width, sy = f.top + SUN.y * f.height, sd = SUN.d * f.width;
+      const ok = w.width > 0 && sx > 40 && sx < window.innerWidth - 40;
+      const k = ok ? Math.max(1, (1.6 * sd) / (0.0996 * w.width)) : 1;
+      el.style.setProperty("--wm-dx", `${ok ? (sx - (w.left + 0.29814 * w.width)).toFixed(1) : 0}px`);
+      el.style.setProperty("--wm-dy", `${ok ? (sy - (w.top + 0.48 * w.height)).toFixed(1) : 0}px`);
+      el.style.setProperty("--wm-k", k.toFixed(3));
+      el.style.setProperty("--disc-k", ok ? ((1.08 * sd) / (0.0095 * w.width * k)).toFixed(3) : "1");
+    };
     const run = () => {
       raf = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / ((el.offsetHeight || 1) * 0.7)));
+      const h = el.offsetHeight || 1;
+      const y = Math.min(window.scrollY, h);
+      const p = c01(y / (h * 0.8));
+      el.style.setProperty("--pin", `${y.toFixed(1)}px`);
       el.style.setProperty("--sp", p.toFixed(3));
+      el.style.setProperty("--sm", ease(c01(p / 0.6)).toFixed(3));
+      el.style.setProperty("--se", ease(c01((p - 0.42) / 0.4)).toFixed(3));
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(run);
     };
+    const again = () => {
+      measure();
+      on();
+    };
+    measure();
     run();
+    const t = window.setTimeout(again, 2600);
     window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", again);
     return () => {
       window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", again);
+      window.clearTimeout(t);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [less]);

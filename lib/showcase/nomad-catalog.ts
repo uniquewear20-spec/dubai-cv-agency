@@ -42,23 +42,27 @@ export const SHEETS: Record<string, string> = {
 
 /** Where the camel over NOMAD sits on each sheet's front view (fractions of that quarter). */
 export const SHEET_MARKS: Record<string, Mark[]> = {
-  "mesa-cap": [{ kind: "camel", x: 0.2490, y: 0.1897, w: 0.0282, thread: "#ece2cf", alpha: 0.95 }],
+  "mesa-cap": [{ kind: "lockup", x: 0.2490, y: 0.1897, w: 0.0486, thread: "#ece2cf", alpha: 0.95 }],
   "watch-cap": [{ kind: "lockup", x: 0.2490, y: 0.1654, w: 0.0437, thread: "#e8dcc6", alpha: 0.95 }],
   "falcon-crossbody": [{ kind: "lockup", x: 0.2247, y: 0.3258, w: 0.0340, tone: "ink", thread: "#3a2618" }],
-  "grip-gloves": [{ kind: "camel", x: 0.3608, y: 0.2480, w: 0.0175, finish: "print" }],
-  "wadi-wide-cargo": [{ kind: "camel", x: 0.3, y: 0.12, w: 0.0128 }],
-  "mirage-tee": [{ kind: "camel", x: 0.3, y: 0.165, w: 0.0174 }],
+  "grip-gloves": [{ kind: "lockup", x: 0.3608, y: 0.2480, w: 0.0292, finish: "print" }],
+  "wadi-wide-cargo": [{ kind: "lockup", x: 0.3, y: 0.12, w: 0.0221 }],
+  "mirage-tee": [{ kind: "lockup", x: 0.3, y: 0.165, w: 0.03 }],
   "wahiba-overshirt": [{ kind: "lockup", x: 0.346, y: 0.245, w: 0.024, tone: "ink", thread: "#3a2618" }],
   "haboob-windbreaker": [{ kind: "lockup", x: 0.32, y: 0.24, w: 0.028, finish: "print" }],
   "khamsin-jacket": [{ kind: "lockup", x: 0.32, y: 0.155, w: 0.028 }],
-  "sahel-jogger": [{ kind: "camel", x: 0.3, y: 0.16, w: 0.0151 }],
-  "ridge-short": [{ kind: "camel", x: 0.375, y: 0.345, w: 0.0151 }],
+  "sahel-jogger": [{ kind: "lockup", x: 0.3, y: 0.16, w: 0.026 }],
+  "ridge-short": [{ kind: "lockup", x: 0.375, y: 0.345, w: 0.026 }],
   "erg-hoodie": [{ kind: "lockup", x: 0.18, y: 0.24, w: 0.026 }],
-  "liwa-longsleeve": [{ kind: "camel", x: 0.315, y: 0.15, w: 0.0174, tone: "ink", thread: "#3a2618" }],
-  "reg-pant": [{ kind: "camel", x: 0.19, y: 0.2, w: 0.0139 }],
-  "sabkha-short": [{ kind: "camel", x: 0.345, y: 0.36, w: 0.0139, tone: "ink", thread: "#3a2618" }],
+  "liwa-longsleeve": [{ kind: "lockup", x: 0.315, y: 0.15, w: 0.03, tone: "ink", thread: "#3a2618" }],
+  "reg-pant": [{ kind: "lockup", x: 0.19, y: 0.2, w: 0.024 }],
+  "sabkha-short": [{ kind: "lockup", x: 0.345, y: 0.36, w: 0.024, tone: "ink", thread: "#3a2618" }],
   "dune-knit": [{ kind: "lockup", x: 0.32, y: 0.15, w: 0.03 }],
   "liwa-crop-hoodie": [{ kind: "lockup", x: 0.322, y: 0.25, w: 0.028, tone: "ink", thread: "#3a2618" }],
+  "liwa-duffel": [{ kind: "lockup", x: 0.244, y: 0.207, w: 0.04 }],
+  "atlas-weekender": [{ kind: "lockup", x: 0.242, y: 0.152, w: 0.038, thread: "#d8c3a5" }],
+  "shamal-scarf": [{ kind: "lockup", x: 0.356, y: 0.321, w: 0.03 }],
+  "erg-rolltop": [{ kind: "lockup", x: 0.201, y: 0.352, w: 0.034 }],
 };
 
 /** Photographs shown before the sheet's views (a piece can go live on these before its sheet lands), by slug. */
@@ -129,11 +133,11 @@ const VIEW_MARKS: Record<string, Partial<Record<"side" | "detail", Mark[]>>> = {
     detail: [{ kind: "lockup", x: 0.796, y: 0.844, w: 0.062, tone: "ink", thread: "#3a2618" }],
   },
   "dune-knit": { side: [{ kind: "lockup", x: 0.354, y: 0.686, w: 0.0345, rot: -8 }] },
-  "mirage-tee": { side: [{ kind: "camel", x: 0.374, y: 0.719, w: 0.02, rot: -10 }] },
+  "mirage-tee": { side: [{ kind: "lockup", x: 0.374, y: 0.719, w: 0.0345, rot: -10 }] },
   "khamsin-jacket": { side: [{ kind: "lockup", x: 0.391, y: 0.753, w: 0.031, rot: -15 }] },
   "liwa-crop-hoodie": { side: [{ kind: "lockup", x: 0.296, y: 0.7, w: 0.028, tone: "ink", thread: "#3a2618" }] },
-  "liwa-longsleeve": { side: [{ kind: "camel", x: 0.369, y: 0.712, w: 0.019, rot: -25, tone: "ink", thread: "#3a2618" }] },
-  "mesa-cap": { side: [{ kind: "camel", x: 0.249, y: 0.708, w: 0.0324, thread: "#ece2cf", alpha: 0.95 }] },
+  "liwa-longsleeve": { side: [{ kind: "lockup", x: 0.369, y: 0.712, w: 0.0328, rot: -25, tone: "ink", thread: "#3a2618" }] },
+  "mesa-cap": { side: [{ kind: "lockup", x: 0.249, y: 0.708, w: 0.0559, thread: "#ece2cf", alpha: 0.95 }] },
   "falcon-crossbody": { side: [{ kind: "lockup", x: 0.251, y: 0.894, w: 0.037, tone: "ink", thread: "#3a2618" }] },
 };
 
