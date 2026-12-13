@@ -1139,6 +1139,9 @@ html.du-intro .du-tabbar {
 .du-loader .du-camel {
   width: 130px;
 }
+html.du-loaded .du-loader {
+  display: none;
+}
 
 /* the camel: the client's PNG as supplied, or its exact silhouette in the ink colour */
 .du-camel {

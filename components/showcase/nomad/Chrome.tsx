@@ -598,11 +598,15 @@ function Loader() {
   const path = usePathname();
   const [home] = useState(() => path === BASE || path === `${BASE}/`);
   if (home) return null;
+  // the stitched camel greets a visit once; later full page loads in the same visit open straight onto the page
   return (
-    <div className="du-loader" aria-hidden>
-      <Camel size={120} draw />
-      <Wordmark width={180} />
-    </div>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('nomad-loader'))document.documentElement.classList.add('du-loaded');sessionStorage.setItem('nomad-loader','1')}catch(e){}" }} />
+      <div className="du-loader" aria-hidden>
+        <Camel size={120} draw />
+        <Wordmark width={180} />
+      </div>
+    </>
   );
 }
 
