@@ -372,8 +372,9 @@ export function Hero() {
           </p>
         </div>
         <p className="du-tag du-tag-c" ref={tagC} aria-hidden>
-          <span>Built for those</span>
-          <span>who go further.</span>
+          <span>Built for</span>
+          <span>those who</span>
+          <span>go further.</span>
         </p>
         <div className="du-hero-end" ref={end} aria-hidden>
           <Camel className="du-hero-camel" size="100%" draw />

@@ -1352,13 +1352,13 @@ main#du-main {
 }
 .du-tag-c {
   position: absolute;
-  right: var(--pad);
+  left: var(--pad);
   bottom: 21vh;
   z-index: 3;
   display: grid;
-  justify-items: end;
+  justify-items: start;
   gap: 0.1em;
-  text-align: right;
+  text-align: left;
   text-shadow: 0 2px 24px rgba(21, 15, 13, 0.55);
   font-size: clamp(24px, 3.2vw, 54px);
   font-weight: 600;

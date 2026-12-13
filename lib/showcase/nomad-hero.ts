@@ -54,16 +54,16 @@ export const HERO_DESKTOP: { cut: HeroCut; scenes: SceneCfg[] } = {
     },
     {
       src: PHOTO.heroFigure,
-      alt: "The two NOMAD ambassadors walking the crest of a dune at golden hour, in the Ridge Hoodie and the Sirocco Shell",
+      alt: "The two NOMAD ambassadors on a dune ridge at sunrise, she in front in a sand beanie, he behind against the sun",
       aspect: 16 / 9,
-      focus: [0.42, 0.48],
+      focus: [0.42, 0.42],
       zoom: [1.14, 1, 1.18],
-      horizon: 0.42,
+      horizon: 0.3,
       key: [1, 1],
       heat: 0.5,
       sand: 0.7,
       // the lockup, small on his chest: the camel the next shot pushes into
-      patch: { x: 0.41, y: 0.305, w: 0.015, kind: "lockup" },
+      patch: { x: 0.385, y: 0.39, w: 0.014, kind: "lockup" },
     },
     {
       src: PHOTO.heroMacro,
