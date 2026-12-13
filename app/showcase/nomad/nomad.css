@@ -3227,6 +3227,9 @@ main > .du-page > .du-sec:first-child {
   }
   .fg-rail {
     grid-template-rows: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fg-rail:has(> li:nth-child(4)) {
     grid-template-columns: repeat(var(--fg-n), minmax(0, 1fr));
   }
   .fg-slot {
