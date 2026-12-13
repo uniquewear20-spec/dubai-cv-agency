@@ -109,14 +109,40 @@ function key(px: Uint8ClampedArray, W: number, H: number) {
       a = Math.min(a, 1 - gd / 8);
       px[i + 1] = px[i] > px[i + 2] ? px[i] : px[i + 2];
     }
-    const A = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
-    px[i + 3] = A;
-    if (A > 140) {
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
-    }
+    px[i + 3] = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
+  }
+  // thin leftovers round the feet (a cable, a strip of floor tape, a grey ghost of the ground) are narrower than any
+  // shoe: an opening of the matte over the bottom of the frame takes them away and keeps the outline of the soles
+  const top = Math.floor(H * 0.78), rows = H - top, r = Math.max(2, Math.round(H * 0.0028));
+  let m = new Uint8ClampedArray(W * rows);
+  for (let q = 0; q < W * rows; q++) m[q] = px[(top * W + q) * 4 + 3];
+  const pass = (src: Uint8ClampedArray, horiz: boolean, lo: boolean) => {
+    const out = new Uint8ClampedArray(src.length);
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < W; x++) {
+        let v = lo ? 255 : 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = horiz ? x + k : x, yy = horiz ? y : y + k;
+          if (xx < 0 || xx >= W || yy < 0 || yy >= rows) continue;
+          const s = src[yy * W + xx];
+          if (lo ? s < v : s > v) v = s;
+        }
+        out[y * W + x] = v;
+      }
+    return out;
+  };
+  m = pass(pass(pass(pass(m, true, true), false, true), true, false), false, false);
+  for (let q = 0; q < W * rows; q++) {
+    const i = (top * W + q) * 4 + 3;
+    if (m[q] < px[i]) px[i] = m[q];
+  }
+  for (let p = 0, i = 3; p < N; p++, i += 4) {
+    if (px[i] <= 140) continue;
+    const x = p % W, y = (p / W) | 0;
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
   }
   return x1 < 0 ? null : { x0, y0, x1, y1 };
 }
