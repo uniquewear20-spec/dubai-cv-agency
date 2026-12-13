@@ -36,7 +36,7 @@ export const SHEETS: Record<string, string> = {
   "webbing-belt": "hf_20261212_235013_754eacb1-4da3-47af-a856-fdc0823a9505",
   "dune-knit": "hf_20261213_000322_83a7dc20-f5f5-44a8-8dfe-457a31cd68af",
   "liwa-crop-hoodie": "hf_20261213_000324_6f795bef-e08c-434d-a469-1a182e811ce2",
-  "wadi-wide-cargo": "hf_20261212_210849_80fdd95c-9f0c-4a7a-923f-4f2da6b14fa4",
+  "wadi-wide-cargo": "hf_20261213_000326_16ac80b4-86c9-4185-bc51-a77a2dc3b3b0",
 };
 
 /** Where the camel over NOMAD sits on each sheet's front view (fractions of that quarter). */
@@ -45,7 +45,7 @@ export const SHEET_MARKS: Record<string, Mark[]> = {
   "watch-cap": [{ kind: "lockup", x: 0.2490, y: 0.1654, w: 0.0437 }],
   "falcon-crossbody": [{ kind: "lockup", x: 0.2247, y: 0.3258, w: 0.0340, tone: "ink", thread: "#3a2618" }],
   "grip-gloves": [{ kind: "lockup", x: 0.3608, y: 0.2480, w: 0.0292 }],
-  "wadi-wide-cargo": [{ kind: "lockup", x: 0.2927, y: 0.2091, w: 0.0243 }],
+  "wadi-wide-cargo": [{ kind: "lockup", x: 0.3, y: 0.12, w: 0.022 }],
   "mirage-tee": [{ kind: "lockup", x: 0.3, y: 0.165, w: 0.03 }],
   "wahiba-overshirt": [{ kind: "lockup", x: 0.346, y: 0.245, w: 0.024, tone: "ink", thread: "#3a2618" }],
   "haboob-windbreaker": [{ kind: "lockup", x: 0.32, y: 0.24, w: 0.028 }],
@@ -105,6 +105,7 @@ const NAMES: Record<string, Partial<Record<keyof typeof Q, string>>> = {
   "sabkha-short": FLAT_NAMES,
   "dune-knit": FLAT_NAMES,
   "liwa-crop-hoodie": FLAT_NAMES,
+  "wadi-wide-cargo": FLAT_NAMES,
 };
 
 /** Sheets whose panels do not fill their quarters exactly. */
