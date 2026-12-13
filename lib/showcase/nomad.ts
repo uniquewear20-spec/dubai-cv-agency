@@ -140,7 +140,7 @@ const M: Record<string, Mark[]> = {
   jacket: [{ kind: "lockup", x: 0.665, y: 0.35, w: 0.06 }],
   pants: [{ kind: "lockup", x: 0.6, y: 0.37, w: 0.05 }],
   cap: [{ kind: "lockup", x: 0.52, y: 0.45, w: 0.075 }],
-  beanie: [{ kind: "lockup", x: 0.52, y: 0.71, w: 0.065, tone: "ink", thread: "#3a2618" }],
+  beanie: [{ kind: "lockup", x: 0.57, y: 0.64, w: 0.065, rot: 6, tone: "ink", thread: "#3a2618" }],
   backpack: [{ kind: "lockup", x: 0.5, y: 0.42, w: 0.062 }],
   wornHoodieClose: [{ kind: "lockup", x: 0.66, y: 0.63, w: 0.07 }],
   wornShellBack: [{ kind: "lockup", x: 0.6, y: 0.36, w: 0.062 }],

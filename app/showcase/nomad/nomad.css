@@ -4863,7 +4863,7 @@ html.du-hero-sky .du-tag-b {
 /* ── caps and knits: a turning stage that takes on the colour of the piece in front ── */
 .du-caps {
   position: relative;
-  padding: clamp(64px, 9vw, 120px) clamp(20px, 5vw, 72px) clamp(56px, 7vw, 96px);
+  padding: clamp(48px, 6vw, 84px) clamp(20px, 5vw, 72px) clamp(44px, 5vw, 72px);
   background-color: color-mix(in oklab, var(--cap, #3b3631) 44%, var(--du-ink));
   color: var(--du-cream);
   overflow: hidden;
@@ -4915,10 +4915,10 @@ html.du-hero-sky .du-tag-b {
 .du-caps-arrows button:hover { background: rgb(247 235 222 / 0.12); border-color: rgb(247 235 222 / 0.7); }
 .du-caps-arrows svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .du-caps-stage {
-  --w: clamp(230px, 28vw, 400px);
+  --w: clamp(220px, 22vw, 320px);
   position: relative;
   height: calc(var(--w) * 1.25);
-  margin: clamp(32px, 4vw, 52px) auto 0;
+  margin: clamp(24px, 3vw, 36px) auto 0;
   touch-action: pan-y;
   user-select: none;
 }

@@ -42,8 +42,8 @@ export const SHEETS: Record<string, string> = {
 
 /** Where the camel over NOMAD sits on each sheet's front view (fractions of that quarter). */
 export const SHEET_MARKS: Record<string, Mark[]> = {
-  "mesa-cap": [{ kind: "lockup", x: 0.2490, y: 0.1897, w: 0.0486 }],
-  "watch-cap": [{ kind: "lockup", x: 0.2490, y: 0.1654, w: 0.0437 }],
+  "mesa-cap": [{ kind: "lockup", x: 0.2490, y: 0.1897, w: 0.0486, thread: "#ece2cf", alpha: 0.95 }],
+  "watch-cap": [{ kind: "lockup", x: 0.2490, y: 0.1654, w: 0.0437, thread: "#e8dcc6", alpha: 0.95 }],
   "falcon-crossbody": [{ kind: "lockup", x: 0.2247, y: 0.3258, w: 0.0340, tone: "ink", thread: "#3a2618" }],
   "grip-gloves": [{ kind: "lockup", x: 0.3608, y: 0.2480, w: 0.0292 }],
   "wadi-wide-cargo": [{ kind: "lockup", x: 0.3, y: 0.12, w: 0.022 }],
@@ -117,6 +117,9 @@ const VIEWS: Record<string, Partial<Record<keyof typeof Q, [number, number, numb
   "erg-rolltop": { front: [0.095, 0.115, 0.4], back: [0.515, 0.115, 0.4], side: [0.095, 0.535, 0.4], detail: [0.515, 0.535, 0.4] },
 };
 
+/** Sheets whose first panel crops the piece: their second panel (the whole piece) is shown first. */
+const LEAD_WITH_BACK = new Set(["medina-court"]);
+
 function sheetShots(slug: string, name: string, colour: string, labels: Partial<Record<keyof typeof Q, string>> = {}): Shot[] {
   const src = hf(SHEETS[slug] ?? "");
   const shot = (k: keyof typeof Q, kind: Shot["kind"], alt: string): Shot => ({ src, alt, kind, name: NAMES[slug]?.[k], aspect: 3 / 4, view: VIEWS[slug]?.[k] ?? Q[k], anchor: k === "front" ? SHEET_MARKS[slug]?.[0] : undefined, marks: k === "front" && !BAKED.has(slug) ? SHEET_MARKS[slug]?.map(stitched) : undefined, baked: k === "front" && BAKED.has(slug) });
@@ -130,6 +133,11 @@ function sheetShots(slug: string, name: string, colour: string, labels: Partial<
         ...(BAKED.has(slug) ? [] : [shot("detail", "detail", labels.detail ?? `A close look at the ${name}`)]),
       ]
     : [...(LEAD[slug] ?? []), ...(WORN[slug] ?? [])];
+  // where the sheet's first panel runs off its edge, the whole piece leads instead
+  if (src && LEAD_WITH_BACK.has(slug)) {
+    const b = views.findIndex((v) => v.kind === "back");
+    if (b > 0) views.unshift(...views.splice(b, 1));
+  }
   return views;
 }
 
