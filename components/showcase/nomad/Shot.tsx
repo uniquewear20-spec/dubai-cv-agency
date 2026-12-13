@@ -114,10 +114,25 @@ export function MarkArt({ m, src, aspect }: { m: Mark; src?: string; aspect?: nu
  * The photograph framed like object-fit: cover inside its box, with the marks riding on it. `aspect` is the
  * photograph's width / height (3 / 4 for the studio set).
  */
+/** A cropped view shows the photograph 1/size times larger than its frame: ask the browser for that much. */
+function zoomSizes(sizes: string, k: number) {
+  if (k <= 1.001) return sizes;
+  return sizes
+    .split(",")
+    .map((part) => {
+      const p = part.trim();
+      const m = p.match(/^(\(.*\))\s+(.+)$/);
+      return m ? `${m[1]} calc(${m[2]} * ${k.toFixed(3)})` : `calc(${p} * ${k.toFixed(3)})`;
+    })
+    .join(", ");
+}
+
 export function ShotImg({ shot, sizes, widths, eager, alt }: { shot: ShotData; sizes: string; widths?: number[]; eager?: boolean; alt?: string }) {
   const aspect = shot.aspect ?? 3 / 4;
   // the visible part of the photograph: left, top and size as fractions (a square in fractions keeps the ratio)
   const [vx, vy, vs] = shot.view ?? [0, 0, 1];
+  const zoom = 1 / vs;
+  const ws = widths && zoom > 1.001 ? [...new Set([...widths, ...widths.map((w) => Math.min(3400, Math.round((w * zoom) / 100) * 100))])].sort((a, b) => a - b) : widths;
   const contain = shot.fit === "contain";
   return (
     <span className={`du-shot${contain ? " du-shot-contain" : ""}`} style={{ ["--a" as string]: aspect }}>
@@ -128,7 +143,7 @@ export function ShotImg({ shot, sizes, widths, eager, alt }: { shot: ShotData; s
       )}
       <span className="du-shot-frame">
         <span className="du-shot-view" style={{ left: `${(-vx / vs) * 100}%`, top: `${(-vy / vs) * 100}%`, width: `${100 / vs}%`, height: `${100 / vs}%` }}>
-          <Img src={shot.src} alt={alt ?? shot.alt} sizes={sizes} widths={widths} eager={eager} />
+          <Img src={shot.src} alt={alt ?? shot.alt} sizes={zoomSizes(sizes, zoom)} widths={ws} eager={eager} />
           {shot.src && shot.marks?.map((m, i) => <MarkArt key={i} m={m} src={shot.src} aspect={aspect} />)}
         </span>
       </span>

@@ -140,7 +140,7 @@ export default function ProductPage({ slug }: { slug: string }) {
           <FlipGallery
             key={c.id}
             items={shots.map((s) => ({ src: s.src, alt: s.alt, title: s.name ?? VIEW_NAME[s.kind], note: s.alt }))}
-            render={(i) => <ShotImg shot={shots[i]} eager={i === 0} sizes="(min-width: 1000px) 50vw, 100vw" widths={[800, 1200, 1600]} />}
+            render={(i) => <ShotImg shot={shots[i]} eager={i === 0} sizes="(min-width: 1000px) 40vw, 100vw" widths={[800, 1200, 1600, 2400]} />}
             onChange={setShot}
             onOpen={openZoom}
             paused={zoom || guide}
