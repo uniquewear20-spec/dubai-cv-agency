@@ -39,27 +39,6 @@ export type Chapter = {
 
 export const CHAPTERS: Chapter[] = [
   {
-    id: "first-light",
-    title: "First light",
-    words: ["Out before", "the heat."],
-    tone: "ink",
-    size: 0.86,
-    line: "The first hour on the dunes, when the sand is still cool and the light comes in low.",
-    src: hf("hf_20261212_201911_1fdb3d09-05c4-4ea7-b55d-21f3e34940f5"),
-    srcPhone: hf("hf_20261212_204018_33ec17f8-0aaa-46b8-a7be-a6455f21d5e8"),
-    alt: "The two NOMAD ambassadors on a dune ridge at sunrise, she in front in a sand beanie, he behind against the sun",
-    aspect: 16 / 9,
-    aspectPhone: 9 / 16,
-    focus: [0.56, 0.5],
-    focusPhone: [0.5, 0.45],
-    zoom: [1.12, 1.02],
-    at: [0.965, 0.05],
-    atPhone: [0.07, 0.06],
-    href: "/women",
-    cta: "Shop women",
-    marks: [{ kind: "lockup", x: 0.385, y: 0.39, w: 0.014 }, { kind: "lockup", x: 0.61, y: 0.72, w: 0.024 }],
-  },
-  {
     id: "after-dark",
     title: "After dark",
     words: ["The city,", "after dark."],
