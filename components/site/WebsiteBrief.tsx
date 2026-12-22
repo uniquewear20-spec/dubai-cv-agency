@@ -39,7 +39,7 @@ const T = {
   insp: L("Inspired by {name}", "Inspiré par {name}", "مستوحى من {name}"),
   inspWa: L("Prefer WhatsApp? Message us about it", "Vous préférez WhatsApp ? Écrivez-nous", "تفضّل واتساب؟ راسلنا بشأنه"),
 };
-const TYPES = ["Real estate", "Beauty & salon", "Restaurant & café", "Hotel & travel", "Clinic & healthcare", "Online store", "Law & consulting", "Fitness & wellness", "Construction & interiors", "Events & weddings", "Landing page", "Booking website", "Other"];
+export const TYPES = ["Real estate", "Beauty & salon", "Restaurant & café", "Hotel & travel", "Clinic & healthcare", "Online store", "Law & consulting", "Fitness & wellness", "Construction & interiors", "Events & weddings", "Landing page", "Booking website", "Other"];
 const PAGES = ["Home", "About", "Services", "Gallery / portfolio", "Prices", "Booking", "Shop", "Blog / news", "FAQ", "Contact"];
 const FEATURES = ["Online booking", "Online payments", "WhatsApp button", "Contact form", "Google Maps", "Property or product listings", "Customer accounts", "Newsletter sign-up", "Reviews"];
 const LANGS = ["English", "Arabic", "French", "Other"];
@@ -70,7 +70,7 @@ const BUDGETS = ["AED 1,000 – 2,000", "AED 2,000 – 5,000", "AED 5,000 – 10
 const WHEN = ["Within 2 weeks", "Within a month", "In 1 – 3 months", "Flexible"];
 const DOMAINS = ["I have a domain", "I need a domain", "Not sure"];
 
-export default function WebsiteBrief({ open, onClose, lang, preset, style, inspired, currency = "AED", rates = FALLBACK_RATES }: { open: boolean; onClose: () => void; lang: Lang; preset?: string; style?: string; inspired?: { name: string; slug: string }; currency?: Currency; rates?: Rates }) {
+export default function WebsiteBrief({ open, onClose, lang, preset, style, languages, inspired, currency = "AED", rates = FALLBACK_RATES }: { open: boolean; onClose: () => void; lang: Lang; preset?: string; style?: string; languages?: string[]; inspired?: { name: string; slug: string }; currency?: Currency; rates?: Rates }) {
   const approx = lang === "fr" ? "env." : lang === "ar" ? "تقريباً" : "approx.";
   const budgetLabel = (x: string, i: number) => {
     const r = RANGES[i];
@@ -84,7 +84,7 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, inspi
   const [f, setF] = useState({ email: "", business: "", phone: "", type: preset ?? TYPES[0], current: "", likes: inspired ? `${inspired.name}, ${inspUrl}, ` : "", budget: BUDGETS[0], when: WHEN[3], domain: DOMAINS[2], about: "" });
   const [pages, setPages] = useState<string[]>(["Home", "About", "Services", "Contact"]);
   const [features, setFeatures] = useState<string[]>(["WhatsApp button", "Contact form"]);
-  const [langs, setLangs] = useState<string[]>(["English"]);
+  const [langs, setLangs] = useState<string[]>(languages ?? ["English"]);
   const [styles, setStyles] = useState<string[]>(style ? [style] : []);
   const [logo, setLogo] = useState<File | null>(null);
   const [doc, setDoc] = useState<File | null>(null);
