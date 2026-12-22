@@ -1,11 +1,13 @@
 "use client";
 
 // Shared by the concept sites: a Higgsfield still served through the resizing proxy at a few
-// widths. A missing source renders a quiet placeholder so a page never shows a broken image.
+// widths. A missing source renders a quiet placeholder so a page never shows a broken image. Hero
+// pictures (eager) load first, and a picture the resizer fails on falls back to the original file.
 // A source written "crop:<url>#W,H,x,y,w,h" shows one cell of a 2x2 grid image: the cell is cut
 // out by CSS and covers its box like object-fit: cover, so grids need no separate files.
 
 import type { CSSProperties } from "react";
+import { preconnect } from "react-dom";
 import { sized } from "@/lib/showcase/media";
 
 /** If the resizing service fails for a picture, show the original file from the CDN instead (once). */
@@ -38,6 +40,8 @@ export function Img({
   eager?: boolean;
 }) {
   if (!src) return <span className={`kit-img-missing ${className ?? ""}`} style={style} aria-hidden />;
+  // Open the connection to the resizing service early; React sends this once, in the page head.
+  preconnect("https://images.higgs.ai");
   if (src.startsWith("crop:")) {
     const [url, box] = src.slice(5).split("#");
     const [W, H, x, y, w, h] = box.split(",").map(Number);
@@ -54,6 +58,7 @@ export function Img({
           sizes={twice}
           alt=""
           loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
           decoding="async"
           draggable={false}
           ref={failedEarly(url)}
@@ -73,6 +78,7 @@ export function Img({
       className={className}
       style={style}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       decoding="async"
       draggable={false}
       ref={proxied ? failedEarly(src) : undefined}
