@@ -7,11 +7,12 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
 import { sized } from "@/lib/showcase/media";
 import { DAY, FACTS, FAQ, IMG, MATERIALS, PLACES, PLACES_NEAR, PLAN, ROOMS, VISITS } from "@/lib/showcase/sahra-stables";
+import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
+import { Img } from "../kit/Img";
+import { useReveal } from "../kit/hooks";
+import { Footer, Header } from "./Chrome";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -22,21 +23,12 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   );
 }
 
-function Logo() {
-  return (
-    <span className="ss-logo">
-      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden>
-        <path d="M2 20h22M4 20V9l9-6 9 6v11" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M9 20v-6a4 4 0 0 1 8 0v6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      </svg>
-      SAHRA
-    </span>
-  );
-}
-
 const noSub = () => () => {};
+
 const dubaiDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function EstatePlan() {
@@ -197,6 +189,7 @@ const LABELS: EnquiryLabels = {
 };
 
 const MAT = ["Rammed earth, laid in bands", "Saddles stitched by hand", "Cast bronze on dark oak", "Oak and black iron on the stable doors"];
+
 const INSIDE = ["The principal bedroom, shutters open to the paddocks", "The kitchen: oak, stone and copper", "The tack room", "The guest bath, facing the dunes"];
 
 export default function SahraHome() {
@@ -205,20 +198,7 @@ export default function SahraHome() {
       <a href="#estate" className="ss-skip">
         Skip to the estate
       </a>
-      <header className="ss-bar">
-        <a href="#top" aria-label="SAHRA STABLES ESTATE, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Estate">
-          <a href="#estate">The estate</a>
-          <a href="#house">The house</a>
-          <a href="#stables">Stables and arena</a>
-          <a href="#around">Around</a>
-        </nav>
-        <a href="#visit" className="ss-btn ss-btn-small">
-          Arrange a visit
-        </a>
-      </header>
+      <Header />
       <a className="ss-concept" href="#faq">
         Concept website. SAHRA STABLES is fictional.
       </a>
@@ -285,6 +265,9 @@ export default function SahraHome() {
               <li>Tack room, feed room and hay barn for a season</li>
               <li>A groom&apos;s flat of two bedrooms above the feed room</li>
             </ul>
+            <Link href="/showcase/sahra-stables/stables/" className="ss-yard-link">
+              Put your own horses in the boxes
+            </Link>
           </Reveal>
         </section>
         <section className="ss-arena" aria-labelledby="ss-ar-h">
@@ -351,13 +334,7 @@ export default function SahraHome() {
           </div>
         </section>
       </main>
-      <footer className="ss-footer">
-        <Logo />
-        <p className="ss-small">SAHRA STABLES ESTATE is fictional. The estate, plans, sizes and sale are illustrative, and the photographs are AI-generated for this concept. Drive times are approximate.</p>
-        <p className="ss-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

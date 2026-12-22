@@ -3,6 +3,7 @@
 // SHORELINE NO. 9: one house. The hero, the facts, the plan you can walk (the signature), the view
 // that pans as you scroll, night, materials, living, the area, the viewing request, contact, FAQ.
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
@@ -64,6 +65,9 @@ export function Plan() {
       <header className="sh-head">
         <h2 id="sh-plan-h">{t.planTitle}</h2>
         <p>{t.planIntro}</p>
+        <Link href="/showcase/shoreline-9/walk/" className="sh-walk-link">
+          {lang === "ar" ? "أو امشِ من البوابة إلى البحر" : "Or walk it, from the gate to the sea"}
+        </Link>
       </header>
       <div className="sh-levels" role="tablist" aria-label={t.planTitle}>
         {LEVELS.map((l, i) => (

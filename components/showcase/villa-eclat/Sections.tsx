@@ -64,6 +64,30 @@ export function Figures() {
   );
 }
 
+/** The floor indicator over a 1920s lift: the needle swings to the level you choose. */
+function LiftDial({ at, pick }: { at: number; pick: (i: number) => void }) {
+  const turn = (i: number) => -66 + i * 44;
+  const P = (deg: number, r: number) => { const a = ((deg - 90) * Math.PI) / 180; return [200 + Math.cos(a) * r, 190 + Math.sin(a) * r].map((v) => v.toFixed(1)); };
+  return (
+    <div className="ve-dial" role="tablist" aria-label="Levels">
+      <svg viewBox="0 0 400 214" aria-hidden>
+        <path d="M22 190A178 178 0 0 1 378 190Z" className="ve-dial-face" />
+        <path d="M22 190A178 178 0 0 1 378 190M32 190A168 168 0 0 1 368 190M104 190A96 96 0 0 1 296 190M8 190H392" className="ve-dial-line" />
+        {Array.from({ length: 37 }, (_, i) => { const d = -90 + i * 5, [x, y] = P(d, 164), [u, v] = P(d, i % 9 ? 154 : 146); return <path key={i} d={`M${x} ${y}L${u} ${v}`} className="ve-dial-tick" />; })}
+        {LEVELS.map((l, i) => { const [x, y] = P(turn(i), 124); return <text key={l.id} x={x} y={y} dy="9" textAnchor="middle" className={i === at ? "is-on" : ""}>{["L", "G", "1", "R"][i]}</text>; })}
+        <g className="ve-dial-needle" style={{ transform: `rotate(${turn(at)}deg)` }}><path d="M200 40L205 190H195Z" /><circle cx="200" cy="190" r="13" /></g>
+      </svg>
+      <div>
+        {LEVELS.map((l, i) => (
+          <button key={l.id} type="button" role="tab" aria-selected={i === at} className="ve-tab" onClick={() => pick(i)}>
+            {l.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Plans() {
   const [lv, setLv] = useState(1);
   const level = LEVELS[lv];
@@ -79,13 +103,7 @@ export function Plans() {
         <h2 id="ve-plans-h">Plans</h2>
         <p>Choose a level, then a room.</p>
       </header>
-      <div className="ve-tabs" role="tablist" aria-label="Levels">
-        {LEVELS.map((l, i) => (
-          <button key={l.id} role="tab" aria-selected={i === lv} className="ve-tab" onClick={() => pick(i)}>
-            {l.name}
-          </button>
-        ))}
-      </div>
+      <LiftDial at={lv} pick={pick} />
       <div className="ve-plans-body">
         <svg className="ve-plan" viewBox="0 0 1000 640" role="img" aria-label={`${level.name} plan`}>
           <rect x="30" y="20" width="940" height="560" rx="150" className="ve-plan-wall" />

@@ -876,3 +876,44 @@
   .ve-space.is-flip figure { order: 0; }
   .ve-fh-sale { bottom: calc(clamp(28px, 6vh, 64px) + 124px); }
 }
+
+/* ── The house book ────────────────────────────────────────────────────── */
+.ve-dial { display: grid; justify-items: center; gap: 6px; margin: 0 auto 34px; max-width: 520px; }
+.ve-dial svg { display: block; width: min(100%, 400px); overflow: visible; }
+.ve-dial-face { fill: var(--ink-2); }
+.ve-dial-line, .ve-dial-tick { fill: none; stroke: var(--gold); stroke-width: 1.4; }
+.ve-dial-tick { stroke-width: 1; opacity: 0.7; }
+.ve-dial text { font: 400 34px/1 var(--ve-serif), Georgia, serif; fill: #a99f8f; transition: fill 0.4s; }
+.ve-dial text.is-on { fill: #2f2a22; }
+.ve-dial-needle { transform-origin: 200px 190px; transition: transform 1.3s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.ve-dial-needle path, .ve-dial-needle circle { fill: #8c6a35; }
+.ve-dial > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+.veb-cover { min-height: 100svh; display: grid; place-items: center; padding: 90px clamp(16px, 4vw, 60px) 40px; background: radial-gradient(70% 60% at 50% 45%, #fbf9f5, var(--ink)); }
+.veb-frame { position: relative; display: grid; justify-items: center; gap: 26px; width: min(100%, 940px); padding: clamp(40px, 6vw, 84px) clamp(20px, 5vw, 70px); text-align: center; border: 1px solid var(--gold); outline: 1px solid var(--line); outline-offset: 7px; }
+.veb-frame::before, .veb-frame::after { content: ""; position: absolute; inset: 14px; pointer-events: none; border: 1px solid var(--line); }
+.veb-frame::after { inset: 22px 14px; border-inline: 0; }
+.veb-em { width: 92px; color: var(--gold-hi); }
+.veb-frame h1 { margin: 0; font-size: clamp(50px, 9vw, 138px); line-height: 0.94; }
+.veb-frame > p { margin: 0; max-width: 34ch; color: var(--gold-hi); font-size: 21px; }
+.veb-frame .ve-rule { justify-items: center; }
+.veb-frame ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 34px; margin: 10px 0 0; padding: 0; list-style: none; }
+.veb-frame ol a { color: var(--ivory); text-decoration-color: var(--line); text-underline-offset: 7px; }
+.veb-frame ol a:hover { color: var(--gold-hi); }
+.veb .ve-top-menu { text-decoration: none; }
+.veb-unit { padding: 0; border: 0; background: none; color: var(--gold-hi); font: inherit; text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
+.veb-areas > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px clamp(20px, 3vw, 50px); }
+.veb-areas h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 14px; font-size: 33px; }
+.veb-areas h3 span { font-size: 17px; color: var(--gold-hi); }
+.veb-areas dl { margin: 18px 0 0; }
+.veb-areas dl div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.veb-areas dd { margin: 0; color: var(--smoke); white-space: nowrap; }
+.veb-total { display: flex; justify-content: space-between; align-items: baseline; margin: 50px 0 0; padding-top: 22px; border-top: 3px double var(--gold); font-size: 21px; }
+.veb-total strong { font: 400 clamp(38px, 4.6vw, 70px)/1 var(--ve-serif), Georgia, serif; color: var(--gold-hi); }
+.veb-end { display: grid; justify-items: center; gap: 28px; padding: 60px 20px 130px; text-align: center; }
+.veb-end p { margin: 0; font: 400 clamp(38px, 6vw, 92px)/1.02 var(--ve-serif), Georgia, serif; letter-spacing: -0.015em; color: var(--gold); }
+.veb-end .ve-btn-solid { justify-self: center; text-decoration: none; }
+@media (max-width: 1000px) { .veb-areas > div { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .veb-areas > div { grid-template-columns: minmax(0, 1fr); } }
+.veb-frame .veb-concept { font-size: 14px; color: var(--smoke); }
+.veb .ve-room text { fill: #4b4336; }
+.veb .ve-room rect { stroke: rgba(95, 86, 71, 0.5); }

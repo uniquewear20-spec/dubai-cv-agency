@@ -4,6 +4,7 @@
 // picture, one line set large, then the residence, its design, its availability, the services, the
 // coast, and a last invitation. Videos play muted and only while they are on screen.
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FIGURES, FILM, IMG, type ImgKey } from "@/lib/showcase/villa-eclat";
 import { sized } from "@/lib/showcase/media";
@@ -187,7 +188,7 @@ export function Availability() {
       </ul>
       <p className="ve-avail-cta">
         <a href="#viewing">Book a private viewing</a>
-        <a href="#viewing">Request the brochure</a>
+        <Link href="/showcase/villa-eclat/house-book/">Open the house book</Link>
       </p>
     </Open>
   );
