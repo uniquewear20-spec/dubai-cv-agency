@@ -28,6 +28,10 @@ export const siteHref = (c: Concept, lang: Lang) => `/showcase/${c.slug}/${lang 
 export const COVER_WIDTHS = [720, 1440, 2200] as const;
 export const cover = (slug: string, w: (typeof COVER_WIDTHS)[number]) => `/websites/covers/${slug}-${w}.webp`;
 
+/** Which slice of the cover shows while a door is ajar, where the cover's own focus misses the subject. */
+const SLICE: Record<string, string> = { "luma-gold": "50% 55%", hayrat: "36% 55%" };
+export const slice = (c: Concept) => SLICE[c.slug] ?? c.focus ?? "50% 50%";
+
 /** The brief's "Type of website" for each industry in the catalog. */
 export const TYPE_OF: Record<CategoryId, string> = {
   "real-estate": "Real estate", beauty: "Beauty & salon", hotels: "Hotel & travel", restaurants: "Restaurant & café", ecommerce: "Online store",

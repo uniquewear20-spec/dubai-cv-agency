@@ -7,7 +7,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { type CategoryId, type Concept } from "@/lib/showcase/catalog";
 import { pick, type L10n, type Lang } from "@/lib/site";
 import Lettering from "./Lettering";
-import { INDUSTRIES, SITES, cover, industry, siteHref } from "./sites";
+import { INDUSTRIES, SITES, cover, industry, siteHref, slice } from "./sites";
 
 const L = (en: string, fr: string, ar: string): L10n => ({ en, fr, ar });
 const T = {
@@ -194,7 +194,7 @@ export default function Doors({ lang, price, onBuild, onEnter }: { lang: Lang; p
             onClick={(e) => { if (now.current !== c.slug) { e.preventDefault(); look(c); } else onEnter(c); }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover(c.slug, 720)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: c.focus ?? "50% 50%" }} />
+            <img src={cover(c.slug, 720)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: slice(c) }} />
             <Lettering slug={c.slug} name={c.name} />
           </a>
         ))}
