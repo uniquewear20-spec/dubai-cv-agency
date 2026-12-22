@@ -54,5 +54,5 @@ import { to } from '../lib/paths';
     {concept ? <a class="link" href={maker.home} data-astro-reload>Concept, design and build by {maker.name}</a> : <span>© {new Date().getFullYear()} {house.full}</span>}
     <span>{house.line}</span>
   </div>
-  {concept && <a class="concept small" href={to('/services#concept')}>Concept website. Ophrys is fictional.</a>}
+  {concept && <a class="concept small" href={to('/services#concept')}>Concept website<span class="concept__rest">. Ophrys is fictional.</span></a>}
 </footer>
