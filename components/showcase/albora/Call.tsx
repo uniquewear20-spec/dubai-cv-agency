@@ -9,13 +9,11 @@ import { FAQ, HOMES } from "@/lib/showcase/albora";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { useQuery } from "../kit/query";
 import { useAlbora } from "./state";
+import { todayIn } from "@/lib/showcase/today";
 
 const SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00"];
 const noSub = () => () => {};
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-};
+const today = () => todayIn("Africa/Casablanca");
 
 /** The next six days with the village open (it rests on Sundays). */
 function days(key: string) {

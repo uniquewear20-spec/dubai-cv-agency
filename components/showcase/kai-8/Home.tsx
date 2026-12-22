@@ -11,6 +11,7 @@ import { aed, DIET, FAQ, IMG, isOpen, NOTES, PRICE, SEATS, SEQUENCE, SITTINGS, t
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
+import { todayIn } from "@/lib/showcase/today";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
@@ -287,7 +288,7 @@ function Pairing() {
 }
 
 function Seats({ onHold }: { onHold: (summary: string) => void }) {
-  const today = useSyncExternalStore(noSub, () => dayKey(new Date()), () => "");
+  const today = useSyncExternalStore(noSub, () => todayIn(), () => "");
   const days = useMemo(() => {
     if (!today) return [];
     const [y, m, dd] = today.split("-").map(Number);

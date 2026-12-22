@@ -14,6 +14,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
+import { minutesIn, todayIn } from "@/lib/showcase/today";
 
 type Fish = { id: (typeof CATCH)[number]["id"]; kg: number; cook: (typeof COOK)[number]["id"] };
 
@@ -21,7 +22,7 @@ const noSub = () => () => {};
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
-const useToday = () => useSyncExternalStore(noSub, () => dayKey(new Date()), () => "");
+const useToday = () => useSyncExternalStore(noSub, () => todayIn(), () => "");
 
 const fromKey = (k: string) => {
   const [y, m, d] = k.split("-").map(Number);
@@ -282,11 +283,13 @@ function Feast() {
 
 function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fish | null) => void; onRequest: (s: string) => void }) {
   const today = useToday();
+  // tonight can be booked until ten; after that the list starts tomorrow
+  const now = useSyncExternalStore(noSub, () => minutesIn(), () => 0), closed = now > 22 * 60;
   const days = useMemo(() => {
     if (!today) return [];
-    const base = fromKey(today);
-    return Array.from({ length: 14 }, (_, k) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + k));
-  }, [today]);
+    const base = fromKey(today), first = closed ? 1 : 0;
+    return Array.from({ length: 14 }, (_, k) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + first + k));
+  }, [today, closed]);
   const [day, setDay] = useState(0);
   const [area, setArea] = useState<AreaId>("edge");
   // the table laid on the menu page comes along: its dishes, and the number of people it was laid for
@@ -296,10 +299,11 @@ function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fi
   const [time, setTime] = useState<number | null>(null);
   const d = days[day];
   const sun = d ? sunsetDubai(d) : null;
-  const times = useMemo(() => (sun ? slots(sun) : []), [sun]);
+  const soonest = day === 0 && !closed ? now + 30 : 0;
+  const times = useMemo(() => (sun ? slots(sun).filter((x) => x.t >= soonest) : []), [sun, soonest]);
   const max = AREAS.find((a) => a.id === area)!.max;
   const g = Math.min(guests, max);
-  const chosen = time ?? times.find((x) => x.golden)?.t ?? null;
+  const chosen = (time !== null && times.some((x) => x.t === time) ? time : null) ?? times.find((x) => x.golden)?.t ?? times[0]?.t ?? null;
   const sp = fish ? CATCH.find((c) => c.id === fish.id) : null;
   const summary = d && chosen !== null ? `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${hhmm(chosen)}, ${g} guest${g > 1 ? "s" : ""}, ${AREAS.find((a) => a.id === area)!.name.toLowerCase()}.${sp ? ` ${sp.name}, ${fish!.kg} kg, set aside.` : ""}${laid.dishes.length ? ` To start the table: ${list(laid)}.` : ""}` : "";
   return (
@@ -315,7 +319,7 @@ function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fi
             <div className="tt-days">
               {days.map((x, i) => (
                 <button key={dayKey(x)} type="button" aria-pressed={i === day} onClick={() => { setDay(i); setTime(null); }}>
-                  <span>{i === 0 ? "Today" : x.toLocaleDateString("en-GB", { weekday: "short" })}</span>
+                  <span>{i === 0 && !closed ? "Today" : x.toLocaleDateString("en-GB", { weekday: "short" })}</span>
                   <strong>{x.getDate()}</strong>
                   <span className="tt-days-sun">{hhmm(sunsetDubai(x))}</span>
                 </button>

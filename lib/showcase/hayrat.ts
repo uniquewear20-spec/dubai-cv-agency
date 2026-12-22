@@ -2,6 +2,8 @@
 // Gulf. A concept website by Zenith Dubai. Every room, price and date here is invented; the booking
 // engine works end to end and stops at a notice before anything would be reserved or charged.
 
+import { todayIn } from "./today";
+
 export type Lang = "en" | "ar";
 export type L = Record<Lang, string>;
 
@@ -212,10 +214,7 @@ export const addDays = (s: string, n: number) => {
   return iso(d);
 };
 export const nightsBetween = (a: string, b: string) => Math.round((parse(b).getTime() - parse(a).getTime()) / 86400000);
-export const todayIso = () => {
-  const n = new Date();
-  return iso(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())));
-};
+export const todayIso = () => todayIn();
 
 type Season = "peak" | "high" | "shoulder" | "summer";
 export function season(s: string): Season {

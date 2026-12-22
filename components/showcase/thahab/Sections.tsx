@@ -11,6 +11,7 @@ import { useQuery } from "../kit/query";
 import { sized } from "@/lib/showcase/media";
 import { ALT, DAY, FAQ, GRID, IMG, NIGHT_TEXT, ROOM_TEXT, TENTS, TRANSFER, aed, darkness, moon } from "@/lib/showcase/thahab";
 import { useThahab } from "./state";
+import { todayIn } from "@/lib/showcase/today";
 
 export function Hero() {
   const { t, lang } = useThahab();
@@ -137,7 +138,7 @@ function Moon({ phase, size = 26 }: { phase: number; size?: number }) {
 const noSub = () => () => {};
 export function Sky() {
   const { t, lang, open } = useThahab();
-  const today = useSyncExternalStore(noSub, () => new Date().toISOString().slice(0, 10), () => "");
+  const today = useSyncExternalStore(noSub, () => todayIn(), () => "");
   const [arrive, setArrive] = useState(-1);
   // a tent page sends you here with the tent and the number of nights
   const wantTent = useQuery("tent"), wantNights = Number(useQuery("nights"));

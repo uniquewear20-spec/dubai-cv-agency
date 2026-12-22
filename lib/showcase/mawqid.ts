@@ -2,6 +2,8 @@
 // A concept website by Zenith Dubai. The menu, prices, seats and availability are invented; the
 // reservation works end to end and stops at a notice before anything would be booked or charged.
 
+import { todayIn } from "./today";
+
 export type Lang = "en" | "ar";
 export type L = Record<Lang, string>;
 
@@ -130,7 +132,7 @@ export function addDays(s: string, n: number) {
   d.setDate(d.getDate() + n);
   return iso(d);
 }
-export const todayIso = () => iso(new Date());
+export const todayIso = () => todayIn();
 
 /** Tuesday to Saturday. Sunday and Monday are for private hire. */
 export const isOpenDay = (s: string) => [2, 3, 4, 5, 6].includes(parse(s).getDay());

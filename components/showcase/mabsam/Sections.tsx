@@ -11,6 +11,7 @@ import { useQuery } from "../kit/query";
 import { sized } from "@/lib/showcase/media";
 import { ALT, CARE, CLINIC, CONCERNS, DETAILS, FAQ, GRID, IMG, NERVES, SPANS, TIMES, TREATMENTS, shortlist, takenTimes } from "@/lib/showcase/mabsam";
 import { useMabsam } from "./state";
+import { todayIn } from "@/lib/showcase/today";
 
 export function Hero() {
   const { t, lang } = useMabsam();
@@ -227,7 +228,7 @@ const noSub = () => () => {};
 export function Visit() {
   const { t, lang, finder, open } = useMabsam();
   const asked = useQuery("tx");
-  const today = useSyncExternalStore(noSub, () => new Date().toISOString().slice(0, 10), () => "");
+  const today = useSyncExternalStore(noSub, () => todayIn(), () => "");
   const days = today
     ? Array.from({ length: 16 }, (_, i) => new Date(new Date(today + "T12:00:00Z").getTime() + (i + 1) * 864e5)).filter((d) => d.getUTCDay() !== 5)
     : [];

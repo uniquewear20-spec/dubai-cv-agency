@@ -10,6 +10,7 @@ import { Img } from "../kit/Img";
 import { sized } from "@/lib/showcase/media";
 import { ALT, CABIN, COLOURS, DETAILS, FAQ, FIGURES, GRID, IMG, OPTIONS, OWNING, ROADS, SHOWROOMS, TIMES, TRIMS, WHEELS, aed, priceOf, takenTimes, BASE_PRICE } from "@/lib/showcase/khayyal";
 import { useKhayyal } from "./state";
+import { todayIn } from "@/lib/showcase/today";
 
 export function Hero() {
   const { t, lang } = useKhayyal();
@@ -199,7 +200,7 @@ export function Story() {
 const noSub = () => () => {};
 function useDays() {
   // the next 14 days exist only in the browser (the page itself is prerendered)
-  const today = useSyncExternalStore(noSub, () => new Date().toISOString().slice(0, 10), () => "");
+  const today = useSyncExternalStore(noSub, () => todayIn(), () => "");
   if (!today) return [];
   const d0 = new Date(today + "T12:00:00Z");
   return Array.from({ length: 14 }, (_, i) => {

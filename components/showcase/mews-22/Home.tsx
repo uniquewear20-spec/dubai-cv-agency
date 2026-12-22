@@ -12,6 +12,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useReveal } from "../kit/hooks";
 import { Bar, Footer } from "./Chrome";
+import { todayIn } from "@/lib/showcase/today";
 
 const noSub = () => () => {};
 
@@ -390,13 +391,13 @@ const LABELS: EnquiryLabels = {
 };
 
 function Viewing() {
-  const today = useSyncExternalStore(noSub, () => new Date().toDateString(), () => "");
+  const today = useSyncExternalStore(noSub, () => todayIn("Europe/London"), () => "");
   const days = useMemo(() => {
     if (!today) return [];
-    const base = new Date(today);
+    const [y, m, dd] = today.split("-").map(Number);
     const out: Date[] = [];
     for (let k = 1; out.length < 10; k++) {
-      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + k);
+      const d = new Date(y, m - 1, dd + k);
       if (d.getDay() !== 0) out.push(d);
     }
     return out;
