@@ -213,6 +213,14 @@ export function Work() {
           ))}
         </div>
       </div>
+      <nav className="zl-work-days" aria-labelledby="zl-days-h">
+        <h3 id="zl-days-h">{lang === "ar" ? "كل مبنى مقطوع إلى نصفين، عبر يوم كامل" : "Each building cut in half, through a whole day"}</h3>
+        {PROJECTS.map((p) => (
+          <Link key={p.slug} href={`/showcase/zill/${p.slug}/`}>
+            {p.name[lang]}
+          </Link>
+        ))}
+      </nav>
       <ProjectSheet />
     </section>
   );

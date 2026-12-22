@@ -131,7 +131,7 @@ function Estimate({ onUse }: { onUse: (s: string) => void }) {
           <span>
             Area <output>{area} m²</output>
           </span>
-          <input type="range" min={40} max={800} step={10} value={area} onChange={(e) => setArea(Number(e.target.value))} />
+          <input type="range" min={40} max={800} step={10} value={area} aria-label="Area in square metres" onChange={(e) => setArea(Number(e.target.value))} />
         </label>
       </div>
       <div className="tt2-est-out" aria-live="polite">

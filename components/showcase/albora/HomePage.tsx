@@ -4,7 +4,7 @@
 // walk in. After that: the plan, a section of the hill that shows what you look over, and the other doors in the row.
 
 import Link from "next/link";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useId } from "react";
 import { ALT, GRID, HOMES, IMG, KINDS, eur, type Home } from "@/lib/showcase/albora";
 import { HILL, STORY, TREES, TX, clear, door, eye, horizonKm, type Door } from "@/lib/showcase/albora-doors";
 import { Img } from "../kit/Img";
@@ -27,7 +27,7 @@ const STUDS: [number, number][][] = [
 ];
 
 function Leaves({ d, open }: { d: Door; open?: boolean }) {
-  const id = `${d.arch}-${d.paint.slice(1)}`;
+  const id = useId().replace(/\W/g, "");
   return (
     <g className={open ? "al-leaves" : undefined}>
       <defs>

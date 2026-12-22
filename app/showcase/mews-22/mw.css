@@ -928,9 +928,18 @@
 @media (prefers-reduced-motion: reduce) { .mwp-card, .mwp-fold { transition: none; } }
 @media print {
   @page { size: A4 landscape; margin: 8mm; }
+  html:has(.mwp), html:has(.mwp) body { background: #fff !important; color-scheme: light !important; }
+  .mwp { background: #fff; }
   .mwp > *:not(main), .mwp-head, .mwp-stays, .mwp-road { display: none !important; }
-  .mwp-table { --k: 1; --w: 68mm; margin: 0; padding: 0; background: none; perspective: none; overflow: visible; }
-  .mwp-card { margin: 0; transform: none; }
-  .mwp-fold.f2, .mwp-fold.f3, .mwp-fold.f4 { transform: none; }
-  .mwp-p { box-shadow: none; border-right: 1px dashed #bbb; font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mwp-table { margin: 0 !important; padding: 0 !important; background: none; perspective: none; overflow: visible; }
+  .mwp-card { position: relative !important; width: 280mm !important; height: 192mm !important; margin: 0; aspect-ratio: auto; transform: none !important; break-inside: avoid; }
+  .mwp-fold.f2, .mwp-fold.f3, .mwp-fold.f4 { position: absolute !important; left: 70mm; top: 0; width: 210mm !important; height: 192mm !important; transform: none !important; }
+  .mwp-p { position: absolute !important; inset: 0 auto auto 0; width: 70mm !important; height: 192mm !important; margin: 0 !important; aspect-ratio: auto !important; padding: 7mm 6mm; box-shadow: none; border-right: 1px dashed #bbb; font-size: 8.6pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mwp-p h3 { font-size: 17pt; }
+  .mwp-1 { padding: 0; }
+  .mwp-1 > div { padding: 0 6mm 8mm; }
+  .mwp-1 h2 { font-size: 27pt; }
+  .mwp-1 strong { font-size: 15pt; }
+  .mwp-4 { border-right: 0; }
+  .mwp-plans { max-height: 150mm; }
 }

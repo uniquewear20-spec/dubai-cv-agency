@@ -57,7 +57,7 @@ export default function HouseBook() {
         </section>
         <Plans />
         <Light />
-        <div id="rooms"><Sheet /></div>
+        <Sheet />
         <Materials />
         <Schedule />
         <section className="veb-end">

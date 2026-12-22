@@ -4,7 +4,7 @@
 // across the open end. Used twice: as a preview where pointing at a stool shows the view from it,
 // and in the reservation, where it shows the night as it is booked and lets you move your party.
 
-import { type KeyboardEvent } from "react";
+import { type KeyboardEvent, useId } from "react";
 import { SEATS, ZONES, zoneOf, type Lang } from "@/lib/showcase/mawqid";
 
 const CX = 200,
@@ -37,7 +37,8 @@ export function SeatMap({
   onPick?: (seat: number) => void;
   label: string;
   compact?: boolean;
-}) {
+}) {  const glow = `mq-hearth${useId().replace(/\W/g, "")}`;
+
   const state = (s: number) => (mine.includes(s) ? "mine" : taken.includes(s) ? "taken" : "free");
   const word = (s: number) => {
     const st = state(s);
@@ -60,7 +61,7 @@ export function SeatMap({
       onPointerLeave={() => onHover?.(null)}
     >
       <defs>
-        <radialGradient id="mq-hearth-g" cx="0.5" cy="0.55" r="0.65">
+        <radialGradient id={glow} cx="0.5" cy="0.55" r="0.65">
           <stop offset="0" stopColor="#ffcf73" />
           <stop offset="0.35" stopColor="#ff7a2f" />
           <stop offset="0.75" stopColor="#a7321a" />
@@ -72,7 +73,7 @@ export function SeatMap({
         {lang === "ar" ? "منصة التقديم" : "the pass"}
       </text>
       <path className="mq-seatmap-counter" d={`M${CX - 95} 34V${CY}A95 95 0 0 0 ${CX + 95} ${CY}V34`} />
-      <rect className="mq-seatmap-hearth" x={CX - 46} y="70" width="92" height="150" rx="40" fill="url(#mq-hearth-g)" />
+      <rect className="mq-seatmap-hearth" x={CX - 46} y="70" width="92" height="150" rx="40" fill={`url(#${glow})`} />
       <g className="mq-seatmap-seats">
         {SEAT_POS.map((p, i) => {
           const s = i + 1;

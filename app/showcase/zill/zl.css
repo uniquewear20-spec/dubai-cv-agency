@@ -2154,3 +2154,7 @@ html.zl-locked body {
   .zlp-end { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .zlc-air path { animation: none; } }
+.zl-work-days { display: flex; flex-wrap: wrap; gap: 14px 34px; align-items: baseline; margin-top: clamp(30px, 4vw, 60px); }
+.zl-work-days h3 { flex-basis: 100%; margin: 0; font-weight: 640; font-size: 22px; }
+.zl-work-days a { font-size: 18px; text-underline-offset: 7px; text-decoration-thickness: 1px; padding-block: 6px; }
+.zl-work-days a:hover { text-decoration-thickness: 3px; }

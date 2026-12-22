@@ -835,3 +835,7 @@
   .alj-doc p { grid-column: 1; }
 }
 .alj { color-scheme: light; }
+.al-by { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; }
+.al-by h3 { flex-basis: 100%; margin-bottom: 8px; }
+.al-by a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rule); border-radius: 10px; font-weight: 600; text-decoration: none; }
+.al-by a:hover { border-color: var(--cobalt); color: var(--cobalt); }

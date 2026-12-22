@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { aed, AREAS, CARE, CAUSE, FAQ, FIRST, HOW_LONG, IMG, PHYSIOS, PRICES, RED_FLAGS, SPACES, TOOLS, TREATMENTS, VISITS, type AreaId, type PhysioId } from "@/lib/showcase/align";
 import { sized } from "@/lib/showcase/media";
+import { JOINTS } from "@/lib/showcase/align-joints";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useQuery } from "../kit/query";
@@ -248,6 +249,14 @@ export default function AlignHome() {
                 </li>
               ))}
             </ul>
+            <nav className="al-by" aria-labelledby="al-by-h">
+              <h3 id="al-by-h">How far does yours go?</h3>
+              {JOINTS.map((j) => (
+                <Link key={j.id} href={`/showcase/align/${j.id}/`}>
+                  {j.name}
+                </Link>
+              ))}
+            </nav>
           </div>
         </section>
         <section className="al-tools" aria-label="Tools of the trade">

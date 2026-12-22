@@ -3,7 +3,7 @@
 // The frame around House of Sadu, shared by the shop and its product pages: the woven band, the header with the bag, the bag itself and the payment notice.
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useId } from "react";
 import { aed, CODES, DELIVERY, GIFT_WRAP, PRODUCTS, type DeliveryId } from "@/lib/showcase/house-of-sadu";
 import { Img } from "../kit/Img";
 import { useBase } from "../kit/base";
@@ -22,17 +22,18 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
 
 /** A strip of Sadu weave: stepped triangles and diamonds in black, rust and cream. */
 export function Band({ className = "" }: { className?: string }) {
+  const id = `hs-weave${useId().replace(/\W/g, "")}`;
   return (
     <svg className={`hs-band ${className}`} viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden>
       <defs>
-        <pattern id="hs-weave" width="24" height="24" patternUnits="userSpaceOnUse">
+        <pattern id={id} width="24" height="24" patternUnits="userSpaceOnUse">
           <rect width="24" height="24" className="hs-w-a" />
           <path d="M0 24L6 16l6 8 6-8 6 8Z" className="hs-w-b" />
           <path d="M12 3l5 5-5 5-5-5Z" className="hs-w-c" />
           <path d="M0 0h24v2H0z" className="hs-w-c" />
         </pattern>
       </defs>
-      <rect width="240" height="24" fill="url(#hs-weave)" />
+      <rect width="240" height="24" fill={`url(#${id})`} />
     </svg>
   );
 }

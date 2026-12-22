@@ -4,6 +4,7 @@
 // under it), the menu, the booking drawer, the concept notice, the cursor and the footer.
 
 import Link from "next/link";
+import { useBase } from "../kit/base";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
@@ -196,9 +197,10 @@ function Notice({ onHome }: { onHome?: boolean }) {
 }
 
 function ConceptTag() {
+  const base = useBase("hayrat");
   const { t } = useHayrat();
   return (
-    <a className="hy-concept" href="#faq" title={t.conceptLine}>
+    <a className="hy-concept" href={`${base}#faq`} title={t.conceptLine}>
       <span className="hy-concept-dot" aria-hidden />
       {t.concept}
     </a>

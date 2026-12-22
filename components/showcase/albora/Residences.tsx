@@ -132,6 +132,9 @@ export function Residences() {
             </li>
           ))}
         </ul>
+        <Link href="/showcase/albora/a1/" className="al-lane-link">
+          {lang === "ar" ? "أو امشِ في الزقاق واطرق كل باب" : "Or walk up the lane and knock at every door"}
+        </Link>
       </div>
       <Drawer />
     </section>

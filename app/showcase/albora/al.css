@@ -2709,3 +2709,4 @@ html.al-locked {
   .ald-rooms { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .ald-lane li svg { transition: none; } }
+.al-lane-link { display: inline-block; margin-top: 18px; padding-block: 8px; font-weight: 600; text-underline-offset: 6px; }
