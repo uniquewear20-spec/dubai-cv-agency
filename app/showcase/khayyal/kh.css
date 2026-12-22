@@ -1195,7 +1195,7 @@ html.kh-locked body {
 .khv-end .kh-actions { justify-content: center; }
 .kh-spec-link { margin-top: 18px; }
 .kh:has(.khv-drive) .kh-concept { display: none; }
-.khv-open small { font-size: 14px; color: var(--muted); }
+.khv-open small { position: absolute; top: clamp(84px, 12svh, 112px); inset-inline: var(--pad); font-size: 14px; color: var(--ivory, #d9d2c4); opacity: 0.78; }
 @media (max-width: 860px) {
   .khv-open { padding-bottom: 34svh; }
   .khv-read { top: auto; bottom: 15svh; max-width: none; inset-inline-end: var(--pad); padding: 14px 16px; background: rgba(5, 6, 10, 0.74); }

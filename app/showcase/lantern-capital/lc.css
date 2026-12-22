@@ -689,6 +689,7 @@
 .lcv-chart { display: block; width: 100%; overflow: visible; }
 .lcv-chart text { font: 400 19px/1 var(--display); fill: var(--ink); }
 .lcv-chart .is-a { fill: var(--brass); }
+.lcv-chart text.is-a { fill: #86662a; }
 .lcv-lost { fill: #d9b45f; }
 .lcv-left { fill: var(--green); }
 .lcv-chart text:nth-of-type(2) { fill: var(--cream); }
@@ -750,3 +751,19 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .lc { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .lc-concept { font-size: 0; }
+  .lc-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.lc-hero { background-color: #3a3629; }
+
+/* The name and the button each keep to one line on a phone. */
+@media (max-width: 560px) {
+  .lc-bar { gap: 10px; }
+  .lc-logo { font-size: 19px; white-space: nowrap; }
+  .lc-bar .lc-btn { padding-inline: 12px; font-size: 13px; white-space: nowrap; }
+}

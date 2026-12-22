@@ -536,11 +536,12 @@ html.sh-locked body {
 }
 .sh-btn-sun,
 .sh-btn-solid {
+  background: var(--bronze-2);
   color: #fff;
 }
 .sh-btn-sun:hover,
 .sh-btn-solid:hover {
-  background: var(--bronze-2);
+  background: var(--glass-3);
 }
 .sh-logo {
   color: var(--bronze-soft);
@@ -688,7 +689,7 @@ html.sh-locked body {
   fill: var(--bronze-soft);
 }
 .sh-room.is-on rect {
-  fill: var(--bronze);
+  fill: var(--bronze-2);
 }
 .sh-room:focus-visible rect {
   stroke: var(--bronze-2);
@@ -1056,7 +1057,7 @@ html.sh-locked body {
 .shw-top.is-quiet h1 { opacity: 0; }
 .shw-card.is-high { bottom: auto; top: 26%; }
 @media (min-width: 901px) { .shw-stage .shw-stops { inset-inline-start: 320px; } }
-.shw-count { font: 400 clamp(28px, 3vw, 46px)/1.1 var(--serif); font-variant-numeric: tabular-nums; color: #c03d29; white-space: nowrap; }
+.shw-count { background: #fbf9f3; padding: 8px 18px 10px; font: 400 clamp(24px, 2.6vw, 40px)/1.1 var(--serif); font-variant-numeric: tabular-nums; color: #c03d29; white-space: nowrap; }
 .shw-card { position: absolute; inset-inline-start: var(--pad); bottom: 54px; display: flex; gap: 22px; align-items: stretch; max-width: min(620px, calc(100% - 2 * var(--pad))); background: var(--stone); animation: shw-in 0.5s var(--ease); }
 @keyframes shw-in { from { transform: translateY(14px); opacity: 0; } }
 .shw-card > div:last-child { padding: 24px 26px; }
@@ -1096,3 +1097,8 @@ html.sh-locked body {
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .sh { color-scheme: light; }
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.sh-hero { background-color: #2f6a72; }
+.sh-night { background-color: #0d2328; }
+.sh-view-stage { background-color: #3d7f86; }

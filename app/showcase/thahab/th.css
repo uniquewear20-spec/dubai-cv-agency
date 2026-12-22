@@ -1080,3 +1080,7 @@ html.th-locked body {
   .thp-inside ul { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 68vw; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .thp-inside li { scroll-snap-align: center; }
 }
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.th-hero,
+.th-arrive { background-color: #6a4526; }

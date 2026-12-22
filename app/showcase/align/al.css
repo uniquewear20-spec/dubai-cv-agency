@@ -541,6 +541,10 @@
   font-stretch: 78%;
   color: var(--black);
 }
+/* On the bare wall beside the lamp, not across it. */
+@media (min-width: 901px) {
+  .al-calm p { top: 36%; max-width: 22.5vw; font-size: clamp(28px, 2.9vw, 52px); line-height: 1.05; }
+}
 
 /* Team, prices, visit */
 .al-team {
@@ -842,3 +846,9 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .al { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .al-concept { font-size: 0; }
+  .al-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}

@@ -862,7 +862,7 @@
 .ssb-day small { font-size: 0.34em; }
 .ssb-day > p { max-width: 68ch; margin-top: 22px; opacity: 0.84; }
 .ssb-paddocks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.ssb-paddocks span { display: grid; align-content: space-between; height: 118px; padding: 12px 14px; background: #7d8a4d; font-size: 14.5px; transition: background 0.4s; }
+.ssb-paddocks span { display: grid; align-content: space-between; height: 118px; padding: 12px 14px; background: #66723c; font-size: 15px; transition: background 0.4s; }
 .ssb-paddocks b { font: 400 26px/1 var(--display); }
 .ssb-paddocks .is-used { background: #b88b56; color: #2c1a0f; }
 .ssb-ride { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 30px clamp(28px, 5vw, 90px); align-items: center; padding: clamp(70px, 8vw, 130px) var(--pad); }
@@ -900,3 +900,14 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .ss { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .ss-concept { font-size: 0; }
+  .ss-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.ss-hero { background-color: #6b4429; }
+.ss-around { background-color: #6b4429; }
+.ss-inside-main { background-color: #6b4429; }

@@ -1197,3 +1197,14 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .hs { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .hs-concept { font-size: 0; }
+  .hs-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+  .hsp .hs-concept { font-size: 12px; }
+  .hsp .hs-concept::after { content: none; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.hs-hero { background-color: #54402f; }

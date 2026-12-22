@@ -1101,3 +1101,11 @@
   .lgp .lg-concept { position: static; display: block; padding: 8px var(--pad); border-radius: 0; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .lgp-beam, .lgp-pan, .lgp-w { transform: none !important; opacity: 1 !important; transition: none !important; } }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .lg-concept { font-size: 0; }
+  .lg-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+  .lgp .lg-concept { font-size: 12px; }
+  .lgp .lg-concept::after { content: none; }
+}

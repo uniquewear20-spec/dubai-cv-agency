@@ -870,8 +870,8 @@ html.mq-locked body {
   position: absolute;
   inset-inline-end: var(--pad);
   bottom: 20px;
-  font-size: 13px;
-  color: var(--smoke);
+  font-size: 14px;
+  color: var(--ash);
 }
 
 /* to finish */
@@ -2036,3 +2036,14 @@ html.mq-locked body {
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .mq :is(input[type="checkbox"], input[type="radio"]) { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .mq-concept { font-size: 0; }
+  .mq-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+  .mq[dir="rtl"] .mq-concept::after { content: "موقع تجريبي"; }
+}
+/* On a phone the flames rise behind the facts: lighter words with a dark edge stay readable in the brightest moment. */
+@media (max-width: 900px) {
+  .mq-course-facts :is(dt, dd:not(.mq-course-heat)) { color: #f4efe6; font-size: 15px; text-shadow: 0 0 3px #1a0d08, 0 0 9px #1a0d08, 0 0 16px #1a0d08; }
+}

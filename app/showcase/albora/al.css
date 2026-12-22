@@ -1594,12 +1594,13 @@ html.al-locked {
   fill: var(--blue);
 }
 .al-site-label {
-  fill: #fff;
+  fill: #1c2847;
   font-family: var(--sans);
   font-size: 15px;
   letter-spacing: 0.1em;
 }
 .al-site-label-sea {
+  fill: #fff;
   font-family: var(--script);
   font-size: 26px;
   letter-spacing: 0;
@@ -2716,3 +2717,8 @@ html.al-locked {
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .al { color-scheme: light; }
+/* On a phone the small "Fictional village" mark sits in the corner; the caption stays clear of it. */
+@media (max-width: 700px) { .ald-out { bottom: 74px; } }
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.al-rif-frame { background-color: #5d6f84; }

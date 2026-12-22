@@ -603,7 +603,8 @@
 }
 .sh-shop-banner-copy p {
   margin-top: 16px;
-  color: var(--soft);
+  max-width: 22em;
+  color: var(--ink, #15110e);
 }
 .sh-products {
   display: grid;
@@ -968,3 +969,9 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .sh { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .sh-concept { font-size: 0; }
+  .sh-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}

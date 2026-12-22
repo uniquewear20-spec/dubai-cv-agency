@@ -940,3 +940,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .skp-room-img { animation: none; } }
 @media (min-width: 901px) { .skp .sk-concept { left: auto; right: 14px; bottom: auto; top: 79px; } }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .sk-concept { font-size: 0; }
+  .sk-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.sk-hero { background-color: #2c5a72; }
+.skp-plate { background-color: #9fc0d4; }

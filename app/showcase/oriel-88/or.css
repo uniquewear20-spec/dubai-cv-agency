@@ -688,6 +688,7 @@ html.or-locked body {
 .or-twilight,
 .or-aerial {
   position: relative;
+  background: #1c2430;
   margin-top: clamp(80px, 9vw, 140px);
 }
 .or-twilight img,

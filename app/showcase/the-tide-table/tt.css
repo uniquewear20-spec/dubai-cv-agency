@@ -1270,3 +1270,14 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .tt { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .tt-concept { font-size: 0; }
+  .tt-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+  .ttp .tt-concept { font-size: 12px; }
+  .ttp .tt-concept::after { content: none; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.tt-hero-img { background-color: #3f6a84; }

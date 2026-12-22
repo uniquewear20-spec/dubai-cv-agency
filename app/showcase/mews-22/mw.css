@@ -10,6 +10,7 @@
   --lilac: #8f78bf;
   --lilac-soft: #ebe5f5;
   --brass: #a3834b;
+  --brass-ink: #7a6031;
   --brick: #8e5a43;
   --rule: rgba(29, 32, 35, 0.14);
   --display: var(--mw-display), Georgia, serif;
@@ -344,7 +345,7 @@
 }
 .mw-room-size {
   margin: 6px 0 12px !important;
-  color: var(--brass);
+  color: var(--brass-ink);
   font-weight: 600;
 }
 .mw-fade {
@@ -504,7 +505,7 @@
 }
 .mw-stations dd {
   margin: 0;
-  color: var(--brass);
+  color: var(--brass-ink);
   font-weight: 600;
 }
 
@@ -946,3 +947,12 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .mw { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .mw-concept { font-size: 0; }
+  .mw-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}
+
+/* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
+.mwp-1 { background-color: #3b4046; }

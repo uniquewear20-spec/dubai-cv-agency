@@ -133,7 +133,7 @@ html.mb-locked body {
 .mb-btn-bronze,
 .mb-btn-sun,
 .mb-btn-solid {
-  background: var(--bronze);
+  background: var(--bronze-2);
   color: var(--ink);
 }
 .mb-btn-bronze:hover,
@@ -661,7 +661,7 @@ html.mb-locked body {
     color 0.2s;
 }
 .mb-chips label.is-on {
-  background: var(--bronze);
+  background: var(--bronze-2);
   border-color: var(--bronze);
   color: #fff;
 }
@@ -938,7 +938,7 @@ html.mb-locked body {
   color: var(--muted);
 }
 .mb-visit fieldset button[aria-pressed="true"] {
-  background: var(--bronze);
+  background: var(--bronze-2);
   border-color: var(--bronze);
   color: #fff;
 }
@@ -1078,7 +1078,13 @@ html.mb-locked body {
 .mbv-hear { flex-basis: 100%; display: grid; gap: 4px; margin-top: 12px; }
 .mbv-hear > span { min-height: 3.2em; max-width: 44ch; }
 .mbv-hear label { display: flex; align-items: center; gap: 14px; max-width: 320px; }
-.mbv-hear input { flex: 1; accent-color: var(--bronze); height: 28px; cursor: pointer; }
+.mbv-hear input { flex: 1; height: 28px; cursor: pointer; }
+/* Drawn here because browsers give a pale green slider a black rail. */
+.mbv-hear input { appearance: none; background: linear-gradient(to right, var(--bronze) var(--at, 50%), #cddad2 var(--at, 50%)) center / 100% 4px no-repeat; border-radius: 4px; }
+.mbv-hear input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--bronze); border: 0; }
+.mbv-hear input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--bronze); border: 0; }
+.mbv-hear input:focus-visible { outline: 2px solid var(--bronze); outline-offset: 4px; }
+.mb[dir="rtl"] .mbv-hear input { background-image: linear-gradient(to left, var(--bronze) var(--at, 50%), #cddad2 var(--at, 50%)); }
 .mbv-hear small { color: var(--muted); font-size: 14px; }
 .mbv-after { padding: clamp(60px, 9vw, 130px) var(--pad); background: #fff; }
 .mbv-after dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(24px, 4vw, 70px); margin-top: clamp(30px, 4vw, 56px); }
@@ -1109,3 +1115,6 @@ html.mb-locked body {
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .mb { color-scheme: light; }
+
+/* The footer is dark, so its logo is light. */
+.mb-footer .mb-logo-word { color: var(--stone); }

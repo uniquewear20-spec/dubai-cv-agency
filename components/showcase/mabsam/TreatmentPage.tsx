@@ -5,7 +5,7 @@
 // your hand and everything stops, on the page as in the chair.
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as PE } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE } from "react";
 import { TREATMENTS, type L } from "@/lib/showcase/mabsam";
 import { SOUND, VISITS, type Sound } from "@/lib/showcase/mabsam-visits";
 import { Shell } from "./Chrome";
@@ -136,7 +136,7 @@ function Visit({ id }: { id: string }) {
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden><path d="M7 12V6.2a1.4 1.4 0 0 1 2.8 0V11V4.2a1.4 1.4 0 0 1 2.8 0V11V5a1.4 1.4 0 0 1 2.8 0v7V7.6a1.4 1.4 0 0 1 2.8 0V15c0 4-2.4 6.6-6 6.6c-3.2 0-4.700-1.600-6-4.200L4.300 13.700a1.400 1.400 0 0 1 2.300-1.600L7 12.700Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
               {hand ? T.down[lang] : T.hand[lang]}
             </button>
-            <div className="mbv-hear"><strong>{T.sound[lang]}</strong><span>{SOUND[done ? "garden" : step.s][lang]}</span><label><span>{T.vol[lang]}</span><input type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => setVol(+e.target.value)} /></label><small>{T.lead[lang]}</small></div>
+            <div className="mbv-hear"><strong>{T.sound[lang]}</strong><span>{SOUND[done ? "garden" : step.s][lang]}</span><label><span>{T.vol[lang]}</span><input type="range" min={0} max={1} step={0.01} value={vol} style={{ "--at": `${vol * 100}%` } as CSSProperties} onChange={(e) => setVol(+e.target.value)} /></label><small>{T.lead[lang]}</small></div>
           </div>
         </div>
       </section>

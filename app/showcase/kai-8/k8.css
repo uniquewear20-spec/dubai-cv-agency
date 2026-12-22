@@ -376,6 +376,7 @@
   max-width: 26em;
   color: #5b4a36;
 }
+.k8-seq-head .k8-link { color: var(--ink, #1b1611); text-decoration-line: underline; }
 .k8-seq-now {
   text-align: right;
   font: 400 30px/1 var(--display);
@@ -1450,3 +1451,9 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .k8 input[type="checkbox"] { color-scheme: light; }
+
+/* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
+@media (max-width: 700px) {
+  .k8-concept { font-size: 0; }
+  .k8-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}

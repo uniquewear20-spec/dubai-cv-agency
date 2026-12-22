@@ -48,7 +48,7 @@ function Sun({ p }: { p: Plot }) {
         <label className="clv-hour">
           <strong>{hhmm(min)}</strong>
           <span>{shaded ? "The pool is in shade" : "The pool is in the sun"}</span>
-          <input type="range" min={0} max={1000} value={v} aria-label="Time of day" aria-valuetext={`${hhmm(min)}, ${shaded ? "the pool is in shade" : "the pool is in the sun"}`} onChange={(e) => setV(Number(e.target.value))} />
+          <input type="range" min={0} max={1000} value={v} style={{ "--at": `${v / 10}%` } as CSSProperties} aria-label="Time of day" aria-valuetext={`${hhmm(min)}, ${shaded ? "the pool is in shade" : "the pool is in the sun"}`} onChange={(e) => setV(Number(e.target.value))} />
         </label>
         <dl>
           <div><dt>Sunrise</dt><dd>{hhmm(d.up)}</dd></div>
