@@ -3,9 +3,11 @@
 // THAHAB: the page runs from gold to indigo like a day in the dunes. Hero, the day in seven
 // moments, tents, dining, the ridge, the night planner (real moon phases), after dark, getting here.
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
 import { sized } from "@/lib/showcase/media";
 import { ALT, DAY, FAQ, GRID, IMG, NIGHT_TEXT, ROOM_TEXT, TENTS, TRANSFER, aed, darkness, moon } from "@/lib/showcase/thahab";
 import { useThahab } from "./state";
@@ -61,8 +63,10 @@ export function Tents() {
       <div className="th-tent-list">
         {TENTS.map((x) => (
           <article key={x.id}>
-            <Img src={x.img} alt={ALT[x.id as "suite" | "family"][lang]} sizes="(max-width: 900px) 100vw, 50vw" widths={[700, 1100, 1500]} />
-            <h3>{x.name[lang]}</h3>
+            <Link href={`/showcase/thahab/${x.id}/`}>
+              <Img src={x.img} alt={ALT[x.id as "suite" | "family"][lang]} sizes="(max-width: 900px) 100vw, 50vw" widths={[700, 1100, 1500]} />
+              <h3>{x.name[lang]}</h3>
+            </Link>
             <p>{x.note[lang]}</p>
             <p className="th-tent-meta">
               {t.sleeps(x.sleeps)}. {t.count(x.count)}. <strong>{aed(x.price, lang)}</strong> {t.perNight}
@@ -135,8 +139,12 @@ export function Sky() {
   const { t, lang, open } = useThahab();
   const today = useSyncExternalStore(noSub, () => new Date().toISOString().slice(0, 10), () => "");
   const [arrive, setArrive] = useState(-1);
-  const [nights, setNights] = useState(3);
-  const [tent, setTent] = useState("suite");
+  // a tent page sends you here with the tent and the number of nights
+  const wantTent = useQuery("tent"), wantNights = Number(useQuery("nights"));
+  const [ownNights, setNights] = useState<number | null>(null);
+  const [ownTent, setTent] = useState<string | null>(null);
+  const nights = ownNights ?? (wantNights >= 2 && wantNights <= 5 ? wantNights : 3);
+  const tent = ownTent ?? TENTS.find((x) => x.id === wantTent)?.id ?? "suite";
   const [transfer, setTransfer] = useState("drive");
   const [tried, setTried] = useState(false);
   const days = today ? Array.from({ length: 42 }, (_, i) => new Date(new Date(today + "T12:00:00Z").getTime() + i * 864e5)) : [];

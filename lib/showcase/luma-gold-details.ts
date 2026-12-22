@@ -1,6 +1,6 @@
 // What LUMA GOLD's product pages add to the catalogue. Invented for the concept.
 import { zoom } from "@/components/showcase/kit/zoom";
-import { PIECES, RATES, type Piece } from "./luma-gold";
+import { RATES, type Piece } from "./luma-gold";
 
 export type More = { story: string; wear: string; rest: string; pairs: string[]; look: [number, number, number]; size?: "ring"; letters?: boolean };
 export const MORE: Record<string, More> = {

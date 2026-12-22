@@ -7,6 +7,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { MawqidProvider, useMawqid } from "./state";
+import { useBase } from "../kit/base";
 
 /** The counter from above: a horseshoe of fourteen stools around one ember. */
 export function Mark({ size = 34 }: { size?: number }) {
@@ -65,6 +66,7 @@ function LangSwitch() {
 }
 
 function TopBar() {
+  const base = useBase("mawqid");
   const { t, open } = useMawqid();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -75,19 +77,19 @@ function TopBar() {
   }, []);
   return (
     <header className={`mq-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="mq-bar-logo" aria-label="MAWQID">
+      <a href={`${base}#top`} className="mq-bar-logo" aria-label="MAWQID">
         <Logo small />
       </a>
       <nav className="mq-bar-nav" aria-label={t.menuLabel}>
         {NAV.filter((n) => n.id !== "reserve").map((n) => (
-          <a key={n.id} href={`#${n.id}`}>
+          <a key={n.id} href={`${base}#${n.id}`}>
             {t.nav[n.key]}
           </a>
         ))}
       </nav>
       <div className="mq-bar-end">
         <LangSwitch />
-        <a href="#reserve" className="mq-btn mq-btn-ember mq-bar-cta">
+        <a href={`${base}#reserve`} className="mq-btn mq-btn-ember mq-bar-cta">
           {t.nav.reserve}
         </a>
         <button type="button" className="mq-burger" aria-label={t.menuLabel} aria-expanded={false} onClick={() => open("menu")}>
@@ -100,6 +102,7 @@ function TopBar() {
 }
 
 function Menu() {
+  const base = useBase("mawqid");
   const { overlay, open, t } = useMawqid();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -114,7 +117,7 @@ function Menu() {
       </div>
       <nav className="mq-sheet-nav">
         {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`} onClick={() => open(null)}>
+          <a key={n.id} href={`${base}#${n.id}`} onClick={() => open(null)}>
             {t.nav[n.key]}
           </a>
         ))}
@@ -153,9 +156,10 @@ function Notice() {
 }
 
 function ConceptTag() {
+  const base = useBase("mawqid");
   const { t } = useMawqid();
   return (
-    <a className="mq-concept" href="#faq">
+    <a className="mq-concept" href={`${base}#faq`}>
       <span className="mq-concept-dot" aria-hidden />
       {t.concept}
     </a>
@@ -163,6 +167,7 @@ function ConceptTag() {
 }
 
 function Footer() {
+  const base = useBase("mawqid");
   const { t, lang } = useMawqid();
   return (
     <footer className="mq-footer">
@@ -172,7 +177,7 @@ function Footer() {
       </div>
       <nav className="mq-footer-nav" aria-label={lang === "ar" ? "روابط" : "Links"}>
         {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`}>
+          <a key={n.id} href={`${base}#${n.id}`}>
             {t.nav[n.key]}
           </a>
         ))}
@@ -186,10 +191,11 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("mawqid");
   const { lang, t } = useMawqid();
   return (
     <div className="mq" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#reserve" className="mq-skip">
+      <a href={`${base}#reserve`} className="mq-skip">
         {t.skip}
       </a>
       <TopBar />

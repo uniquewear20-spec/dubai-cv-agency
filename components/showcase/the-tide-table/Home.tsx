@@ -7,140 +7,26 @@
 // Requests stop at a concept notice. Built by Zenith Dubai as a concept website.
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { aed, AREAS, CATCH, COOK, DETAILS, FAQ, hhmm, IMG, MENU, serves, slots, sunsetDubai, type AreaId } from "@/lib/showcase/the-tide-table";
+import { cost, EMPTY, list, type Laid } from "@/lib/showcase/the-tide-table-menu";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useDialog, useReveal } from "../kit/hooks";
+import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
-import { AREAS, CATCH, COOK, DETAILS, FAQ, IMG, MENU, NAV, aed, hhmm, serves, slots, sunsetDubai, type AreaId } from "@/lib/showcase/the-tide-table";
+import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
 
 type Fish = { id: (typeof CATCH)[number]["id"]; kg: number; cook: (typeof COOK)[number]["id"] };
 
 const noSub = () => () => {};
+
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
 const useToday = () => useSyncExternalStore(noSub, () => dayKey(new Date()), () => "");
+
 const fromKey = (k: string) => {
   const [y, m, d] = k.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
-
-function Mark({ size = 30 }: { size?: number }) {
-  // A pier running out into three lines of water.
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="tt-mark">
-      <path d="M6 4v15M12 4v15M6 9h6M6 14h6" stroke="currentColor" strokeWidth="2" fill="none" />
-      <path d="M2 22c3-2 5-2 8 0s5 2 8 0 5-2 8 0 3 2 4 1M2 27c3-2 5-2 8 0s5 2 8 0 5-2 8 0 3 2 4 1" stroke="currentColor" strokeWidth="1.8" fill="none" className="tt-mark-sea" />
-    </svg>
-  );
-}
-
-function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`tt-rv ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-/** The bar carries a line of water that fills from left to right as you read down the page. */
-function Bar({ onMenu, sunset }: { onMenu: () => void; sunset: string }) {
-  const line = useRef<SVGPathElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const on = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        const p = max > 0 ? scrollY / max : 0;
-        line.current?.style.setProperty("stroke-dashoffset", String(1 - p));
-      });
-    };
-    on();
-    addEventListener("scroll", on, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      removeEventListener("scroll", on);
-    };
-  }, []);
-  return (
-    <header className="tt-bar">
-      <a href="#top" className="tt-logo" aria-label="The Tide Table, back to the top">
-        <Mark />
-        <span>The Tide Table</span>
-      </a>
-      <nav className="tt-nav" aria-label="Sections">
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`}>
-            {n.label}
-          </a>
-        ))}
-      </nav>
-      <a href="#book" className="tt-sun-pill">
-        <span>Sunset today</span>
-        <strong>{sunset || "…"}</strong>
-      </a>
-      <button type="button" className="tt-menu-btn" onClick={onMenu}>
-        Menu
-      </button>
-      <svg className="tt-tide" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 6 Q 25 0 50 6 T 100 6 T 150 6 T 200 6 T 250 6 T 300 6 T 350 6 T 400 6 T 450 6 T 500 6 T 550 6 T 600 6 T 650 6 T 700 6 T 750 6 T 800 6 T 850 6 T 900 6 T 950 6 T 1000 6" className="tt-tide-bg" pathLength={1} />
-        <path ref={line} d="M0 6 Q 25 0 50 6 T 100 6 T 150 6 T 200 6 T 250 6 T 300 6 T 350 6 T 400 6 T 450 6 T 500 6 T 550 6 T 600 6 T 650 6 T 700 6 T 750 6 T 800 6 T 850 6 T 900 6 T 950 6 T 1000 6" className="tt-tide-fg" pathLength={1} />
-      </svg>
-    </header>
-  );
-}
-
-function Sheet({ open, close }: { open: boolean; close: () => void }) {
-  const box = useDialog(open, close);
-  if (!open) return null;
-  return (
-    <div className="tt-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={box}>
-      <div className="tt-sheet-top">
-        <span className="tt-logo">
-          <Mark />
-          <span>The Tide Table</span>
-        </span>
-        <button type="button" className="tt-menu-btn" onClick={close} data-autofocus>
-          Close
-        </button>
-      </div>
-      <nav className="tt-sheet-nav">
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`} onClick={close}>
-            {n.label}
-          </a>
-        ))}
-      </nav>
-      <a href="/showcase/" className="tt-sheet-foot">
-        All concept websites
-      </a>
-    </div>
-  );
-}
-
-function Notice({ text, close }: { text: string | null; close: () => void }) {
-  const box = useDialog(text !== null, close);
-  if (text === null) return null;
-  return (
-    <div className="tt-modal" role="dialog" aria-modal="true" aria-labelledby="tt-notice-h">
-      <button type="button" className="tt-scrim" aria-label="Close" tabIndex={-1} onClick={close} />
-      <div className="tt-modal-box" ref={box}>
-        <Mark size={40} />
-        <h2 id="tt-notice-h">Your table would be on the pier</h2>
-        {text && <p className="tt-modal-sum">{text}</p>}
-        <p>The Tide Table is a concept website by Zenith Dubai. The restaurant is invented, so no table was booked and no fish was set aside. The sunset time was real.</p>
-        <div className="tt-modal-actions">
-          <button type="button" className="tt-btn" onClick={close} data-autofocus>
-            Back to the pier
-          </button>
-          <Link href="/" className="tt-btn tt-btn-line">
-            Want a website like this?
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function Hero({ sunset }: { sunset: number | null }) {
   return (
@@ -312,6 +198,9 @@ function Menu() {
             })}
           </ul>
           <p className="tt-small">Prices in AED, including VAT. Bread, olives and pickled lemon come to every table.</p>
+          <Link href="/showcase/the-tide-table/menu/" className="tt-menu-all">
+            Open the whole menu and lay your table
+          </Link>
         </div>
         <div className="tt-menu-photo" aria-live="polite">
           {shown && <Img key={shown.name} src={shown.img!} alt={shown.alt ?? shown.name} sizes="(min-width: 900px) 40vw, 90vw" widths={[480, 800, 1200]} className="tt-fade" />}
@@ -400,7 +289,10 @@ function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fi
   }, [today]);
   const [day, setDay] = useState(0);
   const [area, setArea] = useState<AreaId>("edge");
-  const [guests, setGuests] = useState(2);
+  // the table laid on the menu page comes along: its dishes, and the number of people it was laid for
+  const [laid, setLaid] = usePersist<Laid>("tt.table", EMPTY);
+  const guests = laid.guests;
+  const setGuests = (n: number) => setLaid((x) => ({ ...x, guests: n }));
   const [time, setTime] = useState<number | null>(null);
   const d = days[day];
   const sun = d ? sunsetDubai(d) : null;
@@ -409,7 +301,7 @@ function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fi
   const g = Math.min(guests, max);
   const chosen = time ?? times.find((x) => x.golden)?.t ?? null;
   const sp = fish ? CATCH.find((c) => c.id === fish.id) : null;
-  const summary = d && chosen !== null ? `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${hhmm(chosen)}, ${g} guest${g > 1 ? "s" : ""}, ${AREAS.find((a) => a.id === area)!.name.toLowerCase()}.${sp ? ` ${sp.name}, ${fish!.kg} kg, set aside.` : ""}` : "";
+  const summary = d && chosen !== null ? `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${hhmm(chosen)}, ${g} guest${g > 1 ? "s" : ""}, ${AREAS.find((a) => a.id === area)!.name.toLowerCase()}.${sp ? ` ${sp.name}, ${fish!.kg} kg, set aside.` : ""}${laid.dishes.length ? ` To start the table: ${list(laid)}.` : ""}` : "";
   return (
     <section id="book" className="tt-book" aria-labelledby="tt-book-h">
       <div className="tt-book-head">
@@ -490,6 +382,14 @@ function Book({ fish, setFish, onRequest }: { fish: Fish | null; setFish: (f: Fi
               <a href="#catch">Reserve a whole fish with the table</a>
             )}
           </div>
+          {laid.dishes.length > 0 && (
+            <p className="tt-laid">
+              <span>
+                <strong>Your table:</strong> {list(laid)}, {aed(cost(laid))}.
+              </span>
+              <Link href="/showcase/the-tide-table/menu/">Change it</Link>
+            </p>
+          )}
           <button type="button" className="tt-btn tt-btn-wide" disabled={!summary} onClick={() => onRequest(summary)}>
             Request this table
           </button>
@@ -573,28 +473,6 @@ function Faq() {
         ))}
       </div>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="tt-footer">
-      <span className="tt-logo">
-        <Mark />
-        <span>The Tide Table</span>
-      </span>
-      <nav aria-label="Footer">
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`}>
-            {n.label}
-          </a>
-        ))}
-      </nav>
-      <p className="tt-footer-note">The Tide Table is a fictional restaurant. The menu, prices, catch and photographs are illustrative and AI-generated for this concept; sunset times are calculated for Dubai.</p>
-      <p className="tt-footer-note">
-        <a href="/showcase/">Concept, design and build by Zenith Dubai</a>
-      </p>
-    </footer>
   );
 }
 

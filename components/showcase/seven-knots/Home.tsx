@@ -6,34 +6,13 @@
 // fits the charter, and the quote with fuel, extras and VAT. A Zenith Dubai concept.
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
+import { useState } from "react";
 import { sized } from "@/lib/showcase/media";
-import { BERTH, DETAILS, DOING, EXTRAS, FAQ, FREE_NM, IMG, KNOTS, NM_PER_UNIT, PACKAGES, STOPS, VAT, YACHTS, aed, type PackageId, type YachtId } from "@/lib/showcase/seven-knots";
-
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`sk-rv ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="sk-logo">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M12 2v20M2 12h20" stroke="currentColor" strokeWidth="1" opacity=".5" />
-        <path d="M12 4l2.4 8L12 20l-2.4-8z" fill="#2bb3b1" />
-      </svg>
-      SEVEN KNOTS
-    </span>
-  );
-}
+import { aed, BERTH, DETAILS, DOING, EXTRAS, FAQ, FREE_NM, IMG, KNOTS, NM_PER_UNIT, PACKAGES, STOPS, VAT, YACHTS, type PackageId, type YachtId } from "@/lib/showcase/seven-knots";
+import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
+import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
+import { Footer, Header, Reveal } from "./Chrome";
 
 const hm = (h: number) => {
   const m = Math.round(h * 60);
@@ -107,8 +86,12 @@ function Chart({ route, toggle }: { route: string[]; toggle: (id: string) => voi
 }
 
 function Planner() {
-  const [yacht, setYacht] = useState<YachtId>("lulu");
-  const [pkg, setPkg] = useState<PackageId>("day");
+  // a yacht page can send you here with the yacht and the charter already chosen
+  const wantYacht = useQuery("yacht"), wantPkg = useQuery("charter");
+  const [ownYacht, setYacht] = useState<YachtId | null>(null);
+  const [ownPkg, setPkg] = useState<PackageId | null>(null);
+  const yacht = ownYacht ?? YACHTS.find((x) => x.id === wantYacht)?.id ?? "lulu";
+  const pkg = ownPkg ?? PACKAGES.find((x) => x.id === wantPkg)?.id ?? "day";
   const [route, setRoute] = useState<string[]>(["sandbank", "reef"]);
   const [guests, setGuests] = useState(8);
   const [lunch, setLunch] = useState(true);
@@ -284,6 +267,7 @@ const LABELS: EnquiryLabels = {
 };
 
 const DO = ["Straight off the swim platform", "Lunch at anchor", "The jet ski", "Sunset from the flybridge"];
+
 const DETAIL = ["Rope coiled on teak", "The helm", "Fresh juice at ten", "Towels with your initials"];
 
 export default function SevenKnotsHome() {
@@ -292,20 +276,7 @@ export default function SevenKnotsHome() {
       <a href="#plan" className="sk-skip">
         Skip to the day planner
       </a>
-      <header className="sk-bar">
-        <a href="#top" aria-label="SEVEN KNOTS, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Charter">
-          <a href="#fleet">The yachts</a>
-          <a href="#plan">Plan your day</a>
-          <a href="#aboard">On board</a>
-          <a href="#night">Overnight</a>
-        </nav>
-        <a href="#plan" className="sk-btn sk-btn-small">
-          Get a quote
-        </a>
-      </header>
+      <Header />
       <a className="sk-concept" href="#faq">
         Concept website. SEVEN KNOTS is fictional.
       </a>
@@ -332,7 +303,7 @@ export default function SevenKnotsHome() {
                   <Img src={y.img} alt={y.alt} sizes="(min-width: 900px) 46vw, 100vw" widths={[800, 1200]} />
                 </div>
                 <h3>
-                  {y.name} <span>means {y.meaning}</span>
+                  <Link href={`/showcase/seven-knots/${y.id}/`}>{y.name}</Link> <span>means {y.meaning}</span>
                 </h3>
                 <p>{y.line}</p>
                 <dl>
@@ -359,6 +330,9 @@ export default function SevenKnotsHome() {
                     <dd>{aed(y.hour)} an hour</dd>
                   </div>
                 </dl>
+                <Link href={`/showcase/seven-knots/${y.id}/`} className="sk-yacht-more">
+                  Walk around {y.name}
+                </Link>
               </article>
             ))}
           </div>
@@ -441,13 +415,7 @@ export default function SevenKnotsHome() {
           </div>
         </section>
       </main>
-      <footer className="sk-footer">
-        <Logo />
-        <p className="sk-small">SEVEN KNOTS is a fictional charter company. The yachts, rates and chart are illustrative, and the photographs are AI-generated for this concept. The chart is not for navigation.</p>
-        <p className="sk-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

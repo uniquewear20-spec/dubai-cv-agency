@@ -76,7 +76,7 @@ function Body({ p }: { p: Product }) {
         <div className="mup-info">
           <Link href="/showcase/muskana/#shop" className="mup-back">{tx.back}</Link>
           <h1>{p.name[lang]}</h1>
-          <p className="mup-kind">{p.kind[lang]}{p.size !== "—" && (lang === "ar" ? `، ${p.size.replace(/ ml/, " مل").replace(/ g\b/, " غ")}` : `, ${p.size}`)}</p>
+          <p className="mup-kind">{p.kind[lang]}{p.size !== "—" && (lang === "ar" ? `، ${p.size.replace(/ ml/, " مل").replace(/ pieces/, " قطع").replace(/ g\b/, " غ")}` : `, ${p.size}`)}</p>
           <p className="mup-about">{m.about[lang]}</p>
           <p className="mup-price">{aed(p.price, lang)}</p>
           <button type="button" className="mu-btn mu-btn-sun" onClick={() => add(p.id)}>{tx.add}</button>

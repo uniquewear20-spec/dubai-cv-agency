@@ -6,34 +6,17 @@
 // counter. Holding seats ends at a concept notice. Built by Zenith Dubai as a concept website.
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { aed, DIET, FAQ, IMG, isOpen, NOTES, PRICE, SEATS, SEQUENCE, SITTINGS, taken, TEA, TOOLSET, type Sitting } from "@/lib/showcase/kai-8";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useDialog, useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
-import { DIET, FAQ, IMG, NAV, NOTES, PRICE, SEATS, SEQUENCE, SITTINGS, TEA, TOOLSET, aed, isOpen, taken, type Sitting } from "@/lib/showcase/kai-8";
+import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
 const noSub = () => () => {};
+
 const dayLabel = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-
-function Mark({ size = 26 }: { size?: number }) {
-  // The counter seen from above: an L of hinoki with one red seat.
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="k8-mark">
-      <path d="M5 21h17V6h5v20H5z" fill="currentColor" />
-      <circle cx="13" cy="15" r="2.6" className="k8-mark-dot" />
-    </svg>
-  );
-}
-
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`k8-rv ${className}`}>
-      {children}
-    </div>
-  );
-}
 
 /** Writes --p (0 to 1) on the element while it crosses the viewport. */
 function useScrollVar<T extends HTMLElement>() {
@@ -60,115 +43,6 @@ function useScrollVar<T extends HTMLElement>() {
     };
   }, []);
   return ref;
-}
-
-function Bar({ onMenu }: { onMenu: () => void }) {
-  const [active, setActive] = useState(-1);
-  const [solid, setSolid] = useState(false);
-  useEffect(() => {
-    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (es) => {
-        for (const e of es) if (e.isIntersecting) setActive(NAV.findIndex((n) => n.id === e.target.id));
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    const on = () => {
-      setSolid(scrollY > innerHeight * 0.7);
-      if (scrollY < innerHeight * 0.5) setActive(-1);
-    };
-    on();
-    addEventListener("scroll", on, { passive: true });
-    return () => {
-      io.disconnect();
-      removeEventListener("scroll", on);
-    };
-  }, []);
-  return (
-    <header className={`k8-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="k8-logo" aria-label="KAI 8, back to the top">
-        <Mark />
-        <span>KAI 8</span>
-      </a>
-      <nav className="k8-seatnav" aria-label="Chapters">
-        <ol>
-          {NAV.map((n, i) => (
-            <li key={n.id}>
-              <a href={`#${n.id}`} aria-current={i === active ? "true" : undefined} className={i <= active ? "is-past" : undefined}>
-                <span className="k8-dot" aria-hidden />
-                <span className="k8-tip">{n.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        <span className="k8-seatnav-now" aria-hidden>
-          {active >= 0 ? NAV[active].label : "Eight seats"}
-        </span>
-      </nav>
-      <a href="#seats" className="k8-btn k8-btn-bar">
-        Reserve
-      </a>
-      <button type="button" className="k8-menu-btn" onClick={onMenu}>
-        Menu
-      </button>
-    </header>
-  );
-}
-
-function Sheet({ open, close }: { open: boolean; close: () => void }) {
-  const box = useDialog(open, close);
-  if (!open) return null;
-  return (
-    <div className="k8-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={box}>
-      <div className="k8-sheet-top">
-        <span className="k8-logo">
-          <Mark />
-          <span>KAI 8</span>
-        </span>
-        <button type="button" className="k8-menu-btn" onClick={close} data-autofocus>
-          Close
-        </button>
-      </div>
-      <ol className="k8-sheet-nav">
-        {NAV.map((n, i) => (
-          <li key={n.id}>
-            <a href={`#${n.id}`} onClick={close}>
-              <span className="k8-sheet-n">{i + 1}</span>
-              {n.label}
-            </a>
-          </li>
-        ))}
-      </ol>
-      <a href="/showcase/" className="k8-sheet-foot">
-        All concept websites
-      </a>
-    </div>
-  );
-}
-
-function Notice({ open, close, summary }: { open: boolean; close: () => void; summary: string }) {
-  const box = useDialog(open, close);
-  if (!open) return null;
-  return (
-    <div className="k8-modal" role="dialog" aria-modal="true" aria-labelledby="k8-notice-h">
-      <button type="button" className="k8-scrim" aria-label="Close" tabIndex={-1} onClick={close} />
-      <div className="k8-modal-box" ref={box}>
-        <Mark size={36} />
-        <h2 id="k8-notice-h">Your seats would be held now</h2>
-        {summary && <p className="k8-modal-sum">{summary}</p>}
-        <p>KAI 8 is a concept website by Zenith Dubai. The counter is invented, so nothing was booked and no card was asked for.</p>
-        <div className="k8-modal-actions">
-          <button type="button" className="k8-btn" onClick={close} data-autofocus>
-            Back to the counter
-          </button>
-          <Link href="/" className="k8-btn k8-btn-line">
-            Want a website like this?
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function Hero() {
@@ -300,7 +174,12 @@ function Sequence() {
         <div className="k8-seq-stage">
           <div className="k8-seq-head">
             <h2 id="k8-seq-h">The sequence</h2>
-            <p>A typical winter evening. It changes with the market, never with the guest.</p>
+            <p>
+              A typical winter evening. It changes with the market, never with the guest.{" "}
+              <Link href="/showcase/kai-8/season/" className="k8-link">
+                See every month
+              </Link>
+            </p>
             <p className="k8-seq-now" aria-live="polite">
               <span>
                 Course {now + 1} of {SEQUENCE.length}
@@ -658,31 +537,6 @@ function Faq() {
         ))}
       </div>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="k8-footer">
-      <div className="k8-footer-top">
-        <span className="k8-logo">
-          <Mark />
-          <span>KAI 8</span>
-        </span>
-        <p>Eight seats, one counter, two sittings a night.</p>
-      </div>
-      <nav aria-label="Footer">
-        {NAV.map((n) => (
-          <a key={n.id} href={`#${n.id}`}>
-            {n.label}
-          </a>
-        ))}
-      </nav>
-      <p className="k8-footer-note">KAI 8 is a fictional restaurant. The menu, prices, address and photographs are illustrative and AI-generated for this concept.</p>
-      <p className="k8-footer-note">
-        <a href="/showcase/">Concept, design and build by Zenith Dubai</a>
-      </p>
-    </footer>
   );
 }
 

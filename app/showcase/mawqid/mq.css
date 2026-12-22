@@ -1967,3 +1967,68 @@ html.mq-locked body {
     transform: none;
   }
 }
+
+/* ── The whole counter ─────────────────────────────────────────────────── */
+.mqp-top { position: relative; display: grid; align-items: end; min-height: min(92svh, 900px); color: var(--ash); overflow: hidden; }
+.mqp-top > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mqp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--soot-2) 4%, rgba(29, 23, 19, 0.12) 66%, rgba(29, 23, 19, 0.5)); }
+.mqp-top > div { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px clamp(28px, 6vw, 110px); align-items: end; padding: 140px var(--pad) 54px; }
+.mqp-top h1 { font: 800 clamp(70px, 12.5vw, 210px)/0.82 var(--display); letter-spacing: -0.01em; }
+.mq[dir="rtl"] .mqp-top h1 { font-size: clamp(56px, 9vw, 150px); line-height: 1.15; }
+.mqp-top p { max-width: 44ch; font-size: 18px; }
+.mqp-build { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(28px, 5vw, 90px); align-items: start; padding: clamp(50px, 6vw, 100px) var(--pad); background: var(--ash); }
+.mqp-stage { position: sticky; top: 96px; }
+.mqp-map { display: block; width: 100%; height: auto; overflow: visible; }
+.mqp-stage p { margin-top: 8px; text-align: center; color: var(--muted); }
+.mqp-place { cursor: pointer; outline: none; }
+.mqp-place circle { fill: none; stroke: rgba(91, 63, 44, 0.4); stroke-width: 2; }
+.mqp-place rect { fill: transparent; stroke: rgba(91, 63, 44, 0.32); stroke-dasharray: 3 4; }
+.mqp-place text { fill: rgba(36, 28, 23, 0.62); font: 400 14px/1 var(--text); }
+.mqp-place.is-set circle { fill: var(--oak); stroke: var(--oak); }
+.mqp-place.is-set rect { fill: #fffdf8; stroke: rgba(36, 28, 23, 0.22); stroke-dasharray: none; filter: drop-shadow(0 3px 4px rgba(36, 28, 23, 0.22)); }
+.mqp-place.is-set text { fill: var(--ink); font-weight: 500; font-size: 17px; }
+.mqp-place:hover rect, .mqp-place:focus-visible rect { stroke: var(--ember); stroke-width: 2; }
+.mqp-place.is-picked rect { fill: var(--ember); stroke: var(--ember); }
+.mqp-controls { display: grid; gap: 30px; }
+.mqp-controls fieldset { margin: 0; padding: 0; border: 0; }
+.mqp-controls legend, .mqp-names strong { padding: 0; margin-bottom: 12px; font: 700 25px/1 var(--display); }
+.mqp-names { display: grid; }
+.mqp-names span { margin-bottom: 10px; color: var(--muted); font-size: 14.5px; }
+.mqp-names textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: repeating-linear-gradient(transparent 0 29px, rgba(36, 28, 23, 0.13) 29px 30px), #fffdf8; background-attachment: local; background-position: 0 14px; font-size: 17px; line-height: 30px; resize: vertical; }
+.mqp-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.mqp-days button { min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 15px; }
+.mqp-days button:hover { border-color: var(--ink); }
+.mqp-days button[aria-pressed="true"] { background: var(--soot); border-color: var(--soot); color: var(--ash); }
+.mqp-hint { margin-top: 12px; color: var(--muted); }
+.mqp-extra { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.mqp-extra input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ember-2); }
+.mqp-extra span { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.mqp-extra strong { display: block; color: var(--ink); font-size: 17px; font-weight: 500; }
+.mqp-extra em { font-style: normal; text-align: end; font-weight: 500; }
+.mqp-extra small { display: block; color: var(--muted); font-size: 13px; font-weight: 330; }
+.mqp-run { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 60px clamp(28px, 6vw, 110px); align-items: start; padding: clamp(70px, 8vw, 130px) var(--pad); background: var(--soot-2); color: var(--ash); }
+.mqp-run h2 { font: 800 clamp(44px, 5.4vw, 86px)/0.92 var(--display); }
+.mq[dir="rtl"] .mqp-run h2 { line-height: 1.25; }
+.mqp-run ol { margin-top: 34px; padding: 0; list-style: none; }
+.mqp-run li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; padding: 0 0 26px; position: relative; }
+.mqp-run li::before { content: ""; position: absolute; inset-inline-start: 76px; top: 9px; bottom: -9px; width: 2px; background: linear-gradient(var(--fire), rgba(255, 106, 43, 0.12)); }
+.mqp-run li:last-child::before { bottom: 30px; }
+.mqp-run time { font: 400 16px/1.6 var(--mono); color: var(--flame); }
+.mqp-run li strong { font: 700 24px/1.15 var(--display); }
+.mqp-run li p { margin-top: 5px; color: rgba(227, 222, 214, 0.78); max-width: 52ch; }
+.mqp-ask { position: sticky; top: 96px; }
+.mqp-date { margin-top: 12px !important; font-size: 18px; }
+.mqp-ask dl { margin: 22px 0 18px; }
+.mqp-ask dl div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--line-d); }
+.mqp-ask dd { white-space: nowrap; }
+.mqp-ask .is-total { border-color: var(--ember); color: var(--flame); font: 700 27px/1.2 var(--display); }
+.mqp-ask > p { color: rgba(227, 222, 214, 0.78); }
+.mqp-ask .mq-form { margin-top: 26px; }
+.mqp-back { padding: 34px var(--pad); background: var(--soot); color: var(--ash); text-align: center; }
+.mq-private-build { justify-self: start; }
+@media (max-width: 900px) {
+  .mqp-top > div, .mqp-build, .mqp-run { grid-template-columns: minmax(0, 1fr); }
+  .mqp-top h1 { font-size: 23vw; }
+  .mqp-stage, .mqp-ask { position: static; }
+  .mqp-stage { margin-inline: -8px; }
+}

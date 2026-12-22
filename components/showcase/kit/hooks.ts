@@ -2,7 +2,7 @@
 
 // Shared by the concept sites: small hooks every site needs.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Adds .is-in once the element scrolls into view (once). Reduced motion shows it at once. */
 export function useReveal<T extends HTMLElement>(margin = "-12% 0px") {
@@ -35,28 +35,32 @@ export function useReveal<T extends HTMLElement>(margin = "-12% 0px") {
   return ref;
 }
 
-/** useState that survives a reload. Reads after mount so server and client render the same. */
+/** useState that survives a reload. Reads after mount so server and client render the same, and writes only when it is set. */
 export function usePersist<T>(key: string, initial: T) {
   const [v, setV] = useState<T>(initial);
-  const loaded = useRef(false);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after the page has hydrated
       if (raw) setV(JSON.parse(raw) as T);
     } catch {
       /* storage can be blocked; the default is fine */
     }
-    loaded.current = true;
   }, [key]);
-  useEffect(() => {
-    if (!loaded.current) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(v));
-    } catch {
-      /* ignore */
-    }
-  }, [key, v]);
-  return [v, setV] as const;
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) =>
+      setV((prev) => {
+        const n = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+        try {
+          localStorage.setItem(key, JSON.stringify(n));
+        } catch {
+          /* ignore */
+        }
+        return n;
+      }),
+    [key],
+  );
+  return [v, set] as const;
 }
 
 /** Closes on Escape and moves focus into the box when `open` turns true. */

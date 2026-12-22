@@ -2,6 +2,7 @@
 
 // MAWQID's sections around the two signatures (the fire menu and the reservation).
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   BOX_PRICE,
@@ -291,6 +292,9 @@ export function Private() {
         <p className="mq-private-from">
           {t.privateFrom} <strong>{money(PRIVATE_FROM, lang)}</strong>
         </p>
+        <Link href="/showcase/mawqid/private/" className="mq-btn mq-btn-ember mq-private-build">
+          {lang === "ar" ? "رتّب أمسيتك" : "Lay out your evening"}
+        </Link>
         <h3>{t.enquiryTitle}</h3>
         <EnquiryForm site="mawqid" lang={lang} labels={t.form} prefix="mq" interestOptions={t.interests} />
       </div>
