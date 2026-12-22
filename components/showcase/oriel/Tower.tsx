@@ -4,6 +4,7 @@
 // choose one (or use the arrow keys) to see its homes and the view from that height. The view is
 // one panoramic photograph, framed lower and closer for the canal floors and wider for the crown.
 
+import Link from "next/link";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Img } from "../kit/Img";
 import { AMENITY_FLOORS, ALT, COLLECTIONS, FLOORS, IMG, collectionOf, fmtAED, heightOf, unitsOn } from "@/lib/showcase/oriel";
@@ -153,6 +154,11 @@ export function Tower() {
             <>
               <h3>{t.homesOn}</h3>
               {c && <p className="or-col-note">{c.note[lang]}</p>}
+              {c && (
+                <Link href={`/showcase/oriel-88/${c.id}/`} className="or-col-more">
+                  {lang === "ar" ? `المخططات والتكاليف: ${c.name.ar}` : `Plans and costs: ${c.name.en}`}
+                </Link>
+              )}
               <ul className="or-units">
                 {units.map((u) => (
                   <li key={u.code} className={`is-${u.status}`}>

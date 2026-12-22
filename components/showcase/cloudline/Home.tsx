@@ -6,30 +6,12 @@
 // photographs, an availability table and a viewing request. Built by Zenith Dubai as a concept.
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { aed, AROUND, FAQ, IMG, MATERIAL_TEXT, MATERIALS, PLOTS, ROOMS_LIST, SECTIONS, SPECS, statusLabel, type Plot, type Room } from "@/lib/showcase/cloudline";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal, useScrolledPast } from "../kit/hooks";
 import { Img } from "../kit/Img";
-import { AROUND, FAQ, IMG, MATERIALS, MATERIAL_TEXT, PLOTS, ROOMS_LIST, SECTIONS, SPECS, aed, statusLabel, type Plot, type Room } from "@/lib/showcase/cloudline";
-
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`cl-rv ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-function Mark({ size = 28 }: { size?: number }) {
-  // A ridge with a line of cloud below it.
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="cl-mark">
-      <path d="M3 19l8-10 5 6 4-4 9 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M3 25h26" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" />
-    </svg>
-  );
-}
+import { useQuery } from "../kit/query";
+import { Bar, Footer, Reveal } from "./Chrome";
 
 /** The altimeter: one tick per section, a reading that falls from the summit as you scroll down. */
 function Altimeter() {
@@ -77,22 +59,6 @@ function Altimeter() {
         ))}
       </ol>
     </nav>
-  );
-}
-
-function Bar() {
-  const solid = useScrolledPast(0.85);
-  return (
-    <header className={`cl-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="cl-logo" aria-label="CLOUDLINE, back to the top">
-        <Mark />
-        <span>CLOUDLINE</span>
-      </a>
-      <p className="cl-bar-where">Jebel Jais, Ras Al Khaimah</p>
-      <a href="#viewing" className="cl-btn cl-btn-small">
-        Book a viewing
-      </a>
-    </header>
   );
 }
 
@@ -175,6 +141,9 @@ function Ridge({ plot, setPlot, onView }: { plot: Plot; setPlot: (p: Plot) => vo
             </div>
           </dl>
           <p className="cl-plot-price">{plot.status === "sold" ? "Sold" : aed(plot.price)}</p>
+          <Link href={`/showcase/cloudline/${plot.id.toLowerCase()}/`} className="cl-plot-page">
+            Walk around {plot.name}
+          </Link>
           <button type="button" className="cl-btn cl-btn-wide" disabled={plot.status === "sold"} onClick={() => onView(plot)}>
             {plot.status === "sold" ? "No longer available" : plot.status === "reserved" ? "Join the waiting list" : `Book a viewing of plot ${plot.id}`}
           </button>
@@ -380,6 +349,9 @@ function Availability({ onPick }: { onPick: (p: Plot) => void }) {
                   <button type="button" className="cl-row-btn" onClick={() => onPick(p)}>
                     {p.id}, {p.name}
                   </button>
+                  <Link href={`/showcase/cloudline/${p.id.toLowerCase()}/`} className="cl-row-page">
+                    See the villa
+                  </Link>
                 </th>
                 <td>{p.elevation.toLocaleString("en-US")} m</td>
                 <td>{p.plot.toLocaleString("en-US")} m²</td>
@@ -451,7 +423,10 @@ function Faq() {
 }
 
 export default function CloudlineHome() {
-  const [plot, setPlot] = useState<Plot>(PLOTS[0]);
+  // a villa page sends you to the viewing form with its plot already chosen
+  const want = useQuery("plot");
+  const [own, setPlot] = useState<Plot | null>(null);
+  const plot = own ?? PLOTS.find((p) => p.id === want) ?? PLOTS[0];
   const viewing = useRef<HTMLDivElement>(null);
   const goView = (p: Plot) => {
     setPlot(p);
@@ -485,17 +460,7 @@ export default function CloudlineHome() {
         <Viewing plot={plot} />
         <Faq />
       </main>
-      <footer className="cl-footer">
-        <span className="cl-logo">
-          <Mark />
-          <span>CLOUDLINE</span>
-        </span>
-        <p>Five villas on a ridge of Jebel Jais, Ras Al Khaimah.</p>
-        <p className="cl-small">CLOUDLINE is a fictional development. Villas, plots, prices, availability and photographs are illustrative and AI-generated for this concept.</p>
-        <p className="cl-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

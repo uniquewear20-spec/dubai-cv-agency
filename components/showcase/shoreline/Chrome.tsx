@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { ShoreProvider, useShore } from "./state";
+import { useBase } from "../kit/base";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -41,6 +42,7 @@ function LangSwitch() {
 }
 
 function Bar() {
+  const base = useBase("shoreline-9");
   const { t, open } = useShore();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -51,12 +53,12 @@ function Bar() {
   }, []);
   return (
     <header className={`sh-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="sh-bar-logo" aria-label="SHORELINE NO. 9">
+      <a href={`${base}#top`} className="sh-bar-logo" aria-label="SHORELINE NO. 9">
         <Logo />
       </a>
       <nav className="sh-bar-nav" aria-label={t.menu}>
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -71,6 +73,7 @@ function Bar() {
 }
 
 function Menu() {
+  const base = useBase("shoreline-9");
   const { overlay, open, t } = useShore();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -85,7 +88,7 @@ function Menu() {
       </div>
       <nav className="sh-sheet-nav">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`} onClick={() => open(null)}>
+          <a key={n} href={`${base}#${n}`} onClick={() => open(null)}>
             {t.nav[n]}
           </a>
         ))}
@@ -124,6 +127,7 @@ function Notice() {
 }
 
 function Footer() {
+  const base = useBase("shoreline-9");
   const { t } = useShore();
   return (
     <footer className="sh-footer">
@@ -131,7 +135,7 @@ function Footer() {
       <p className="sh-footer-tag">{t.tagline}</p>
       <nav className="sh-footer-nav" aria-label="SHORELINE NO. 9">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -145,16 +149,17 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("shoreline-9");
   const { lang, t } = useShore();
   return (
     <div className="sh" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#plan" className="sh-skip">
+      <a href={`${base}#plan`} className="sh-skip">
         {t.skip}
       </a>
       <Bar />
       <Menu />
       <Notice />
-      <a className="sh-concept" href="#faq" aria-label={t.concept}>
+      <a className="sh-concept" href={`${base}#faq`} aria-label={t.concept}>
         <Mark size={14} />
         <span className="sh-concept-long">{t.concept}</span>
         <span className="sh-concept-short" aria-hidden>

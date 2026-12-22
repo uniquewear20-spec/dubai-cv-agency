@@ -4,6 +4,7 @@
 // type, bedrooms and availability. A home opens a drawer with its sizes, view, an illustrative
 // price and a plan drawn from its numbers, and can be carried into the call booking.
 
+import Link from "next/link";
 import { useState } from "react";
 import { HOMES, KINDS, eur, type Home, type Kind } from "@/lib/showcase/albora";
 import { useDialog } from "../kit/hooks";
@@ -138,7 +139,7 @@ export function Residences() {
 }
 
 /** A plan drawn from the home's numbers: living and kitchen, a run of bedrooms, the outside. */
-function Plan({ h }: { h: Home }) {
+export function Plan({ h }: { h: Home }) {
   const { t } = useAlbora();
   const W = 320;
   const H = 210;
@@ -245,6 +246,9 @@ function Drawer() {
         <button type="button" className="al-btn al-btn-bloom" onClick={call}>
           {t.callAbout(h.code)}
         </button>
+        <Link href={`/showcase/albora/${h.code.toLowerCase()}/`} className="al-door-link" onClick={() => open(null)}>
+          {lang === "ar" ? `اذهب إلى باب ${h.code}` : `Go to the door of ${h.code}`}
+        </Link>
       </div>
     </div>
   );

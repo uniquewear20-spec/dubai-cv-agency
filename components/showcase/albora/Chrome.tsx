@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useDialog } from "../kit/hooks";
 import { UI } from "@/lib/showcase/albora";
 import { AlboraProvider, useAlbora } from "./state";
+import { useBase } from "../kit/base";
 
 export function Mark({ size = 28 }: { size?: number }) {
   // a village doorway: an arch over the waterline
@@ -41,6 +42,7 @@ export function Ring({ text, id, children, size = 120 }: { text: string; id: str
 }
 
 const NAV = ["village", "coast", "homes", "living", "gallery", "call"] as const;
+
 const HREF: Record<(typeof NAV)[number], string> = {
   village: "#village",
   coast: "#coast",
@@ -60,6 +62,7 @@ function LangSwitch() {
 }
 
 function Top() {
+  const base = useBase("albora");
   const { t, open } = useAlbora();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -70,19 +73,19 @@ function Top() {
   }, []);
   return (
     <header className={`al-top al-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="al-badge" aria-label={`${t.name}, ${t.backTop}`}>
+      <a href={`${base}#top`} className="al-badge" aria-label={`${t.name}, ${t.backTop}`}>
         <Ring text={UI.en.ring} id="al-badge-ring" size={92}>
           <Mark size={30} />
         </Ring>
       </a>
       <nav className="al-top-nav" aria-label={t.menu}>
-        <a href="#residences" className="al-pill">
+        <a href={`${base}#residences`} className="al-pill">
           {t.selectHome}
         </a>
-        <a href="#call" className="al-top-link">
+        <a href={`${base}#call`} className="al-top-link">
           {t.bookCall}
         </a>
-        <a href="#contact" className="al-top-link">
+        <a href={`${base}#contact`} className="al-top-link">
           {t.contact}
         </a>
         <LangSwitch />
@@ -112,6 +115,7 @@ function Rail() {
 }
 
 function Menu() {
+  const base = useBase("albora");
   const { overlay, open, t } = useAlbora();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -129,11 +133,11 @@ function Menu() {
       </div>
       <nav className="al-sheet-nav">
         {NAV.map((n) => (
-          <a key={n} href={HREF[n]} onClick={() => open(null)}>
+          <a key={n} href={base + HREF[n]} onClick={() => open(null)}>
             {t.nav[n]}
           </a>
         ))}
-        <a href="#contact" onClick={() => open(null)}>
+        <a href={`${base}#contact`} onClick={() => open(null)}>
           {t.contact}
         </a>
       </nav>
@@ -171,6 +175,7 @@ function Notice() {
 }
 
 function Footer() {
+  const base = useBase("albora");
   const { t } = useAlbora();
   return (
     <footer className="al-footer">
@@ -180,11 +185,11 @@ function Footer() {
       <p className="al-footer-line">{t.footerLine}</p>
       <nav className="al-footer-nav" aria-label={t.name}>
         {NAV.map((n) => (
-          <a key={n} href={HREF[n]}>
+          <a key={n} href={base + HREF[n]}>
             {t.nav[n]}
           </a>
         ))}
-        <a href="#faq">{t.faqTitle}</a>
+        <a href={`${base}#faq`}>{t.faqTitle}</a>
       </nav>
       <p className="al-footer-note">{t.footer}</p>
       <p className="al-footer-note">
@@ -195,17 +200,18 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("albora");
   const { lang, t } = useAlbora();
   return (
     <div className="al" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#residences" className="al-skip">
+      <a href={`${base}#residences`} className="al-skip">
         {t.skip}
       </a>
       <Top />
       <Rail />
       <Menu />
       <Notice />
-      <a className="al-concept" href="#faq" aria-label={t.concept}>
+      <a className="al-concept" href={`${base}#faq`} aria-label={t.concept}>
         <Mark size={14} />
         <span className="al-concept-long">{t.concept}</span>
         <span className="al-concept-short" aria-hidden>

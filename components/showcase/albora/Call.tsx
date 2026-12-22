@@ -7,6 +7,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { FAQ, HOMES } from "@/lib/showcase/albora";
 import { EnquiryForm } from "../kit/EnquiryForm";
+import { useQuery } from "../kit/query";
 import { useAlbora } from "./state";
 
 const SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00"];
@@ -30,7 +31,12 @@ function days(key: string) {
 const taken = (day: Date, slot: string) => (day.getDate() * 7 + SLOTS.indexOf(slot) * 5) % 4 === 0;
 
 export function Call() {
-  const { t, lang, about, setAbout, open } = useAlbora();
+  const { t, lang, about: chosenHome, setAbout: setChosen, open } = useAlbora();
+  // a home's own page sends you here with its code
+  const want = useQuery("home");
+  const [cleared, setCleared] = useState(false);
+  const about = chosenHome || (cleared ? "" : (HOMES.find((h) => h.code === want && h.status !== "sold")?.code ?? ""));
+  const setAbout = (code: string) => { setCleared(true); setChosen(code); };
   const key = useSyncExternalStore(noSub, today, () => "");
   const list = days(key);
   const [format, setFormat] = useState(0);

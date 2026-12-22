@@ -15,6 +15,7 @@ import {
   sized, srcSet, type Lang,
 } from "@/lib/showcase/halo-ridge";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { useQuery } from "./kit/query";
 
 const N = SCENES.length;
 const RING = 2 * Math.PI * 26;
@@ -40,7 +41,10 @@ type Media = HTMLImageElement | HTMLVideoElement | null;
 export default function HaloRidge() {
   const [lang, setLang] = useState<Lang>("en");
   const [active, setActive] = useState(0);
-  const [plot, setPlot] = useState<string | null>(null);
+  // a villa page sends you to the enquiry with its plot chosen
+  const wantPlot = useQuery("plot");
+  const [ownPlot, setPlot] = useState<string | null>(null);
+  const plot = ownPlot ?? (AVAILABILITY.some((a) => a.plot === wantPlot && a.status === "available") ? wantPlot : null);
 
   const journeyRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -334,6 +338,9 @@ export default function HaloRidge() {
                   <div>
                     <h3>{r.name[lang]}</h3>
                     <span className="hr-count">{r.count} {UI.of[lang]}</span>
+                    <Link href={`/showcase/halo-ridge/${r.id}/${lang === "ar" ? "?lang=ar" : ""}`} className="hr-res-link">
+                      {lang === "ar" ? "ارفع السقف وانظر" : "Lift the roof and look in"}
+                    </Link>
                   </div>
                   <span className="hr-num">{r.beds}<small>{UI.beds[lang]}</small></span>
                   <span className="hr-num">{fmt(r.built)} {lang === "ar" ? "قدم²" : "ft²"}<small>{UI.built[lang]}</small></span>
