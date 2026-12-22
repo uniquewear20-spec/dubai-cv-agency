@@ -27,4 +27,5 @@ export const LETTERING: Record<string, number> = {
   "terrazzo-teak": 5190,
   "align": 2647,
   "lantern-capital": 6671,
+  "ophrys": 3550,
 };

@@ -47,6 +47,16 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Ophrys (the couture shop): its script and style files carry a fingerprint in their names, so a browser can keep them.
+        source: "/showcase/ophrys/assets/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Its pictures and fonts keep their names when replaced: used at once from the browser, checked again after a day.
+        source: "/showcase/ophrys/:kind(media|fonts)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+      },
     ];
   },
 };

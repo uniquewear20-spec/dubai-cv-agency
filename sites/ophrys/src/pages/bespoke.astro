@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.tsx';
+import Pic from '../components/Pic.astro';
+import '../styles/desk.css';
+import '../styles/pages.css';
+import { allGowns } from '../lib/gowns';
+import { to } from '../lib/paths';
+const gowns = (await allGowns()).map((g) => ({ slug: g.id, name: g.data.name }));
+---
+<Base title="Bespoke" description="Bring us a leaf, a shell, a photograph of a bird. We’ll draw you a gown from it. Or change one of ours until it’s yours." image="world/bespoke">
+  <header class="full-top">
+    <Pic id="world/bespoke" tall="world/bespoke-tall" alt="A cutting table at night with a pressed fern, a shell and folded silks" eager ratio="auto" data-drift="5" />
+    <div class="wrap"><h1 class="d1">Bring us something you love</h1><p class="lead">We’ll look at it for as long as it takes, and draw you a gown from it.</p></div>
+  </header>
+
+  <section class="two-ways wrap space">
+    <div><h2 class="d2" data-rise>A gown nobody has seen</h2><div class="prose"><p>Start with a thing you’ve always loved: the shell you kept from a holiday, your grandmother’s fig tree, the bird that nests on your roof. Send us a photograph, or only a memory. We’ll come back with drawings, and with what we learned about it.</p></div></div>
+    <div><h2 class="d2" data-rise>One of ours, changed</h2><div class="prose"><p>Every gown here can be altered on paper before it is cut. Longer sleeves, a higher neck, a shorter train, a colour from another gown. Tell us which one, and what you’d change.</p></div><a class="link" href={to('/gowns')}>Look through the gowns</a></div>
+  </section>
+
+  <section class="path" aria-labelledby="path">
+    <Pic id="world/toile" alt="A gown sewn first in plain white cotton, pinned on a dress form" ratio="auto" sizes="(max-width: 899px) 100vw, 50vw" data-drift="5" />
+    <div class="path__text"><h2 class="d2" id="path">How it goes</h2>
+      <ol class="steps steps--tall">
+        <li><h3>We talk</h3><p>About the thing you love, the day you’ll wear the gown, and how you like to feel in clothes.</p></li>
+        <li><h3>We draw</h3><p>You receive drawings, cloth samples and a price. Nothing is cut until you’ve agreed to all three.</p></li>
+        <li><h3>We fit it in calico</h3><p>The gown is sewn first in plain cotton and tried on you. This is where most of the changes happen.</p></li>
+        <li><h3>We sew it in silk</h3><p>Then we fit once more, finish the last seams, and it leaves with you or by insured courier.</p></li>
+      </ol></div>
+  </section>
+
+  <section class="ask wrap space" id="enquire" aria-labelledby="enquire-title">
+    <div class="ask__side"><h2 class="d1" id="enquire-title">Tell us</h2><p class="lead">A few lines are enough. We’ll ask for the rest.</p></div>
+    <EnquiryForm client:load kind="bespoke" gowns={gowns} />
+  </section>
+</Base>

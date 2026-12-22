@@ -1,0 +1,86 @@
+/* The opening. The oval in the middle of the orchid is where the gown lives. */
+.opening { --oval-x: 5.2%; --oval-y: 13%; }
+.opening__stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.opening .pic { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; width: 100%; }
+.opening__flower, .opening__gown { position: absolute; inset: 0; }
+.opening__flower::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 5 8 / .86), rgb(10 5 8 / .5) 20%, transparent 46%), linear-gradient(to bottom, rgb(10 5 8 / .62), transparent 17%); }
+.opening__gown { clip-path: ellipse(var(--oval-x) var(--oval-y) at 50% 50%); }
+.opening__gown::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 5 8 / .82), rgb(10 5 8 / .1) 58%, rgb(10 5 8 / .3)); }
+.opening__first { position: absolute; inset: auto var(--edge) calc(clamp(30px, 6vh, 70px) + var(--label, 0px)); display: flex; justify-content: space-between; align-items: flex-end; gap: 3vw; white-space: nowrap; font-size: clamp(2.6rem, 5vw, 6.4rem); }
+.opening__first .cut { flex: none; }
+.cut { display: block; overflow: hidden; padding: .1em 0 .16em; margin: -.1em 0 -.16em; } .cut > span { display: block; }
+.opening__second { position: absolute; inset: auto var(--edge) calc(clamp(40px, 8vh, 90px) + var(--label, 0px)); display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; opacity: 0; }
+.opening__second .d1 { max-width: 11ch; font-size: clamp(2.9rem, 7.4vw, 8.2rem); }
+@media (prefers-reduced-motion: no-preference) { .opening { height: 290vh; } .opening__stage { position: sticky; top: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .opening__stage { height: auto; overflow: visible; } .opening__flower, .opening__gown { position: relative; height: 100svh; clip-path: none; }
+  .opening__first { bottom: auto; top: calc(100svh - 190px); } .opening__second { opacity: 1; }
+}
+@media (max-width: 899px) {
+  .opening { --oval-x: 12%; --oval-y: 8.6%; } .opening__first { display: block; font-size: clamp(2.6rem, 12vw, 5rem); white-space: normal; line-height: .98; }
+  .opening__second { flex-direction: column; align-items: flex-start; gap: 26px; } .opening__second .d1 { font-size: clamp(3.1rem, 14vw, 5.4rem); }
+}
+
+.creed { display: grid; justify-items: start; gap: 48px; padding-block: clamp(120px, 19vw, 320px); }
+.creed__words { font: 270 clamp(1.95rem, 4.3vw, 4.6rem)/1.16 var(--display); letter-spacing: -.01em; max-width: 22em; margin-left: clamp(0px, 16vw, 300px); }
+.creed .link { margin-left: clamp(0px, 16vw, 300px); }
+
+/* Five worlds. Held and pulled sideways on a large screen, an ordinary swipe on a phone. */
+.worlds { overflow: hidden; }
+.worlds__track { display: flex; gap: 10px; width: max-content; }
+.worlds:not([data-held]) { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .worlds::-webkit-scrollbar { display: none; }
+.worlds__head { width: min(46vw, 760px); display: grid; align-content: center; gap: 26px; padding: 0 5vw 0 var(--edge); } .worlds__head .lead { max-width: 30ch; }
+.world { position: relative; flex: none; height: 100vh; width: 82vw; overflow: hidden; background: var(--paper); color: var(--ink); scroll-snap-align: center; }
+.world:nth-child(3) { width: 66vw; } .world:nth-child(4) { width: 88vw; } .world:nth-child(5) { width: 62vw; } .world:nth-child(6) { width: 84vw; }
+.world .pic { position: absolute; inset: 0; aspect-ratio: auto; }
+.world .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--paper) 88%, transparent), transparent 62%); }
+.world__text { position: absolute; left: clamp(22px, 4vw, 70px); right: 22px; bottom: calc(clamp(30px, 7vh, 80px) + var(--label, 0px)); display: grid; justify-items: start; gap: 14px; }
+.world__text .d1 { font-size: clamp(3rem, 7.6vw, 8rem); } .world__text .lead { max-width: 34ch; }
+@media (max-width: 899px) { .worlds__head { width: 84vw; } .world, .world:nth-child(n) { width: 84vw; height: 76svh; } }
+
+.featured { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 26px); }
+.feature { display: block; } .feature__frame { display: block; overflow: hidden; } .feature__text { display: grid; gap: 10px; padding-top: 22px; } .feature__text .lead { max-width: 26ch; }
+.feature--1 { grid-column: 1 / 8; grid-row: 1 / 3; position: relative; } .feature--1 .feature__text .d1 { margin-top: -.72em; position: relative; z-index: 2; margin-left: 5vw; text-shadow: 0 0 40px rgb(0 0 0 / .5); white-space: nowrap; } .feature--1 .feature__text > :not(h2) { margin-left: 5vw; }
+.feature--2 { grid-column: 9 / 13; margin-top: 18vw; }
+/* the third is a slow pan across the skirt, edge to edge */
+.feature--3 { grid-column: 1 / -1; margin: clamp(60px, 9vw, 150px) calc(var(--edge) * -1) 0; position: relative; color: #f4e9ec; } .feature--3 .pic { aspect-ratio: 21 / 9; } .feature--3 .feature__frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 5 8 / .74), transparent 60%); }
+.feature--3 .feature__text { position: absolute; left: var(--edge); right: var(--edge); bottom: clamp(24px, 3vw, 54px); grid-template-columns: 1fr auto; align-items: end; padding: 0; } .feature--3 .feature__text .lead { grid-column: 2; grid-row: 1; } .feature--3 .feature__text .soft { grid-column: 2; }
+@media (max-width: 899px) { .featured { display: grid; grid-template-columns: 1fr; gap: 64px; } .feature { grid-column: 1; grid-row: auto; margin-top: 0; } .feature--1, .feature--3 { margin: 0 calc(var(--edge) * -1); } .feature--2 { margin-left: 14vw; } .feature--3 .pic { aspect-ratio: 4 / 5; } .feature--3 .feature__text { grid-template-columns: 1fr; } .feature--3 .feature__text .lead, .feature--3 .feature__text .soft { grid-column: 1; grid-row: auto; } }
+
+.pairs { padding-block: clamp(40px, 6vw, 100px) clamp(100px, 12vw, 200px); }
+.pairs__title { max-width: 15em; margin-bottom: clamp(50px, 8vw, 130px); }
+.pair { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; margin-bottom: clamp(90px, 12vw, 210px); }
+.pair__nature { grid-column: 1 / 5; display: grid; gap: 30px; z-index: 2; } .pair__nature p { max-width: 13em; }
+.pair__gown { grid-column: 6 / 12; } .pair__frame { display: block; overflow: hidden; } .pair__gown p { margin: 26px 0 12px; max-width: 15em; }
+.pair:nth-of-type(even) .pair__nature { grid-column: 9 / 13; order: 2; } .pair:nth-of-type(even) .pair__gown { grid-column: 2 / 8; }
+.pairs__more { display: flex; justify-content: center; }
+@media (max-width: 899px) { .pair { grid-template-columns: 1fr; gap: 0; } .pair .pair__nature, .pair:nth-of-type(even) .pair__nature { grid-column: 1; order: 0; justify-items: center; text-align: center; } .pair__nature > div { width: 58vw; } .pair__nature p { margin-bottom: 34px; } .pair .pair__gown, .pair:nth-of-type(even) .pair__gown { grid-column: 1; } }
+
+.newest { padding-bottom: clamp(80px, 10vw, 160px); } .newest__head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: clamp(28px, 3.4vw, 56px); }
+@media (max-width: 899px) { .rail--cards > * { width: 62vw; } .newest .rail__keys { display: none; } }
+
+.once__head { display: grid; grid-template-columns: 8fr 4fr; gap: 24px 60px; align-items: end; margin-bottom: clamp(34px, 5vw, 80px); }
+.once__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .once__frame { display: block; overflow: hidden; }
+.once__text { display: grid; gap: 8px; padding: 22px var(--edge) 0; } .once__text .soft { max-width: 40ch; }
+@media (max-width: 899px) { .once__head { grid-template-columns: 1fr; } .once__pair { grid-template-columns: 1fr; gap: 44px; } }
+
+/* Every name in the house. The picture follows the one you are on. */
+.names { position: relative; padding-block: clamp(70px, 10vw, 180px); overflow: clip; }
+.names__list { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0 .5em; justify-content: center; font-size: clamp(2.3rem, 6.6vw, 7.4rem); }
+.names__list a { font-size: inherit; line-height: 1.12; transition: opacity .4s, font-style .2s; text-shadow: 0 0 34px rgb(12 5 8 / .75); }
+.names__view { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(34vw, 560px); aspect-ratio: 3 / 4; }
+.names__view .pic { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 50%; clip-path: ellipse(0% 0% at 50% 50%); z-index: 0; transition: clip-path .8s var(--ease), z-index 0s .8s; }
+.names__view .pic[data-on] { clip-path: ellipse(50% 50% at 50% 50%); z-index: 1; transition: clip-path .8s var(--ease); }
+@media (hover: hover) { .names__list:hover a:not(:hover) { opacity: .34; } }
+@media (max-width: 899px) { .names__view { display: none; } .names__list { justify-content: flex-start; font-size: clamp(2.4rem, 11.4vw, 4rem); gap: 0 .4em; } .names__list a { line-height: 1.22; } }
+
+.stories { display: grid; grid-template-columns: 4fr 8fr; gap: 40px 60px; }
+.stories li { border-top: 1px solid var(--hair); } .stories li:last-child { border-bottom: 1px solid var(--hair); }
+.stories a { display: grid; grid-template-columns: clamp(78px, 9vw, 150px) 1fr; gap: clamp(20px, 3.4vw, 60px); align-items: center; padding: clamp(18px, 2vw, 34px) 0; } .stories a > span { display: grid; gap: 8px; } .stories .soft { max-width: 46ch; }
+.stories .pic { transition: border-radius .7s var(--ease); } @media (hover: hover) { .stories a:hover .pic { border-radius: 0; } }
+@media (max-width: 899px) { .stories { grid-template-columns: 1fr; } }
+
+.invite { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; justify-items: end; overflow: hidden; padding: 120px var(--edge); }
+.invite .pic { position: absolute; inset: 0; aspect-ratio: auto; } .invite .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, rgb(14 7 10 / .82), transparent 74%); }
+.invite__text { position: relative; width: min(100%, 700px); display: grid; justify-items: start; gap: 26px; } .invite__text .lead { max-width: 34ch; } .invite__text .d1 { font-size: clamp(3rem, 7vw, 7.4rem); }
+@media (max-width: 899px) { .invite { align-items: end; } .invite .pic::after { background: linear-gradient(to top, rgb(14 7 10 / .92), transparent 78%); } }

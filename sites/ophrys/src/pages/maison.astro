@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Brand from '../components/Brand.astro';
+import Pic from '../components/Pic.astro';
+import '../styles/pages.css';
+import { allGowns } from '../lib/gowns';
+import { NumberWord } from '../lib/words';
+import { to } from '../lib/paths';
+import { concept, maker } from '../lib/concept';
+const count = NumberWord((await allGowns()).length);
+---
+<Base title="Maison" description="Why a couture house is named after an orchid that dresses as a bee, and how a gown gets from a leaf to a last fitting." image="nature/apifera">
+  <header class="tale-top wrap">
+    <h1 class="d1">A house named after a disguise</h1>
+    <div class="tale-top__oval" data-mirror><Pic id="nature/apifera" alt="The bee orchid, Ophrys apifera" class="oval" ratio="4/5" eager sizes="(max-width: 899px) 70vw, 34vw" /></div>
+    <p class="lead">Ophrys is a family of small wild orchids that grow around the Mediterranean. You could walk past one every day of your life. A bee can’t.</p>
+  </header>
+
+  <section class="tale wrap">
+    <div class="prose tale__body">
+      <p>The bee orchid grew itself a velvet lip. It has the nap of a bee’s back, the markings of a bee at rest, and a small shining patch where folded wings would catch the light. Close up it even smells right. The bee comes to court, finds a flower, and flies off carrying pollen to the next one.</p>
+      <p>We loved the nerve of it. A plant, rooted in the ground, had looked at a bee for long enough to understand how one was made, and had then sewn itself a copy.</p>
+      <p>That is the whole method of this house. We look at something alive until we understand how it is made. Then we make a gown the same way.</p>
+    </div>
+    <aside class="tale__aside"><p class="d4">OFF-riss</p><p class="soft">From the Greek for eyebrow. Naturalists have used the name for these orchids since the eighteenth century.</p></aside>
+  </section>
+
+  <figure class="wide"><Pic id="world/drawing" alt="An open sketchbook: an orchid with a bee at its heart on one page, a wine-red gown on the other" ratio="16/9" focus="50% 45%" sizes="100vw" data-drift="6" /></figure>
+
+  <section class="method wrap space" aria-labelledby="method">
+    <h2 class="d1" id="method" data-rise>From a leaf to a last fitting</h2>
+    <ol class="method__steps">
+      <li><h3 class="d3">Look</h3><p>We spend days on one flower, one feather, one wet stone. We aren’t looking for its picture. We want to know how it holds itself up, where it folds, what it does when it moves.</p></li>
+      <li><h3 class="d3">Draw</h3><p>The first drawings are of the thing itself. The gown comes later, usually in a margin, and it is nearly always one idea: a crease, a fringe, a line where two colours meet.</p></li>
+      <li><h3 class="d3">Try it in calico</h3><p>Every gown is sewn once in plain white cotton. If it isn’t beautiful with no colour, no shine and no story, it goes no further.</p></li>
+      <li><h3 class="d3">Sew</h3><p>Only then do we cut the silk. We do it after you have ordered, to your size or to your own measurements, and we try it on you before the last stitches go in.</p></li>
+    </ol>
+    <div class="method__pics">
+      <Pic id="world/toile" alt="A gown sewn first in plain white cotton, pinned on a dress form" ratio="3/4" sizes="(max-width: 899px) 100vw, 46vw" data-drift="5" />
+      <Pic id="world/thread" alt="Skeins of silk thread hanging in the dark, from maroon to deep blue" ratio="4/5" sizes="(max-width: 899px) 60vw, 26vw" data-drift="8" />
+    </div>
+  </section>
+
+  <section class="creed-list" aria-labelledby="creed">
+    <div class="wrap">
+      <h2 class="d2" id="creed">What we hold to</h2>
+      <ul>
+        <li>We begin with something alive, or with the water and stone it lives on.</li>
+        <li>We borrow how it was made and leave its portrait to painters.</li>
+        <li>We tell you what each gown was drawn from, and one true thing about it.</li>
+        <li>We sew after you order. Nothing waits in a warehouse.</li>
+        <li>When we don’t know something yet, a price, a date, a cloth, we say so.</li>
+        <li>A gown has to be worth wearing before you’ve heard the story.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mark wrap space">
+    <Brand type="mark" class="mark__sign" label="The Ophrys mark" />
+    <div><h2 class="d2" data-rise>The mark</h2>
+      <div class="prose"><p>The oval is the little mirror on the orchid’s lip. The figure inside is an orchid if you look at it as a flower: three sepals and a lip. Look again and it is a woman with her arms raised, wearing a gown.</p><p>We drew it so that you can’t quite decide. The bee has the same trouble.</p></div></div>
+  </section>
+
+  <section class="now wrap" aria-labelledby="now">
+    <h2 class="d3" id="now">Where we are now</h2>
+    <div class="prose"><p>{concept ? <>Ophrys is a concept house, drawn by {maker.name} with its {count.toLowerCase()} gowns. The pictures are AI-generated, and no gown has been cut. The website is real: try the search, the filters, the sizes and the checkout.</> : <>Ophrys is a new house, and these are its first {count.toLowerCase()} gowns. The pictures on this site are our design renderings. Your gown will be the first of its kind to be cut, and you’ll see it in calico before you see it in silk.</>}</p></div>
+    <p class="now__do"><a class="btn btn--full" href={to('/gowns')}>See the gowns</a><a class="btn" href={to('/bespoke')}>Begin a bespoke gown</a></p>
+  </section>
+</Base>

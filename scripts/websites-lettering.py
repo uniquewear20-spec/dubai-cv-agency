@@ -6,12 +6,14 @@ Every symbol shares one box: capitals are 700 units tall, the baseline sits at y
 so names align on their baselines and scale by cap height. Run from the repo root; needs fonttools, brotli, uharfbuzz.
 """
 import io
+import re
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.svgLib.path import parse_path
 
 V, S = "node_modules/@fontsource-variable/", "node_modules/@fontsource/"
 ARCHIVO = V + "archivo/files/archivo-latin-wdth-normal.woff2"
@@ -103,6 +105,15 @@ for slug, (runs, track) in SPEC.items():
     w = int(round(hi - lo))
     widths[slug] = w
     symbols.append(f'<symbol id="{slug}" overflow="visible" viewBox="0 0 {w} {BOX}"><path d="{"".join(parts)}"/></symbol>')
+
+# Ophrys drew its own wordmark. This is its cut for small sizes: an outline with its baseline at y=0 and capitals 714 units tall.
+drawn = re.search(r"wordmarkSmall = \{[^}]*?d: '([^']+)'", open("sites/ophrys/src/lib/brand.ts").read()).group(1)
+bp = BoundsPen(None)
+parse_path(drawn, bp)
+sp, k = SVGPathPen(None, ntos=lambda v: str(int(round(v)))), CAP / 714
+parse_path(drawn, TransformPen(sp, (k, 0, 0, k, -bp.bounds[0] * k, BASE)))
+widths["ophrys"] = int(round((bp.bounds[2] - bp.bounds[0]) * k))
+symbols.append(f'<symbol id="ophrys" overflow="visible" viewBox="0 0 {widths["ophrys"]} {BOX}"><path d="{sp.getCommands()}"/></symbol>')
 
 open("public/showcase/lettering.svg", "w").write('<svg xmlns="http://www.w3.org/2000/svg">' + "".join(symbols) + "</svg>\n")
 with open("lib/showcase/lettering.ts", "w") as o:

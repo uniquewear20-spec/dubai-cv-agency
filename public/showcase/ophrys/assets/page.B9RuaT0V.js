@@ -1,0 +1,1 @@
+import{t as e}from"./prefetch.SWbQVib6.js";e();

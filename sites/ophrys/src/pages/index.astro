@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import GownCard from '../components/GownCard.astro';
+import Icon from '../components/Icon.astro';
+import Pic from '../components/Pic.astro';
+import '../styles/home.css';
+import { allGowns, priceLabel } from '../lib/gowns';
+import { collections } from '../data/collections';
+import { home } from '../data/home';
+import { house } from '../data/house';
+import { numberWord } from '../lib/words';
+import { to } from '../lib/paths';
+
+const gowns = await allGowns();
+const by = Object.fromEntries(gowns.map((g) => [g.id, g]));
+const featured = home.featured.map((s) => by[s]).filter(Boolean);
+const newest = [...gowns].sort((a, b) => b.data.added.getTime() - a.data.added.getTime() || b.data.order - a.data.order).slice(0, 9);
+const once = gowns.filter((g) => g.data.unrepeatable).slice(0, 2);
+---
+<Base title={house.name} description={house.description}>
+  <section class="opening" data-opening aria-labelledby="hello">
+    <div class="opening__stage">
+      <div class="opening__flower" data-opening-flower><Pic id="world/opening" tall="world/opening-tall" alt="A bee orchid, its velvet lip marked like a bee" eager ratio="auto" /></div>
+      <div class="opening__gown" data-opening-gown><Pic id="world/hero" tall="world/hero-tall" alt="A gown of dark velvet and pale organza, standing in a glasshouse at night" eager ratio="auto" /></div>
+      <h1 class="opening__first d1" id="hello" data-opening-first><span class="cut"><span>There is an orchid </span></span><span class="cut"><span>that dresses as a bee.</span></span></h1>
+      <div class="opening__second" data-opening-second>
+        <p class="d1">We took its name, and its method.</p>
+        <a class="btn btn--full" href={to('/gowns')}>See the {numberWord(gowns.length)} gowns</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="creed wrap space">
+    <p class="creed__words" data-ink>A poppy opens creased. An owl is silent because of its edges. Kelp outlives the storm by giving way. Each of our gowns begins with something alive and one question: how is it made? The gown is the answer.</p>
+    <a class="link lead" href={to('/maison')}>Read about the house</a>
+  </section>
+
+  <section class="worlds" data-worlds aria-labelledby="worlds">
+    <div class="worlds__track" data-track>
+      <header class="worlds__head">
+        <h2 class="d1" id="worlds">Five worlds</h2>
+        <p class="lead">Every gown belongs to the place where its model lives: under glass, under trees, under water, in the air, or underground.</p>
+      </header>
+      {collections.map((c) => {
+        const n = gowns.filter((g) => g.data.collection === c.id).length;
+        return (
+          <a class="world" href={to(`/collections/${c.id}`)} data-slide style={`--paper:${c.theme.paper};--ink:${c.theme.ink};--tone:${c.theme.tone}`}>
+            <Pic id={c.cover} tall={`${c.cover}-tall`} alt="" sizes="(max-width: 899px) 84vw, 88vw" ratio="auto" />
+            <span class="world__text"><h3 class="d1">{c.name}</h3><span class="lead">{c.intro}</span><span class="link">See the {numberWord(n)} gowns</span></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="featured wrap space" aria-label="Three gowns to begin with">
+    {featured.map((g, i) => (
+      <a class={`feature feature--${i + 1}`} href={to(`/gowns/${g.id}`)} data-card={g.id}>
+        <span class="feature__frame" data-gown-picture><Pic id={`${g.id}/front`} alt={`${g.data.name}. ${g.data.line}`} sizes={['(max-width: 899px) 100vw, 56vw', '(max-width: 899px) 82vw, 34vw', '100vw'][i]} ratio={i === 2 ? undefined : '3/4'} focus={i === 2 ? '50% 66%' : undefined} data-drift={i === 0 ? '4' : '6'} /></span>
+        <span class="feature__text"><h2 class={i === 1 ? 'd2' : 'd1'}>{g.data.name}</h2><span class="lead">{g.data.line}</span><span class="soft">{priceLabel(g.data.price)}</span></span>
+      </a>
+    ))}
+  </section>
+
+  <section class="pairs" aria-labelledby="pairs">
+    <h2 class="d2 wrap pairs__title" id="pairs" data-rise>What we noticed, and what we did about it</h2>
+    {home.pairs.map(({ slug, nature, gown }) => by[slug] && (
+      <article class="pair wrap">
+        <div class="pair__nature">
+          <div data-mirror><Pic id={`nature/${slug}`} alt={by[slug].data.common} class="oval" ratio="4/5" sizes="(max-width: 899px) 62vw, 28vw" /></div>
+          <p class="d3">{nature}</p>
+        </div>
+        <a class="pair__gown" href={to(`/gowns/${slug}`)} data-card={slug}>
+          <span class="pair__frame" data-gown-picture><Pic id={`${slug}/front`} alt={`${by[slug].data.name}. ${by[slug].data.line}`} ratio="3/4" sizes="(max-width: 899px) 100vw, 46vw" /></span>
+          <p class="d3">{gown}</p>
+          <span class="link">{by[slug].data.name}</span>
+        </a>
+      </article>
+    ))}
+    <p class="wrap pairs__more"><a class="btn" href={to('/nature')}>See where all {numberWord(gowns.length)} came from</a></p>
+  </section>
+
+  <section class="newest" aria-labelledby="newest">
+    <div class="wrap newest__head">
+      <h2 class="d2" id="newest" data-rise>New in the house</h2>
+      <div class="rail__keys"><button class="round" data-rail="arrivals" data-rail-key="-1" aria-label="Back"><Icon name="back" /></button><button class="round" data-rail="arrivals" data-rail-key="1" aria-label="Forward"><Icon name="next" /></button></div>
+    </div>
+    <div class="rail rail--cards" id="arrivals" tabindex="0" role="group" aria-label="New gowns">{newest.map((g) => <GownCard gown={g} sizes="(max-width: 899px) 62vw, 26vw" />)}</div>
+  </section>
+
+  {once.length > 0 && (
+    <section class="once space" aria-labelledby="once">
+      <div class="wrap once__head"><h2 class="d1" id="once" data-rise>Never the same twice</h2><p class="lead">{once.length === 2 ? 'Two gowns' : 'Some gowns'} are made in a way that can’t be repeated, even by us.</p></div>
+      <div class="once__pair">
+        {once.map((g) => (
+          <a href={to(`/gowns/${g.id}`)} data-card={g.id}>
+            <span class="once__frame" data-gown-picture><Pic id={`${g.id}/front`} alt={`${g.data.name}. ${g.data.line}`} ratio="4/5" sizes="(max-width: 899px) 100vw, 50vw" data-drift="5" /></span>
+            <span class="once__text"><h3 class="d3">{g.data.name}</h3><span class="soft">{g.data.unrepeatable}</span></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="names" data-names aria-labelledby="names">
+    <h2 class="visually-hidden" id="names">All the gowns, by name</h2>
+    <div class="names__view" aria-hidden="true">{gowns.map((g, i) => <Pic id={`${g.id}/front`} alt="" sizes="30vw" ratio="auto" focus="50% 34%" data-shows={g.id} data-on={i === 0 ? '' : undefined} />)}</div>
+    <p class="names__list wrap">{gowns.map((g) => <a class="d1" href={to(`/gowns/${g.id}`)} data-name={g.id}>{g.data.name}</a>)}</p>
+  </section>
+
+  <section class="stories wrap space" aria-labelledby="stories">
+    <h2 class="d2" id="stories" data-rise>Stories from the workroom wall</h2>
+    <ul>
+      {home.stories.map((s) => (
+        <li><a href={to(s.href)}><Pic id={s.image} alt="" class="oval" ratio="4/5" sizes="(max-width: 899px) 34vw, 14vw" /><span><h3 class="d3">{s.title}</h3><span class="soft">{s.text}</span></span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="invite" aria-labelledby="invite">
+    <Pic id="world/bespoke" tall="world/bespoke-tall" alt="A cutting table at night with a pressed fern, a shell and folded silks" sizes="100vw" ratio="auto" data-drift="6" />
+    <div class="invite__text">
+      <h2 class="d1" id="invite">Bring us something you love.</h2>
+      <p class="lead">A leaf, a shell, a photograph of a bird. We’ll ask how it was made, and draw you a gown from it.</p>
+      <a class="btn btn--full" href={to('/bespoke')}>Begin a bespoke gown</a>
+    </div>
+  </section>
+</Base>

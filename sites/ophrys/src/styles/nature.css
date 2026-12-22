@@ -1,0 +1,13 @@
+.nature-top { padding-top: calc(var(--bar) + clamp(60px, 11vw, 170px)); padding-bottom: clamp(70px, 9vw, 150px); display: grid; grid-template-columns: 8fr 4fr; gap: 40px 60px; align-items: end; }
+.nature-top nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px clamp(22px, 2.6vw, 44px); margin-top: 20px; }
+.chapter { padding-block: clamp(60px, 8vw, 130px) clamp(70px, 9vw, 150px); scroll-margin-top: 0; }
+.chapter > header { display: grid; grid-template-columns: 8fr 4fr; gap: 14px 60px; align-items: end; margin-bottom: clamp(44px, 6vw, 100px); } .chapter > header .lead { max-width: 24ch; }
+.plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(60px, 7vw, 120px) clamp(24px, 5vw, 90px); }
+.plate { display: grid; justify-items: start; align-content: start; scroll-margin-top: 110px; } .plate:nth-child(3n + 2) { margin-top: clamp(0px, 7vw, 120px); }
+.plate__pics { position: relative; display: block; width: 100%; margin-bottom: 26px; }
+.plate .plate__gown { position: absolute; inset: 0; border-radius: 50%; clip-path: ellipse(0% 0% at 50% 50%); transition: clip-path 1s var(--ease); }
+@media (hover: hover) { .plate__pics:hover .plate__gown { clip-path: ellipse(50% 50% at 50% 50%); } } .plate__pics:focus-visible .plate__gown { clip-path: ellipse(50% 50% at 50% 50%); }
+.plate__latin { font-family: var(--text); font-size: 1.1rem; color: var(--soft); margin-top: 4px; } .plate__fact { font: 380 1.08rem/1.6 var(--text); margin: 16px 0 14px; max-width: 40ch; }
+@media (max-width: 899px) {
+  .nature-top, .chapter > header { grid-template-columns: 1fr; } .plates { grid-template-columns: 1fr; gap: 80px; } .plate:nth-child(n) { margin-top: 0; } .plate__pics { width: 68vw; } .plate:nth-child(even) .plate__pics { justify-self: end; }
+}

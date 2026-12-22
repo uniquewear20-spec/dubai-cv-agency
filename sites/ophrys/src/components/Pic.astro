@@ -1,0 +1,25 @@
+---
+import Brand from './Brand.astro';
+import { fallback, hasShot, shot, srcset } from '../lib/media';
+/** One picture. `tall` is a second picture used on upright screens. A picture that doesn't exist yet shows the house mark instead of a broken image. */
+interface Props {
+  id: string; tall?: string; alt: string; sizes?: string; ratio?: string; eager?: boolean; class?: string; focus?: string;
+  [attribute: string]: unknown;
+}
+const { id, tall, alt, sizes = '100vw', ratio, eager = false, class: className, focus, ...rest } = Astro.props;
+const { w, h, c } = shot(id);
+const upright = tall && hasShot(tall) ? tall : undefined;
+const style = `--c:${c};--ratio:${ratio ?? `${w}/${h}`}${focus ? `;--focus:${focus}` : ''}`;
+---
+{hasShot(id) ? (
+  <picture class:list={['pic', className]} style={style} {...rest}>
+    {upright && <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcset(upright)} sizes={sizes} />}
+    <source type="image/avif" srcset={srcset(id)} sizes={sizes} />
+    <img src={fallback(id)} width={w} height={h} alt={alt}
+      loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'sync' : 'async'} fetchpriority={eager ? 'high' : 'auto'} />
+  </picture>
+) : (
+  <span class:list={['pic pic--none', className]} style={style} role={alt ? 'img' : undefined} aria-label={alt || undefined} {...rest}>
+    <Brand type="mark" />
+  </span>
+)}

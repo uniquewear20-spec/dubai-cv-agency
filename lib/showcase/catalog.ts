@@ -346,6 +346,23 @@ export const CONCEPTS: Concept[] = [
     focus: "55% 45%",
   },
   {
+    slug: "ophrys",
+    name: "Ophrys",
+    category: "ecommerce",
+    line: {
+      en: "A couture house named after the orchid that dresses as a bee, with twenty-seven gowns drawn from nature.",
+      fr: "Une maison de couture qui porte le nom de l'orchidée déguisée en abeille, et vingt-sept robes nées de la nature.",
+      ar: "دار أزياء راقية تحمل اسم الأوركيد التي تتنكّر في هيئة نحلة، وسبعة وعشرون فستاناً مستوحى من الطبيعة.",
+    },
+    feature: {
+      en: "Filter the gowns by colour, shape or the creature behind them, look into the cloth up close, then order one to your own measurements",
+      fr: "Filtrez les robes par couleur, par forme ou par espèce, regardez l'étoffe de tout près, puis commandez-en une à vos mesures",
+      ar: "صفِّ الفساتين حسب اللون أو القَصّة أو الكائن الذي ألهمها، وتأمّل القماش عن قرب، ثم اطلب فستاناً على مقاسك",
+    },
+    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261222_203613_79883a59-d1bb-4002-bd2b-f73e8cab0daf.png",
+    focus: "50% 58%",
+  },
+  {
     slug: "luma-gold",
     name: "LUMA GOLD",
     category: "ecommerce",

@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import '../../styles/world.css';
+import { allGowns, priceLabel, type Gown } from '../../lib/gowns';
+import { collections, type Collection } from '../../data/collections';
+import { hasShot } from '../../lib/media';
+import { to } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const all = await allGowns();
+  return collections.map((c, i) => ({ params: { id: c.id }, props: { world: c, gowns: all.filter((g) => g.data.collection === c.id), next: collections[(i + 1) % collections.length] } }));
+}
+interface Props { world: Collection; gowns: Gown[]; next: Collection }
+const { world, gowns, next } = Astro.props;
+const opening = (g: Gown) => (g.body ?? '').trim().split(/\n\s*\n/)[0].replace(/[*_]/g, '');
+---
+<Base title={world.name} description={`${world.intro} ${gowns.map((g) => g.data.name).join(', ')}.`} image={world.cover} theme={world.theme}
+  data={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${world.name}, Ophrys`, description: world.long, hasPart: gowns.map((g) => ({ '@type': 'Product', name: g.data.name, url: new URL(to(`/gowns/${g.id}`), Astro.site).href })) }]}>
+  <header class="world-top">
+    <Pic id={world.cover} tall={`${world.cover}-tall`} alt="" eager ratio="auto" data-drift="6" />
+    <div class="wrap"><h1 class="d1">{world.name}</h1><p class="lead">{world.intro}</p></div>
+  </header>
+  <p class="world-long wrap" data-ink>{world.long}</p>
+  <ol class="world-gowns">
+    {gowns.map((g, i) => (
+      <li class={`shape-${(i % 4) + 1}`}>
+        <a href={to(`/gowns/${g.id}`)} data-card={g.id}>
+          <span class="world-frame" data-gown-picture><Pic id={`${g.id}/front`} alt={`${g.data.name}. ${g.data.line}`} ratio="3/4" sizes="(max-width: 899px) 100vw, 50vw" data-drift="4" /></span>
+        </a>
+        <div class="world-words">
+          {hasShot(`nature/${g.id}`) && <div class="world-oval" data-mirror><Pic id={`nature/${g.id}`} alt={g.data.common} class="oval" ratio="4/5" sizes="(max-width: 899px) 34vw, 14vw" /></div>}
+          <h2 class="d2"><a href={to(`/gowns/${g.id}`)}>{g.data.name}</a></h2>
+          <p class="lead">{opening(g)}</p>
+          <p class="soft">{g.data.common}{g.data.latin && <i>, {g.data.latin}</i>}<br />{priceLabel(g.data.price)}</p>
+          <a class="link" href={to(`/gowns/${g.id}`)}>See {g.data.name}</a>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <a class="world-next" href={to(`/collections/${next.id}`)} style={`--paper:${next.theme.paper};--ink:${next.theme.ink}`}>
+    <Pic id={next.cover} tall={`${next.cover}-tall`} alt="" ratio="auto" data-drift="6" />
+    <span><span class="lead">Next</span><span class="d1">{next.name}</span></span>
+  </a>
+</Base>

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
 const isEmail = (v: string) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v);
-const SITES = new Set(["halo-ridge", "tifawt", "hayrat", "mawqid", "zill", "oriel-88", "khayyal", "muskana", "mabsam", "shoreline-9", "thahab", "albora", "villa-eclat", "kai-8", "the-tide-table", "cloudline", "mews-22", "house-of-sadu", "luma-gold", "mirage-optics", "salon-hala", "sahra-stables", "seven-knots", "terrazzo-teak", "align", "lantern-capital", "nomad"]);
+const SITES = new Set(["halo-ridge", "tifawt", "hayrat", "mawqid", "zill", "oriel-88", "khayyal", "muskana", "mabsam", "shoreline-9", "thahab", "albora", "villa-eclat", "kai-8", "the-tide-table", "cloudline", "mews-22", "house-of-sadu", "luma-gold", "mirage-optics", "salon-hala", "sahra-stables", "seven-knots", "terrazzo-teak", "align", "lantern-capital", "nomad", "ophrys"]);
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;

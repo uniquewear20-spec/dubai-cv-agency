@@ -1,0 +1,57 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import Pic from './Pic.astro';
+import { allGowns } from '../lib/gowns';
+import { collections } from '../data/collections';
+import { inside, to } from '../lib/paths';
+
+const gowns = await allGowns();
+const count = (id: string) => gowns.filter((g) => g.data.collection === id).length;
+const present = <T,>(pick: (g: (typeof gowns)[number]) => T[]) => [...new Set(gowns.flatMap(pick))];
+const kinds = present((g) => [g.data.kind]);
+const occasions = present((g) => g.data.occasions);
+const path = inside(Astro.url.pathname);
+const here = (href: string) => (path === href ? 'page' : undefined);
+const house = [['/nature', 'Nature'], ['/maison', 'Maison'], ['/bespoke', 'Bespoke']];
+---
+<header class="bar" data-bar>
+  <nav class="bar__nav" aria-label="Main">
+    <button class="bar__menu round" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><Icon name="menu" /></button>
+    <button data-menu aria-expanded="false" aria-controls="menu"><span>Gowns</span></button>
+    {house.map(([href, label]) => <a href={to(href)} aria-current={here(href)}><span>{label}</span></a>)}
+  </nav>
+  <a class="bar__mark" href={to('/')} aria-label="Ophrys, home"><Brand small /></a>
+  <div class="bar__tools">
+    <button class="round" data-panel="search" aria-label="Search"><Icon name="search" /></button>
+    <a class="round" href={to('/account')} aria-label="Your account" data-desk-only><Icon name="account" /></a>
+    <a class="round" href={to('/wishlist')} aria-label="Wishlist" data-desk-only><Icon name="wish" /><span class="tally" data-tally="wishlist" hidden></span></a>
+    <button class="round" data-panel="bag" aria-label="Bag"><Icon name="bag" /><span class="tally" data-tally="bag" hidden></span></button>
+  </div>
+</header>
+
+<div class="menu" id="menu" inert>
+  <div class="menu__grid">
+    <div class="menu__worlds">
+      <a class="d3" href={to('/gowns')}>All gowns <small>{gowns.length}</small></a>
+      {collections.map((c) => <a class="d3" href={to(`/collections/${c.id}`)} data-view={c.id}>{c.name} <small>{count(c.id)}</small></a>)}
+    </div>
+    <div class="menu__lists">
+      <div>
+        <h3>Drawn from</h3>
+        {kinds.map((k) => <a href={to(`/gowns?inspiration=${encodeURIComponent(k)}`)}>{k}</a>)}
+      </div>
+      <div>
+        <h3>To wear to</h3>
+        {occasions.map((o) => <a href={to(`/gowns?occasion=${encodeURIComponent(o)}`)}>{o}</a>)}
+      </div>
+    </div>
+    <div class="menu__view" aria-hidden="true">
+      {collections.map((c, i) => <Pic id={c.cover} alt="" sizes="30vw" data-shows={c.id} data-on={i === 0 ? '' : undefined} />)}
+    </div>
+    <div class="menu__house">
+      {[...house, ['/contact', 'Contact'], ['/wishlist', 'Wishlist'], ['/account', 'Account']].map(([href, label]) => <a href={to(href)}>{label}</a>)}
+    </div>
+  </div>
+</div>
+<div class="veil" data-menu-close></div>

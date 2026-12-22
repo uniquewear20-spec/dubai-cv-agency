@@ -9,7 +9,7 @@ const ON_HOLD = ["nomad"];
 
 /** Along the strip, so that neighbours differ in colour and trade. */
 const ORDER = [
-  "tifawt", "cloudline", "muskana", "villa-eclat", "house-of-sadu", "kai-8", "seven-knots", "khayyal", "salon-hala",
+  "tifawt", "cloudline", "ophrys", "muskana", "villa-eclat", "house-of-sadu", "kai-8", "seven-knots", "khayyal", "salon-hala",
   "thahab", "align", "mawqid", "halo-ridge", "luma-gold", "oriel-88", "terrazzo-teak", "hayrat", "mirage-optics",
   "lantern-capital", "mabsam", "sahra-stables", "the-tide-table", "zill", "mews-22", "shoreline-9", "albora",
 ];
@@ -46,7 +46,7 @@ export const GOALS: { id: string; name: L10n; what: L10n; sites: Concept[] }[] =
     id: "sell",
     name: L("Sell online", "Vendre en ligne", "البيع عبر الإنترنت"),
     what: L("Collections, options, a bag and a checkout.", "Collections, options, panier et commande.", "مجموعات وخيارات وسلة وإتمام للطلب."),
-    sites: ["tifawt", "luma-gold", "house-of-sadu", "mirage-optics", "muskana"].map(bySlug).filter(known),
+    sites: ["tifawt", "ophrys", "luma-gold", "house-of-sadu", "mirage-optics", "muskana"].map(bySlug).filter(known),
   },
   {
     id: "book",

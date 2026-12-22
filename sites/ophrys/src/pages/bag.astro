@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Bag from '../components/Bag.tsx';
+import '../styles/desk.css';
+---
+<Base title="Your bag" description="Your bag." desk={true} hidden>
+  <section class="page wrap"><h1 class="d1">Your bag</h1><Bag client:only="preact" /></section>
+</Base>

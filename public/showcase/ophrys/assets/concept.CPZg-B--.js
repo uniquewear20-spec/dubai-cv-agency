@@ -1,0 +1,1 @@
+var e={name:`Zenith Dubai`,slug:`ophrys`,home:`/websites/`,start:`/websites/#start`,enquiry:`/api/showcase-enquiry/`};export{e as t};
