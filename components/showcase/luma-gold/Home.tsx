@@ -6,33 +6,13 @@
 // souk way (weight x rate + making + stone). Checkout stops at a concept notice. A Zenith Dubai concept.
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { aed, ATELIER, CATS, CRAFT, DETAILS, FAQ, FORMS, GOLDS, IMG, PIECES, priceRing, RATES, SIZES, STONES, type Build, type Piece } from "@/lib/showcase/luma-gold";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useDialog, useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
+import { useDialog } from "../kit/hooks";
 import { useBag } from "../kit/useBag";
-import { ATELIER, CATS, CRAFT, DETAILS, FAQ, FORMS, GOLDS, IMG, PIECES, RATES, SIZES, STONES, aed, priceRing, type Build, type Piece } from "@/lib/showcase/luma-gold";
-
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className={`lg-rv ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="lg-logo">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="18" r="10" fill="none" stroke="currentColor" strokeWidth="3" />
-        <circle cx="16" cy="6.5" r="4" className="lg-logo-pearl" />
-      </svg>
-      LUMA
-    </span>
-  );
-}
+import { Bag, Footer, Header, Notice, Reveal } from "./Chrome";
 
 const ell = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
 
@@ -228,80 +208,6 @@ function PieceSheet({ piece, close, add }: { piece: Piece | null; close: () => v
   );
 }
 
-function Bag({ open, close, bag, onCheckout }: { open: boolean; close: () => void; bag: ReturnType<typeof useBag>; onCheckout: (s: string) => void }) {
-  const box = useDialog(open, close);
-  const [insured, setInsured] = useState(true);
-  if (!open) return null;
-  const delivery = bag.lines.length ? (insured ? 60 : 0) : 0;
-  const total = bag.subtotal + delivery;
-  return (
-    <div className="lg-layer" role="dialog" aria-modal="true" aria-labelledby="lg-bag-h">
-      <button type="button" className="lg-scrim" tabIndex={-1} aria-label="Close" onClick={close} />
-      <div className="lg-bag" ref={box}>
-        <div className="lg-bag-top">
-          <h2 id="lg-bag-h">Your bag</h2>
-          <button type="button" className="lg-close lg-close-static" onClick={close} data-autofocus>
-            Close
-          </button>
-        </div>
-        {bag.lines.length === 0 ? (
-          <p className="lg-bag-empty">Nothing here yet.</p>
-        ) : (
-          <>
-            <ul className="lg-lines">
-              {bag.lines.map((l) => (
-                <li key={l.key}>
-                  <span className="lg-line-img">
-                    <Img src={l.img} alt="" sizes="64px" widths={[240]} />
-                  </span>
-                  <span className="lg-line-text">
-                    <strong>{l.name}</strong>
-                    {l.note && <span>{l.note}</span>}
-                    <span className="lg-line-qty">
-                      <button type="button" aria-label="One fewer" onClick={() => bag.setQty(l.key, l.qty - 1)}>
-                        −
-                      </button>
-                      {l.qty}
-                      <button type="button" aria-label="One more" onClick={() => bag.setQty(l.key, l.qty + 1)}>
-                        +
-                      </button>
-                      <button type="button" className="lg-text-btn" onClick={() => bag.remove(l.key)}>
-                        Remove
-                      </button>
-                    </span>
-                  </span>
-                  <span>{aed(l.unit * l.qty)}</span>
-                </li>
-              ))}
-            </ul>
-            <label className="lg-check">
-              <input type="checkbox" checked={insured} onChange={(e) => setInsured(e.target.checked)} />
-              <span>Insured courier in the UAE, signed for, {aed(60)}. Untick to collect from the boutique.</span>
-            </label>
-            <dl className="lg-totals">
-              <div>
-                <dt>Pieces</dt>
-                <dd>{aed(bag.subtotal)}</dd>
-              </div>
-              <div>
-                <dt>{insured ? "Insured courier" : "Collect in the boutique"}</dt>
-                <dd>{delivery ? aed(delivery) : "Free"}</dd>
-              </div>
-              <div className="lg-totals-all">
-                <dt>Total</dt>
-                <dd>{aed(total)}</dd>
-              </div>
-            </dl>
-            <button type="button" className="lg-btn lg-btn-wide" onClick={() => onCheckout(`${bag.count} piece${bag.count > 1 ? "s" : ""}, ${aed(total)}.`)}>
-              Continue to payment
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
 const LABELS: EnquiryLabels = {
   name: "Your name",
   email: "Email",
@@ -325,7 +231,6 @@ export default function LumaGoldHome() {
   const [piece, setPiece] = useState<Piece | null>(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const noticeBox = useDialog(note !== null, () => setNote(null));
   const list = useMemo(() => PIECES.filter((p) => cat === "all" || p.cat === cat), [cat]);
   const addPiece = (p: Piece) => {
     bag.add({ key: p.id, id: p.id, name: p.name, note: `${p.karat}, ${p.grams} g`, img: p.img, unit: p.price });
@@ -344,20 +249,7 @@ export default function LumaGoldHome() {
       <a href="#collection" className="lg-skip">
         Skip to the collection
       </a>
-      <header className="lg-bar">
-        <a href="#top" aria-label="LUMA GOLD, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Shop">
-          <a href="#collection">Collection</a>
-          <a href="#builder">Build a ring</a>
-          <a href="#atelier">Atelier</a>
-          <a href="#boutique">Boutique</a>
-        </nav>
-        <button type="button" className="lg-bag-btn" onClick={() => setOpen(true)} aria-label={`Bag, ${bag.count} pieces`}>
-          Bag <span>{bag.count}</span>
-        </button>
-      </header>
+      <Header count={bag.count} openBag={() => setOpen(true)} />
       <a className="lg-concept" href="#faq">
         Concept website. LUMA GOLD is fictional.
       </a>
@@ -405,7 +297,7 @@ export default function LumaGoldHome() {
           <ul className="lg-grid">
             {list.map((p) => (
               <li key={p.id}>
-                <button type="button" className="lg-card" onClick={() => setPiece(p)}>
+                <Link className="lg-card" href={`/showcase/luma-gold/${p.id}/`}>
                   <span className="lg-card-img">
                     <Img src={p.img} alt={p.alt} sizes="(min-width: 1000px) 25vw, 50vw" widths={[480, 800]} />
                   </span>
@@ -413,6 +305,9 @@ export default function LumaGoldHome() {
                   <span className="lg-card-meta">
                     {p.karat}, {p.grams} g<strong>{aed(p.price)}</strong>
                   </span>
+                </Link>
+                <button type="button" className="lg-quick" onClick={() => setPiece(p)} aria-label={`Quick view: ${p.name}`}>
+                  Quick view
                 </button>
               </li>
             ))}
@@ -498,34 +393,10 @@ export default function LumaGoldHome() {
           </div>
         </section>
       </main>
-      <footer className="lg-footer">
-        <Logo />
-        <p className="lg-small">LUMA GOLD is a fictional jeweller. Pieces, prices, rates and photographs are illustrative and AI-generated for this concept. Nothing can be bought here.</p>
-        <p className="lg-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
       <PieceSheet key={piece?.id ?? "none"} piece={piece} close={() => setPiece(null)} add={addPiece} />
       <Bag open={open} close={() => setOpen(false)} bag={bag} onCheckout={(s) => { setOpen(false); setNote(s); }} />
-      {note !== null && (
-        <div className="lg-layer lg-notice" role="dialog" aria-modal="true" aria-labelledby="lg-n-h">
-          <button type="button" className="lg-scrim" tabIndex={-1} aria-label="Close" onClick={() => setNote(null)} />
-          <div className="lg-notice-box" ref={noticeBox}>
-            <Logo />
-            <h2 id="lg-n-h">Payment would start here</h2>
-            <p className="lg-notice-sum">{note}</p>
-            <p>LUMA GOLD is a concept website by Zenith Dubai. The jeweller is invented, so there is no payment step and nothing was ordered.</p>
-            <div className="lg-notice-actions">
-              <button type="button" className="lg-btn" onClick={() => setNote(null)} data-autofocus>
-                Back to the collection
-              </button>
-              <Link href="/" className="lg-btn lg-btn-line">
-                Want a website like this?
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+      <Notice note={note} close={() => setNote(null)} />
     </div>
   );
 }

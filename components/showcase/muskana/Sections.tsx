@@ -2,6 +2,7 @@
 
 // MUSKANA's other sections: hero, shop, close-ups, craft, lookbook, gifting, boutique, contact, FAQ.
 
+import Link from "next/link";
 import { useState } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
@@ -47,8 +48,10 @@ export function Shop() {
       <ul>
         {PRODUCTS.map((p) => (
           <li key={p.id}>
-            <Img src={p.img} alt={p.name[lang]} sizes="(max-width: 700px) 50vw, 25vw" widths={[400, 700]} />
-            <h3>{p.name[lang]}</h3>
+            <Link href={`/showcase/muskana/${p.id}/`}>
+              <Img src={p.img} alt={p.name[lang]} sizes="(max-width: 700px) 50vw, 25vw" widths={[400, 700]} />
+              <h3>{p.name[lang]}</h3>
+            </Link>
             <p>
               {p.kind[lang]}
               {p.size !== "—" && `, ${p.size}`}

@@ -9,6 +9,7 @@ import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { Bag } from "./Bag";
 import { MuskanaProvider, useMuskana } from "./state";
+import { useBase } from "../kit/base";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -52,6 +53,7 @@ function BagButton() {
 }
 
 function Bar() {
+  const base = useBase("muskana");
   const { t, open } = useMuskana();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -62,12 +64,12 @@ function Bar() {
   }, []);
   return (
     <header className={`mu-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="mu-bar-logo" aria-label="MUSKANA">
+      <a href={`${base}#top`} className="mu-bar-logo" aria-label="MUSKANA">
         <Logo />
       </a>
       <nav className="mu-bar-nav" aria-label={t.menu}>
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -83,6 +85,7 @@ function Bar() {
 }
 
 function Menu() {
+  const base = useBase("muskana");
   const { overlay, open, t } = useMuskana();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -97,7 +100,7 @@ function Menu() {
       </div>
       <nav className="mu-sheet-nav">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`} onClick={() => open(null)}>
+          <a key={n} href={`${base}#${n}`} onClick={() => open(null)}>
             {t.nav[n]}
           </a>
         ))}
@@ -136,6 +139,7 @@ function Notice() {
 }
 
 function Footer() {
+  const base = useBase("muskana");
   const { t } = useMuskana();
   return (
     <footer className="mu-footer">
@@ -143,7 +147,7 @@ function Footer() {
       <p className="mu-footer-tag">{t.tagline}</p>
       <nav className="mu-footer-nav" aria-label="MUSKANA">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -157,17 +161,18 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("muskana");
   const { lang, t } = useMuskana();
   return (
     <div className="mu" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#layer" className="mu-skip">
+      <a href={`${base}#layer`} className="mu-skip">
         {t.skip}
       </a>
       <Bar />
       <Menu />
       <Notice />
       <Bag />
-      <a className="mu-concept" href="#faq" aria-label={t.concept}>
+      <a className="mu-concept" href={`${base}#faq`} aria-label={t.concept}>
         <Mark size={14} />
         <span className="mu-concept-long">{t.concept}</span>
         <span className="mu-concept-short" aria-hidden>
