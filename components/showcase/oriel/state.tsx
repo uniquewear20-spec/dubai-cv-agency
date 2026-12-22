@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { UI, type Lang, type UIStrings } from "@/lib/showcase/oriel";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | null;
 
@@ -21,7 +21,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function OrielProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("oriel-88.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("oriel-88.lang");
   const [floor, setFloor] = usePersist<number>("oriel-88.floor", 44);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const setLang = useCallback((l: Lang) => setLangRaw(l), [setLangRaw]);

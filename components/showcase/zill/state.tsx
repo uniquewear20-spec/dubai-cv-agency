@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EMPTY_BRIEF, UI, type Brief, type Lang, type UIStrings } from "@/lib/showcase/zill";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | { project: string } | null;
 
@@ -21,7 +21,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function ZillProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("zill.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("zill.lang");
   const [brief, setBriefRaw] = usePersist<Brief>("zill.brief.v1", EMPTY_BRIEF);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const setLang = useCallback((l: Lang) => setLangRaw(l), [setLangRaw]);

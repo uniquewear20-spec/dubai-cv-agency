@@ -63,6 +63,30 @@ export function usePersist<T>(key: string, initial: T) {
   return [v, set] as const;
 }
 
+/**
+ * The language of a site that speaks English and Arabic. A link with ?lang=ar, as the Arabic pages of Zenith make, wins over
+ * the language chosen last time; choosing another one on the site takes it out of the address again.
+ */
+export function useSiteLang(key: string) {
+  const [lang, save] = usePersist<"en" | "ar">(key, "en");
+  useEffect(() => {
+    const asked = new URLSearchParams(location.search).get("lang");
+    if (asked === "ar" || asked === "en") save(asked);
+  }, [save]);
+  const choose = useCallback(
+    (next: "en" | "ar") => {
+      const url = new URL(location.href);
+      if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        history.replaceState(history.state, "", url);
+      }
+      save(next);
+    },
+    [save],
+  );
+  return [lang, choose] as const;
+}
+
 /** Closes on Escape and moves focus into the box when `open` turns true. */
 export function useDialog(open: boolean, close: () => void) {
   const box = useRef<HTMLDivElement>(null);

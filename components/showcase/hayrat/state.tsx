@@ -5,7 +5,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EMPTY_STAY, UI, type Lang, type Stay, type UIStrings } from "@/lib/showcase/hayrat";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "book" | "notice" | null;
 
@@ -22,7 +22,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function HayratProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("hayrat.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("hayrat.lang");
   const [stay, setStayRaw] = usePersist<Stay>("hayrat.stay.v1", EMPTY_STAY);
   const [overlay, setOverlay] = useState<Overlay>(null);
 

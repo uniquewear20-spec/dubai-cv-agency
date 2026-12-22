@@ -5,7 +5,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EMPTY_BOOKING, EMPTY_GIFT, UI, type Booking, type Gift, type Lang, type UIStrings } from "@/lib/showcase/mawqid";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | null;
 
@@ -24,7 +24,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function MawqidProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("mawqid.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("mawqid.lang");
   const [booking, setBookingRaw] = usePersist<Booking>("mawqid.booking.v1", EMPTY_BOOKING);
   const [gift, setGiftRaw] = usePersist<Gift>("mawqid.gift.v1", EMPTY_GIFT);
   const [overlay, setOverlay] = useState<Overlay>(null);

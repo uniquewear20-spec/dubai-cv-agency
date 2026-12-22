@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_BLEND, UI, type Blend, type Lang, type UIStrings } from "@/lib/showcase/muskana";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | "bag" | null;
 export type Line = { id: string; qty: number };
@@ -24,7 +24,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function MuskanaProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("muskana.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("muskana.lang");
   const [blend, setBlendRaw] = usePersist<Blend>("muskana.blend.v1", DEFAULT_BLEND);
   const setBlend = useCallback((fn: (b: Blend) => Blend) => setBlendRaw((b) => fn({ ...DEFAULT_BLEND, ...b })), [setBlendRaw]);
   const [bag, setBagRaw] = usePersist<Line[]>("muskana.bag.v1", []);

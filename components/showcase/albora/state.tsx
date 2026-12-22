@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { UI, type Lang, type UIStrings } from "@/lib/showcase/albora";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 export type Overlay = "menu" | "notice" | "home" | "gallery" | null;
 
@@ -27,7 +27,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function AlboraProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("albora.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("albora.lang");
   const [home, setHome] = usePersist<string>("albora.home", "");
   const [about, setAbout] = useState("");
   const [shot, setShot] = useState(0);

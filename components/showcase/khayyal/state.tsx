@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_BUILD, UI, type Build, type Lang, type UIStrings } from "@/lib/showcase/khayyal";
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | null;
 
@@ -21,7 +21,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function KhayyalProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("khayyal.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("khayyal.lang");
   const [build, setBuildRaw] = usePersist<Build>("khayyal.build.v1", DEFAULT_BUILD);
   const setBuild = useCallback((fn: (b: Build) => Build) => setBuildRaw((b) => fn({ ...DEFAULT_BUILD, ...b })), [setBuildRaw]);
   const [overlay, setOverlay] = useState<Overlay>(null);

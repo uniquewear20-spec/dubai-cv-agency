@@ -7,7 +7,7 @@ import { UI, type Lang, type UIStrings } from "@/lib/showcase/mabsam";
 
 export type Finder = { concerns: string[]; nerves: string; span: number };
 const DEFAULT_FINDER: Finder = { concerns: ["checkup"], nerves: "little", span: 1 };
-import { usePersist } from "../kit/hooks";
+import { usePersist, useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | null;
 
@@ -24,7 +24,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function MabsamProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("mabsam.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("mabsam.lang");
   const [finder, setFinderRaw] = usePersist<Finder>("mabsam.finder.v1", DEFAULT_FINDER);
   const setFinder = useCallback((fn: (b: Finder) => Finder) => setFinderRaw((b) => fn({ ...DEFAULT_FINDER, ...b })), [setFinderRaw]);
   const [overlay, setOverlay] = useState<Overlay>(null);

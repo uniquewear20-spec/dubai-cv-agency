@@ -4,7 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { UI, type Lang, type UIStrings } from "@/lib/showcase/shoreline";
-import { usePersist } from "../kit/hooks";
+import { useSiteLang } from "../kit/hooks";
 
 type Overlay = "menu" | "notice" | null;
 
@@ -19,7 +19,7 @@ interface Ctx {
 const C = createContext<Ctx | null>(null);
 
 export function ShoreProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangRaw] = usePersist<Lang>("shoreline-9.lang", "en");
+  const [lang, setLangRaw] = useSiteLang("shoreline-9.lang");
   const [overlay, setOverlay] = useState<Overlay>(null);
   const setLang = useCallback((l: Lang) => setLangRaw(l), [setLangRaw]);
   const open = useCallback((o: Overlay) => setOverlay(o), []);
