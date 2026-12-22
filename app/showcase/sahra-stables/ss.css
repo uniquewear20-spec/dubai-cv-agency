@@ -897,3 +897,6 @@
   .ssb-also-pic { min-height: 0; aspect-ratio: 4 / 3; }
 }
 @media (prefers-reduced-motion: reduce) { .ssb-head, .ssb-draw { animation: none; } }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.ss { color-scheme: light; }

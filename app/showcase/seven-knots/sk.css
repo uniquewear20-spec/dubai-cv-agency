@@ -853,6 +853,7 @@
 .skp-rail input { width: 100%; height: 24px; margin: 0; accent-color: var(--turq); cursor: ew-resize; }
 .skp-offer { display: grid; justify-items: start; gap: 14px; min-width: 250px; max-width: 320px; }
 .skp-offer p { font-size: 16px; line-height: 1.4; }
+@media (min-width: 901px) { .skp-hour .skp-offer { width: 330px; max-width: none; } .skp-hour .skp-offer p { min-height: 4.2em; } }
 .skp-offer strong { display: block; font: 700 21px/1.2 var(--display); }
 .skp-still { position: relative; height: calc(100svh - 65px); min-height: 540px; overflow: hidden; color: #fff; }
 .skp-still > *:first-child { position: absolute; inset: 0; }

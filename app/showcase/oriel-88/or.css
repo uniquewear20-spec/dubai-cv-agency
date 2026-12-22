@@ -832,6 +832,7 @@ html.or-locked body {
 }
 .or-form select option {
   color: var(--ink);
+  background: #fff;
 }
 .or-form :is(input, select, textarea):focus {
   outline: none;

@@ -1267,3 +1267,6 @@
   .ttp .tt-concept { position: static; display: block; padding: 8px var(--pad); border-radius: 0; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .ttp-plate, .ttp-glass { animation: none; transition: none; } }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.tt { color-scheme: light; }

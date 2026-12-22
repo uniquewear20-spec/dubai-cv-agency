@@ -965,3 +965,6 @@
   .shv-looks button, .shv-who button { padding-inline: 16px; }
 }
 .shv { color-scheme: light; }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.sh { color-scheme: light; }

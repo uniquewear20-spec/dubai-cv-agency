@@ -1638,6 +1638,7 @@ html.mq-locked body {
 }
 .mq-form select option {
   color: var(--ink);
+  background: #fff;
 }
 .mq-form-wide {
   grid-column: 1 / -1;
@@ -2032,3 +2033,6 @@ html.mq-locked body {
   .mqp-stage, .mqp-ask { position: static; }
   .mqp-stage { margin-inline: -8px; }
 }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.mq :is(input[type="checkbox"], input[type="radio"]) { color-scheme: light; }

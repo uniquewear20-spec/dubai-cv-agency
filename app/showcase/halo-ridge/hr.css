@@ -271,3 +271,6 @@
   .hrv-place,.hrv-others{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.hrv-house{height:auto}.hrv-stage{position:static}.hrv-card{animation:none}}
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.hr { color-scheme: light; }

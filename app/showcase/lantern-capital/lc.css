@@ -747,3 +747,6 @@
 }
 @media (max-width: 520px) { .lcv-gets ol { grid-template-columns: minmax(0, 1fr); } }
 .lcv { color-scheme: light; }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.lc { color-scheme: light; }

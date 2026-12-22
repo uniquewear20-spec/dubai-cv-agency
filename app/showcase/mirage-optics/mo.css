@@ -1441,3 +1441,6 @@
   .mop-buybar strong { font-size: 16px; }
   .mop .mo-concept { position: static; display: block; padding: 8px var(--pad); border-radius: 0; text-align: center; }
 }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.mo { color-scheme: light; }

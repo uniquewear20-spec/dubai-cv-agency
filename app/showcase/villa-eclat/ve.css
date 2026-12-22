@@ -917,3 +917,6 @@
 .veb-frame .veb-concept { font-size: 14px; color: var(--smoke); }
 .veb .ve-room text { fill: #4b4336; }
 .veb .ve-room rect { stroke: rgba(95, 86, 71, 0.5); }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.ve { color-scheme: light; }

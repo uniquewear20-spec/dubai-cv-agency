@@ -1093,3 +1093,6 @@ html.sh-locked body {
   .shw-count { margin-top: -6px; }
   .shw-rooms > div { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.sh { color-scheme: light; }

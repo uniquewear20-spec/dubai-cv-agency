@@ -1106,3 +1106,6 @@ html.mb-locked body {
   .mbv-after dl, .mbv-book { grid-template-columns: minmax(0, 1fr); }
 }
 .mbv { color-scheme: light; }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.mb { color-scheme: light; }

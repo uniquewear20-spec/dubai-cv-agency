@@ -30,20 +30,18 @@ function Leaves({ d, open }: { d: Door; open?: boolean }) {
   const id = useId().replace(/\W/g, "");
   return (
     <g className={open ? "al-leaves" : undefined}>
-      <defs>
-        <clipPath id={`al-c-${id}`}><path d={ARCH[d.arch]} /></clipPath>
-      </defs>
-      <g clipPath={`url(#al-c-${id})`}>
+      {!open && <defs><clipPath id={`al-c-${id}`}><path d={ARCH[d.arch]} /></clipPath></defs>}
+      <g clipPath={open ? undefined : `url(#al-c-${id})`}>
         {[-1, 1].map((s) => (
           <g key={s} className={s < 0 ? "al-leaf is-l" : "al-leaf is-r"}>
-            <rect x={s < 0 ? -110 : 0} y="-350" width="110" height="350" fill={d.paint} />
-            {[0, 1, 2, 3].map((k) => <path key={k} d={`M${s * (4 + k * 26)} -350V0`} stroke={d.dark} strokeWidth="1.6" />)}
+            <rect x={s < 0 ? -110 : 0} y="-370" width="110" height="370" fill={d.paint} />
+            {[0, 1, 2, 3].map((k) => <path key={k} d={`M${s * (4 + k * 26)} -370V0`} stroke={d.dark} strokeWidth="1.6" />)}
             <path d={`M${s * 4} -14H${s * 104}M${s * 4} -228H${s * 104}`} stroke={d.dark} strokeWidth="5" />
             {STUDS[d.studs].map(([x, y], i) => <circle key={i} cx={s * x} cy={y} r="3" fill="#1c2036" />)}
             <circle cx={s * 12} cy="-118" r="6.5" fill="none" stroke="#c9a14a" strokeWidth="2.6" />
           </g>
         ))}
-        <path d="M0 -350V0" stroke="#101a34" strokeWidth="2.4" className="al-seam" />
+        <path d="M0 -370V0" stroke="#101a34" strokeWidth="2.4" className="al-seam" />
       </g>
     </g>
   );
@@ -90,24 +88,24 @@ function Arrive({ h }: { h: Home }) {
     <section className="ald-arrive" aria-labelledby="ald-h" ref={(el) => { box.current = el; return scene(el); }}>
       <div className="ald-stage">
         <div className="ald-inside"><Img src={src} alt={alt[lang]} eager sizes="100vw" widths={[800, 1200, 1600]} /></div>
-        <svg className="ald-wall" viewBox="-800 -640 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        {/* The leaves move and the wall does not, so each is its own picture: the wall is drawn once, however far you walk in. */}
+        <div className="ald-cam" aria-hidden><svg viewBox="-800 -640 1600 900" preserveAspectRatio="xMidYMid slice"><Leaves d={d} open /></svg></div>
+        <div className="ald-cam" aria-hidden><svg className="ald-wall" viewBox="-800 -640 1600 900" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="ald-lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf9f4" /><stop offset=".6" stopColor="#ece7dd" /><stop offset="1" stopColor="#d7d1c6" /></linearGradient>
-            <filter id="ald-trowel" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed={HOMES.indexOf(h) + 3} /><feColorMatrix values="0 0 0 0 .46  0 0 0 0 .43  0 0 0 0 .4  0 0 0 .34 -.09" /></filter>
             <mask id="ald-hole"><rect x="-2400" y="-1400" width="4800" height="2800" fill="#fff" /><path d={ARCH[d.arch]} fill="#000" /></mask>
           </defs>
           <g mask="url(#ald-hole)">
             <rect x="-2400" y="-1400" width="4800" height="2800" fill="url(#ald-lime)" />
-            <rect x="-800" y="-640" width="1600" height="900" filter="url(#ald-trowel)" />
+            <image href="/showcase/albora/lime.webp" x="-800" y="-640" width="1600" height="900" preserveAspectRatio="none" transform={HOMES.indexOf(h) % 2 ? "scale(-1 1)" : undefined} />
             <path d={ARCH[d.arch]} fill="none" stroke="#c9c2b4" strokeWidth="26" />
             <path d="M-2400 0H2400V1400H-2400Z" fill="#cfc7b7" />
             <path d="M-170 0H170L196 44H-196ZM-206 44H206L236 96H-236Z" fill="#f1ede4" stroke="#b9b09d" strokeWidth="2" />
           </g>
-          <Leaves d={d} open />
           <g className="ald-tile"><Tile h={h} d={d} x={178} y={-196} s={1.35} /></g>
           <g transform="translate(-196 -216)"><path d="M0 -42V-26M-15 -26H15L19 14H-19ZM-22 14H22" fill="#f6d58a" stroke="#24304f" strokeWidth="3" /></g>
           <Bloom seed={HOMES.indexOf(h) + 1} />
-        </svg>
+        </svg></div>
         <div className="ald-out">
           <button type="button" className="al-btn al-btn-ink" onClick={() => { const r = box.current!.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>{tx.knock}</button>
           <p>{tx.steps}</p>

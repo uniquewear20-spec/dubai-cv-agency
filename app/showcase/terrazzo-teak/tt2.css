@@ -876,3 +876,6 @@
 }
 @media (max-width: 620px) { .ttv-mix { grid-template-columns: minmax(0, 1fr); } }
 .tt2-feature-go { margin-top: 26px; justify-self: start; }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.tt2 { color-scheme: light; }

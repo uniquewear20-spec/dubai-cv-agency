@@ -1674,6 +1674,7 @@ html.zl-locked body {
 }
 .zl-form select option {
   color: var(--ink);
+  background: #fff;
 }
 .zl-form textarea {
   resize: vertical;

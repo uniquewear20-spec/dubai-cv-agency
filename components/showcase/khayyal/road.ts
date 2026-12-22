@@ -22,14 +22,21 @@ export class Road {
     this.dune = [0, 1].map((k) => { const p = [r() * 6, r() * 6, r() * 6]; return Array.from({ length: 241 }, (_, i) => { const a = (i / 240) * 6.283 * (k ? 5 : 3); return (0.5 + 0.5 * Math.sin(a + p[0])) ** 1.6 * 0.6 + (0.5 + 0.5 * Math.sin(a * 2.7 + p[1])) ** 2 * 0.3 + 0.1 * Math.sin(a * 6.1 + p[2]); }); });
     this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; if (this.seen) this.wake(); }); this.io.observe(el); this.size();
   }
-  size() { const b = this.el.getBoundingClientRect(); this.W = Math.max(1, b.width); this.H = Math.max(1, b.height); this.dpr = Math.min(1.75, devicePixelRatio || 1); this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr); this.wake(); }
+  size() { const b = this.el.getBoundingClientRect(); this.W = Math.max(1, b.width); this.H = Math.max(1, b.height); this.dpr = this.slow ? 1 : Math.min(1.75, devicePixelRatio || 1); this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr); this.wake(); }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; this.seen = false; this.io.disconnect(); }
   wake() { if (!this.raf && this.seen) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }
   private frame = (now: number) => {
     const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.raf = 0; if (!this.calm) this.t += dt;
     const was = this.d; this.d += (this.target - this.d) * (this.calm ? 1 : Math.min(1, dt * 7)); this.head += bend(this.d) * (this.d - was);
-    this.draw(); if (this.seen && (!this.calm || Math.abs(this.target - this.d) > 0.05)) this.raf = requestAnimationFrame(this.frame);
+    const still = Math.abs(this.target - this.d) < 0.05;
+    // Standing still, only the dust and the engine move: half the frames are enough.
+    if (!still || this.rest++ % 2 === 0) {
+      const t0 = performance.now(); this.draw(); this.cost.push(performance.now() - t0 + Math.max(0, dt * 1000 - 34));
+      if (!this.slow && this.cost.length > 30) { const m = this.cost.reduce((a, v) => a + v, 0) / this.cost.length; this.cost = []; if (m > 14) { this.slow = true; this.size(); return; } }
+    }
+    if (this.seen && (!this.calm || !still)) this.raf = requestAnimationFrame(this.frame);
   };
+  private slow = false; private cost: number[] = []; private rest = 0;
   private get f() { return Math.max(this.W * 0.92, this.H * 0.62); }
   private get hz() { return this.H * 0.47 + (this.calm ? 0 : Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.d * 0.31) * 0.9); }
   /** Metres to pixels: x to the right of the road's middle, h above it, z ahead. */

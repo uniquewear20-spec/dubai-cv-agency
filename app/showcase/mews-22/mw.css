@@ -943,3 +943,6 @@
   .mwp-4 { border-right: 0; }
   .mwp-plans { max-height: 150mm; }
 }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.mw { color-scheme: light; }

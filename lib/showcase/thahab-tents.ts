@@ -16,8 +16,8 @@ export const MORE: Record<TentId, { inside: number; outside: number; about: L; f
       [l("Terrace", "الشرفة"), l("On the ridge, with a fire bowl lit at sunset", "على الكثيب، وفيها موقد يُشعل عند الغروب")],
       [l("Cooling", "التبريد"), l("Quiet air by day, open canvas by night", "تبريد هادئ نهاراً، وقماش مفتوح ليلاً")],
     ],
-    lamps: [[53.7, 23, 21], [33.7, 66, 9], [89.5, 66, 13], [4, 60, 11], [82.7, 53, 9], [30, 48, 7]],
-    sky: [[[10.1, 47], [10.6, 42], [12.2, 38.9], [39.3, 27.4], [58, 41], [59, 47]]],
+    lamps: [[53.7, 23, 21], [33.7, 66, 9], [89.5, 66, 13], [4, 60, 11], [82.7, 53, 6], [30, 48, 7]],
+    sky: [[[10.1, 47], [10.6, 42], [12.2, 38.9], [39.3, 27.4], [58, 41], [59, 47]], [[79, 43.4], [87.4, 42.3], [87.4, 47.2], [83.9, 47.1], [82.2, 47.2], [80.4, 47.5], [79.1, 47.8]]],
     skip: (x, y) => y > 44.5 || (Math.abs(x - 37.8) < 1.3 && y > 36) || (Math.abs(x - 50.6) < 1.5 && y > 29) || Math.abs(y - (39.7 - ((x - 37.8) / 12.8) * 6.2)) < 1.3 || (x > 38 && Math.abs(y - (40 + ((x - 38.5) / 21) * 1.6)) < 1.2),
   },
   family: {
@@ -81,14 +81,14 @@ export const TX = {
 
 const inside = (x: number, y: number, p: P[]) => p.reduce((c, [a, b], i) => { const [e, f] = p[(i + p.length - 1) % p.length]; return b > y !== f > y && x < ((e - a) * (y - b)) / (f - b) + a ? !c : c; }, false);
 /** Stars for the open part of a photograph: the same ones every time, and none on a tent pole. */
-export function stars(id: TentId, want = 90) {
+export function stars(id: TentId, want = 170) {
   const m = MORE[id];
   let s = id === "suite" ? 7 : 19;
   const r = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) / 16777216; };
   const out: { x: number; y: number; r: number; o: number }[] = [];
   for (let i = 0; i < 9000 && out.length < want; i++) {
     const x = r() * 100, y = r() * 52, a = r(), b = r();
-    if (!m.skip(x, y) && m.sky.some((p) => inside(x, y, p))) out.push({ x: +x.toFixed(2), y: +y.toFixed(2), r: +(0.07 + a ** 5 * 0.2).toFixed(3), o: +(0.35 + b * 0.65).toFixed(2) });
+    if (!m.skip(x, y) && m.sky.some((p) => inside(x, y, p))) out.push({ x: +x.toFixed(2), y: +y.toFixed(2), r: +(0.05 + a ** 6 * 0.13).toFixed(3), o: +(0.35 + b * 0.65).toFixed(2) });
   }
   return out;
 }

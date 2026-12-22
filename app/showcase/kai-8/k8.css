@@ -1447,3 +1447,6 @@
   .k8p-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .k8p-plaques button, .k8p-fish { transition: none; animation: none; } }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.k8 input[type="checkbox"] { color-scheme: light; }

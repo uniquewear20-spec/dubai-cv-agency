@@ -22,14 +22,15 @@ function Trail({ more, label }: { more: More; label: string }) {
   const top = (k: number) => 170 - v[k] * 140;
   const line = `M0 168C50 168 70 ${top(0)} ${xs[0]} ${top(0)}${[1, 2, 3].map((k) => `C${xs[k] - 125} ${top(k - 1)} ${xs[k] - 125} ${top(k)} ${xs[k]} ${top(k)}`).join("")}C940 ${top(3)} 960 168 1000 168`;
   return (
-    <svg className="mup-trail" viewBox="0 0 1000 190" preserveAspectRatio="none" role="img" aria-label={label}>
-      <defs>
+    <div className="mup-trail" role="img" aria-label={label}>
+      {/* The haze is drawn once and kept as its own layer, so revealing it from left to right costs nothing. */}
+      <svg className="mup-haze" viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden><defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8cf8f" stopOpacity=".62" /><stop offset="1" stopColor="#c9a14a" stopOpacity="0" /></linearGradient>
         <filter id={`${id}f`} x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".006 .03" numOctaves="3" seed="4" /><feDisplacementMap in="SourceGraphic" scale="38" /><feGaussianBlur stdDeviation="7" /></filter>
       </defs>
-      <path d={`${line}V190H0Z`} fill={`url(#${id})`} filter={`url(#${id}f)`} />
-      <path d={line} className="mup-line" />
-    </svg>
+      <path d={`${line}V190H0Z`} fill={`url(#${id})`} filter={`url(#${id}f)`} /></svg>
+      <svg viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden><path d={line} className="mup-line" /></svg>
+    </div>
   );
 }
 

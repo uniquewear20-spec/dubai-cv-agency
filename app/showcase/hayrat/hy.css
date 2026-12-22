@@ -2151,3 +2151,6 @@ html.hy-locked body {
     clip-path: none;
   }
 }
+
+/* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
+.hy { color-scheme: light; }

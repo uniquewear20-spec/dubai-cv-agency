@@ -369,6 +369,7 @@ html.kh-locked body {
 }
 .kh-form select option {
   color: var(--ink);
+  background: #fff;
 }
 .kh-form :is(input, select, textarea):focus {
   outline: none;

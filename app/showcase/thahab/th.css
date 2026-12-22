@@ -371,6 +371,7 @@ html.th-locked body {
 }
 .th-form select option {
   color: var(--ink);
+  background: #fff;
 }
 .th-form :is(input, select, textarea):focus {
   outline: none;
