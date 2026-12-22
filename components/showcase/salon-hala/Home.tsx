@@ -8,10 +8,13 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { FAQ, freeStarts, hhmm, IMG, LENGTHS, LEVELS, priceFor, PRODUCTS, SERVICES, STYLISTS, TEXTURES, type ServiceId, type Stylist } from "@/lib/showcase/salon-hala";
 import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
-import { FAQ, IMG, LENGTHS, LEVELS, PRODUCTS, SERVICES, STYLISTS, TEXTURES, freeStarts, hhmm, priceFor, type ServiceId, type Stylist } from "@/lib/showcase/salon-hala";
+import { useQuery } from "../kit/query";
+import { SERVICE_PAGES } from "@/lib/showcase/salon-hala-services";
+import { useReveal } from "../kit/hooks";
+import { aed, Footer, Head, Header } from "./Chrome";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -22,20 +25,8 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   );
 }
 
-function Logo() {
-  return (
-    <span className="sh-logo">
-      <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden>
-        <path d="M1.5 23V9.5a7.5 7.5 0 0 1 15 0V23" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="9" cy="9.5" r="3" fill="none" stroke="#c6a46a" strokeWidth="1.4" />
-      </svg>
-      SALON HALA
-    </span>
-  );
-}
-
-const aed = (n: number) => `AED ${n.toLocaleString("en-US")}`;
 const noSub = () => () => {};
+
 /** "2026-12-11|5|930": the date, weekday and minutes past midnight in Dubai, on the client only. */
 function dubaiNow() {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
@@ -45,24 +36,16 @@ function dubaiNow() {
   const mins = Math.floor((get("hour") * 60 + get("minute")) / 30) * 30;
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}|${wd}|${mins}`;
 }
-const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function Head({ len }: { len: number }) {
-  const end = [32, 47, 60, 74][len];
-  return (
-    <svg viewBox="0 0 60 80" aria-hidden className="sh-head">
-      <path d={`M17 22C16 8 44 8 43 22C44 ${end - 8} 45 ${end - 2} 46 ${end}C38 ${end + 3} 22 ${end + 3} 14 ${end}C15 ${end - 2} 16 ${end - 8} 17 22Z`} className="sh-head-hair" />
-      <circle cx="30" cy="24" r="10" className="sh-head-face" />
-      <path d="M9 80C10 63 20 56 30 56S50 63 51 80" className="sh-head-body" />
-    </svg>
-  );
-}
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 type Pick = { svc: ServiceId | null; len: number | null; who: string | null; day: string | null; time: number | null };
 
-function Booking({ pick, set, take, onTake }: { pick: Pick; set: (p: Partial<Pick>) => void; take: Record<string, number>; onTake: (id: string, size: number | null) => void }) {
+function Booking({ pick, set, take, onTake, look }: { look: string; pick: Pick; set: (p: Partial<Pick>) => void; take: Record<string, number>; onTake: (id: string, size: number | null) => void }) {
   const now = useSyncExternalStore(noSub, dubaiNow, () => "");
   const [today, , minsNow] = now ? now.split("|") : ["", "0", "0"];
   const days = today
@@ -92,7 +75,7 @@ function Booking({ pick, set, take, onTake }: { pick: Pick; set: (p: Partial<Pic
   });
   const shopTotal = shop.reduce((a, x) => a + x.size.aed, 0);
   const ready = svc && pick.len !== null && chosen && day && pick.time !== null;
-  const summary = ready ? `${svc.name}, ${LENGTHS[pick.len!].name.toLowerCase()}, with ${chosen.name}, ${day.long} at ${hhmm(pick.time!)}` : "";
+  const summary = ready ? `${svc.name}${look ? ` (${look.toLowerCase()})` : ""}, ${LENGTHS[pick.len!].name.toLowerCase()}, with ${chosen.name}, ${day.long} at ${hhmm(pick.time!)}` : "";
   return (
     <section id="book" className="sh-book" aria-labelledby="sh-b-h">
       <div className="sh-book-steps">
@@ -175,7 +158,7 @@ function Booking({ pick, set, take, onTake }: { pick: Pick; set: (p: Partial<Pic
         <dl>
           <div>
             <dt>Service</dt>
-            <dd>{svc ? svc.name : "Not chosen"}</dd>
+            <dd>{svc ? `${svc.name}${look ? `, ${look.toLowerCase()}` : ""}` : "Not chosen"}</dd>
           </div>
           <div>
             <dt>Hair</dt>
@@ -239,37 +222,26 @@ const LABELS: EnquiryLabels = {
 const TEX = ["Shine that catches the light", "A lather that stays soft", "Oil, two drops at a time", "Curls that keep their shape"];
 
 export default function SalonHalaHome() {
-  const [pick, setPick] = useState<Pick>({ svc: null, len: null, who: null, day: null, time: null });
-  const [take, setTake] = useState<Record<string, number>>({});
+  const [own, setPick] = useState<Partial<Pick>>({});
+  const [kept, setTake] = useState<Record<string, number | null>>({});
+  // What was chosen on a service's own page comes along in the address.
+  const asked = useQuery("service"), askedLen = useQuery("len"), askedWho = useQuery("who"), askedLook = useQuery("look"), how = useQuery("how"), aside = useQuery("take");
+  const from = SERVICE_PAGES.find((x) => x.id === asked);
+  const pick: Pick = { svc: from?.id ?? null, len: from && /^[0-3]$/.test(askedLen) ? Number(askedLen) : null, who: from && (askedWho === "any" || STYLISTS.some((x) => x.id === askedWho)) ? askedWho : null, day: null, time: null, ...own };
+  const wanted = from && pick.svc === from.id ? from.looks.find((x) => x.id === askedLook)?.name ?? "" : "";
+  const look = wanted && ["a-few-pieces", "balayage", "all-over"].includes(how) ? `${wanted}, ${how.replace(/-/g, " ")}` : wanted;
+  const take: Record<string, number> = {};
+  for (const [k, v] of Object.entries({ ...(PRODUCTS.some((x) => x.id === aside) ? { [aside]: 0 } : {}), ...kept })) if (v !== null) take[k] = v;
   const [size, setSize] = useState<Record<string, number>>({});
   const set = (p: Partial<Pick>) => setPick((x) => ({ ...x, ...p }));
   const toBook = () => document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const onTake = (id: string, s: number | null) =>
-    setTake((t) => {
-      const n = { ...t };
-      if (s === null) delete n[id];
-      else n[id] = s;
-      return n;
-    });
+  const onTake = (id: string, s: number | null) => setTake((t) => ({ ...t, [id]: s }));
   return (
     <div className="sh">
       <a href="#book" className="sh-skip">
         Skip to booking
       </a>
-      <header className="sh-bar">
-        <a href="#top" aria-label="SALON HALA, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Salon">
-          <a href="#services">Services</a>
-          <a href="#stylists">Stylists</a>
-          <a href="#shop">Shop</a>
-          <a href="#visit">Visit</a>
-        </nav>
-        <a href="#book" className="sh-btn sh-btn-small">
-          Book
-        </a>
-      </header>
+      <Header />
       <a className="sh-concept" href="#faq">
         Concept website. SALON HALA is fictional.
       </a>
@@ -313,6 +285,7 @@ export default function SalonHalaHome() {
                   <em>
                     From {aed(s.aed[0])}, {s.mins[0] === s.mins[3] ? `${s.mins[0]} minutes` : `${s.mins[0]} to ${s.mins[3]} minutes`}
                   </em>
+                  <Link href={`/showcase/salon-hala/${s.id}/`} className="sh-menu-more">Try it on the hair</Link>
                 </span>
                 <button
                   type="button"
@@ -362,7 +335,7 @@ export default function SalonHalaHome() {
             ))}
           </ul>
         </section>
-        <Booking pick={pick} set={set} take={take} onTake={onTake} />
+        <Booking pick={pick} set={set} take={take} onTake={onTake} look={look} />
         <section id="shop" className="sh-shop" aria-labelledby="sh-sh-h">
           <div className="sh-shop-banner">
             <Img src={IMG.still} alt="A black and a white bottle with gold caps on a marble plinth, with camellia flowers and argan nuts" sizes="100vw" widths={[800, 1200, 1600]} />
@@ -484,14 +457,7 @@ export default function SalonHalaHome() {
           </div>
         </section>
       </main>
-      <footer className="sh-footer">
-        <Logo />
-        <p className="sh-small">SALON HALA is a fictional salon. Stylists, prices, the diary and the photographs are illustrative and AI-generated for this concept. Nothing can be booked or bought here.</p>
-        <p className="sh-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }
-

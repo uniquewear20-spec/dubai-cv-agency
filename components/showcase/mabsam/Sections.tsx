@@ -3,11 +3,13 @@
 // MABSAM: hero, the treatment finder (the signature), rooms and the first visit, the clinic, care,
 // a breathing exercise, booking, contact and questions.
 
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
 import { sized } from "@/lib/showcase/media";
-import { ALT, CARE, CLINIC, CONCERNS, DETAILS, FAQ, GRID, IMG, NERVES, SPANS, TIMES, shortlist, takenTimes } from "@/lib/showcase/mabsam";
+import { ALT, CARE, CLINIC, CONCERNS, DETAILS, FAQ, GRID, IMG, NERVES, SPANS, TIMES, TREATMENTS, shortlist, takenTimes } from "@/lib/showcase/mabsam";
 import { useMabsam } from "./state";
 
 export function Hero() {
@@ -53,6 +55,7 @@ export function Finder() {
           <dd>{tx.price[lang]}</dd>
         </div>
       </dl>
+      <Link href={`/showcase/mabsam/${tx.id}/`} className="mb-tx-link">{lang === "ar" ? "الزيارة دقيقة بدقيقة" : "The visit, minute by minute"}</Link>
     </li>
   );
   return (
@@ -223,6 +226,7 @@ export function Breathe() {
 const noSub = () => () => {};
 export function Visit() {
   const { t, lang, finder, open } = useMabsam();
+  const asked = useQuery("tx");
   const today = useSyncExternalStore(noSub, () => new Date().toISOString().slice(0, 10), () => "");
   const days = today
     ? Array.from({ length: 16 }, (_, i) => new Date(new Date(today + "T12:00:00Z").getTime() + (i + 1) * 864e5)).filter((d) => d.getUTCDay() !== 5)
@@ -236,7 +240,8 @@ export function Visit() {
   const times = TIMES.filter((h) => !sat || (h >= "10:00" && h <= "15:00"));
   const taken = iso ? takenTimes(iso) : [];
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang === "ar" ? "ar-AE-u-nu-latn" : "en-GB", { ...o, timeZone: "UTC" }).format(d);
-  const reason = finder.concerns.map((c) => CONCERNS.find((x) => x.id === c)?.name[lang]).filter(Boolean).join(lang === "ar" ? "، " : ", ") || t.reasonFree;
+  const about = TREATMENTS.find((x) => x.id === asked)?.name[lang];
+  const reason = about ?? (finder.concerns.map((c) => CONCERNS.find((x) => x.id === c)?.name[lang]).filter(Boolean).join(lang === "ar" ? "، " : ", ") || t.reasonFree);
   return (
     <section className="mb-visit" id="visit" aria-labelledby="mb-visit-h">
       <div className="mb-visit-panel">

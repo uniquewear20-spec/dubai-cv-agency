@@ -4,6 +4,7 @@
 // the four principles, the card model, the work index and its project sheet, materials, process,
 // details, contact and questions.
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
@@ -251,6 +252,9 @@ function ProjectSheet() {
             {p.kind[lang]}, {p.place[lang]}
           </p>
           <h2 id="zl-proj-h">{p.name[lang]}</h2>
+          <Link href={`/showcase/zill/${p.slug}/`} className="zl-btn zl-btn-sun zl-proj-go" onClick={close}>
+            {lang === "ar" ? "شاهد المبنى عبر يوم كامل" : "See the building through a day"}
+          </Link>
           <div className="zl-proj-gallery">
             {p.gallery.map((g) => {
               const im = token(g);

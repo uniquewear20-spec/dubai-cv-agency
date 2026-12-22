@@ -8,11 +8,13 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
+import { aed, AREAS, CARE, CAUSE, FAQ, FIRST, HOW_LONG, IMG, PHYSIOS, PRICES, RED_FLAGS, SPACES, TOOLS, TREATMENTS, VISITS, type AreaId, type PhysioId } from "@/lib/showcase/align";
 import { sized } from "@/lib/showcase/media";
-import { AREAS, CARE, CAUSE, FAQ, FIRST, HOW_LONG, IMG, PHYSIOS, PRICES, RED_FLAGS, SPACES, TOOLS, TREATMENTS, VISITS, aed, type AreaId, type PhysioId } from "@/lib/showcase/align";
+import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
+import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
+import { useReveal } from "../kit/hooks";
+import { dubaiDay, Footer, free, Header, hhmm, MON, noSub, WD } from "./Chrome";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -21,43 +23,6 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
       {children}
     </div>
   );
-}
-
-function Logo() {
-  return (
-    <span className="al-logo">
-      <svg width="16" height="26" viewBox="0 0 16 26" aria-hidden>
-        <circle cx="8" cy="3.5" r="3" fill="currentColor" />
-        <rect x="6" y="8" width="4" height="4" rx="1.4" fill="currentColor" />
-        <rect x="6" y="13.5" width="4" height="4" rx="1.4" fill="currentColor" />
-        <rect x="6" y="19" width="4" height="4" rx="1.4" fill="#2546d6" />
-      </svg>
-      ALIGN
-    </span>
-  );
-}
-
-const noSub = () => () => {};
-const dubaiDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const hash = (s: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-};
-const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-/** Free starts for a physio on a day: 08:00 to 20:00, with taken slots drawn from a seed. */
-function free(who: PhysioId, day: string, wd: number, mins: number) {
-  if (!(PHYSIOS[who].days as readonly number[]).includes(wd)) return [];
-  const h = hash(`${who}|${day}`);
-  const out: number[] = [];
-  for (let t = 8 * 60; t + mins <= 20 * 60; t += 30) {
-    const slot = (t - 480) / 30;
-    if ((h >> (slot % 24)) & 1) continue;
-    out.push(t);
-  }
-  return out;
 }
 
 function Body({ area, pick }: { area: AreaId | null; pick: (a: AreaId) => void }) {
@@ -85,7 +50,10 @@ function Body({ area, pick }: { area: AreaId | null; pick: (a: AreaId) => void }
 
 function Finder() {
   const today = useSyncExternalStore(noSub, dubaiDay, () => "");
-  const [area, setArea] = useState<AreaId | null>(null);
+  const asked = useQuery("area"), deg = useQuery("deg");
+  const [picked, setArea] = useState<AreaId | null>(null);
+  const area = picked ?? AREAS.find((x) => x.id === asked)?.id ?? null;
+  const moved = area === asked && /^\d{1,3}$/.test(deg) ? `, and it reaches ${deg}° today` : "";
   const [long, setLong] = useState<string | null>(null);
   const [cause, setCause] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -103,7 +71,7 @@ function Finder() {
     : [];
   const d = days.find((x) => x.key === day);
   const times = ready && d ? free(who, d.key, d.wd, visit.mins) : [];
-  const summary = ready && d && time !== null ? `${visit.name} for the ${a.name.toLowerCase()} with ${PHYSIOS[who].name}, ${d.long} at ${hhmm(time)}` : "";
+  const summary = ready && d && time !== null ? `${visit.name} for the ${a.name.toLowerCase()} with ${PHYSIOS[who].name}, ${d.long} at ${hhmm(time)}${moved}` : "";
   const reset = () => {
     setDay(null);
     setTime(null);
@@ -140,6 +108,7 @@ function Finder() {
               <p className="al-often">
                 <strong>What often brings people in:</strong> {a.often}
               </p>
+              <Link className="al-areas-link" href={`/showcase/align/${a.id}/`}>{moved ? `Yours reaches ${deg}° today. Measure it again` : `Measure how far your ${a.name.toLowerCase()} goes`}</Link>
               <fieldset>
                 <legend>How long has it hurt?</legend>
                 <div className="al-chips">
@@ -228,7 +197,9 @@ const LABELS: EnquiryLabels = {
 };
 
 const SPACE = ["The gym floor", "The hydrotherapy pool", "Treatment rooms", "Reception"];
+
 const TOOL = ["Taping", "Rollers and bands", "The model we explain with", "Ice, and when to use it"];
+
 const CAREN = ["Mobilising a stiff joint", "Balance work", "Stretching with a strap", "Compression after a hard session"];
 
 export default function AlignHome() {
@@ -237,20 +208,7 @@ export default function AlignHome() {
       <a href="#finder" className="al-skip">
         Skip to the pain finder
       </a>
-      <header className="al-bar">
-        <a href="#top" aria-label="ALIGN, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Clinic">
-          <a href="#finder">Where it hurts</a>
-          <a href="#treatments">Treatments</a>
-          <a href="#first">Your first visit</a>
-          <a href="#visit">Visit</a>
-        </nav>
-        <a href="#finder" className="al-btn al-btn-small">
-          Book
-        </a>
-      </header>
+      <Header />
       <a className="al-concept" href="#faq">
         Concept website. ALIGN is fictional.
       </a>
@@ -414,13 +372,7 @@ export default function AlignHome() {
           </div>
         </section>
       </main>
-      <footer className="al-footer">
-        <Logo />
-        <p className="al-small">ALIGN is a fictional clinic. Its physiotherapists, prices and photographs are illustrative and AI-generated for this concept. Nothing on this page is medical advice.</p>
-        <p className="al-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

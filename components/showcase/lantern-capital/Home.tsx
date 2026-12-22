@@ -7,11 +7,14 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
+import { ASSETS, FAQ, FIRM, IMG, MEETINGS, profileFor, QUESTIONS, SERVICES, STEPS } from "@/lib/showcase/lantern-capital";
 import { sized } from "@/lib/showcase/media";
-import { ASSETS, FAQ, FIRM, IMG, MEETINGS, QUESTIONS, SERVICES, STEPS, profileFor } from "@/lib/showcase/lantern-capital";
+import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
+import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
+import { SERVICE_PAGES } from "@/lib/showcase/lantern-capital-services";
+import { useReveal } from "../kit/hooks";
+import { Footer, Header, Lantern } from "./Chrome";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -19,26 +22,6 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
     <div ref={ref} className={`lc-rv ${className}`}>
       {children}
     </div>
-  );
-}
-
-function Lantern({ glow = 1, size = 22 }: { glow?: number; size?: number }) {
-  return (
-    <svg width={size} height={size * 1.4} viewBox="0 0 20 28" aria-hidden className="lc-lantern">
-      <path d="M10 1v3M6 4h8l1 3H5z" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M5 7h10l-1 15H6z" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M5.8 8h8.4l-.9 13H6.7z" fill="#f3c86a" style={{ opacity: glow }} />
-      <path d="M4 22h12v3H4z" fill="none" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="lc-logo">
-      <Lantern size={16} />
-      Lantern Capital
-    </span>
   );
 }
 
@@ -135,26 +118,15 @@ const ROOMS = ["Reception, under the brass lantern", "The library", "The boardro
 export default function LanternHome() {
   const [profile, setProfile] = useState<string | null>(null);
   const [where, setWhere] = useState(MEETINGS[0]);
-  const opts = [`${where}${profile ? `, with my ${profile.toLowerCase()} profile` : ""}`, "A call first"];
+  const about = useQuery("about"), ready = useQuery("ready"), svc = SERVICE_PAGES.find((x) => x.id === about);
+  const list = svc?.id === "succession" && /^([1-9]|10)$/.test(ready) ? `, ${ready} of 10 papers ready` : "";
+  const opts = [`${where}${svc ? `, about ${svc.name.toLowerCase()}${list}` : ""}${profile ? `, with my ${profile.toLowerCase()} profile` : ""}`, "A call first"];
   return (
     <div className="lc">
       <a href="#profile" className="lc-skip">
         Skip to the risk profile
       </a>
-      <header className="lc-bar">
-        <a href="#top" aria-label="LANTERN CAPITAL, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Firm">
-          <a href="#services">Services</a>
-          <a href="#how">How we work</a>
-          <a href="#profile">Risk profile</a>
-          <a href="#firm">The firm</a>
-        </nav>
-        <a href="#contact" className="lc-btn lc-btn-small">
-          Request a meeting
-        </a>
-      </header>
+      <Header />
       <a className="lc-concept" href="#faq">
         Concept website. LANTERN CAPITAL is fictional.
       </a>
@@ -183,13 +155,14 @@ export default function LanternHome() {
         <section id="services" className="lc-services" aria-labelledby="lc-s-h">
           <h2 id="lc-s-h">What we do</h2>
           <ul>
-            {SERVICES.map((s) => (
+            {SERVICES.map((s, i) => (
               <li key={s.name}>
                 <span className="lc-svc-img">
                   <Img src={s.img} alt={s.alt} sizes="(min-width: 900px) 25vw, 50vw" widths={[480, 800]} />
                 </span>
                 <h3>{s.name}</h3>
                 <p>{s.line}</p>
+                <Link href={`/showcase/lantern-capital/${SERVICE_PAGES[i].id}/`} className="lc-svc-more">{["Read the charter", "Read the plan", "Read a report", "Open the folder"][i]}</Link>
               </li>
             ))}
           </ul>
@@ -258,6 +231,7 @@ export default function LanternHome() {
                 ))}
               </div>
             </fieldset>
+            {svc && <p className="lc-carry">About {svc.name.toLowerCase()}{list}.</p>}
             {profile && <p className="lc-carry">Your profile, {profile.toLowerCase()}, will come with your request.</p>}
             <EnquiryForm key={opts[0]} site="lantern-capital" lang="en" labels={LABELS} prefix="lc" interestOptions={opts} footnote={<span className="lc-small">Sent to Zenith Dubai, who designed this concept.</span>} />
           </div>
@@ -274,13 +248,7 @@ export default function LanternHome() {
           </div>
         </section>
       </main>
-      <footer className="lc-footer">
-        <Logo />
-        <p className="lc-small">LANTERN CAPITAL is a fictional firm. It is not regulated, holds no money and gives no financial advice. Its services, fees and photographs are illustrative and AI-generated for this concept.</p>
-        <p className="lc-small">
-          <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }

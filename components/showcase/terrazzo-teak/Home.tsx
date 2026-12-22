@@ -6,13 +6,16 @@
 // that composes a material board, a fit-out estimate, and the project enquiry. A Zenith Dubai concept.
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
-import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
-import { sized } from "@/lib/showcase/media";
+import { useState, type ReactNode } from "react";
 import { CylinderCarousel, type CylinderItem } from "@/components/ui/3d-cylinder-carousel";
-import { DETAILS, DIRS, FAQ, IMG, MARINA, MATERIALS, MAT_NAMES, PROCESS, PROJECTS, QUIZ, SCOPES, STEPS, aed, type Dir } from "@/lib/showcase/terrazzo-teak";
+import { sized } from "@/lib/showcase/media";
+import { aed, DETAILS, DIRS, FAQ, IMG, MARINA, MAT_NAMES, MATERIALS, PROCESS, PROJECTS, QUIZ, SCOPES, STEPS, type Dir } from "@/lib/showcase/terrazzo-teak";
+import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
+import { Img } from "../kit/Img";
+import { useQuery } from "../kit/query";
+import { BINDERS, SIZES } from "@/lib/showcase/terrazzo-teak-projects";
+import { useReveal } from "../kit/hooks";
+import { BRAND, Footer, Header, Terrazzo } from "./Chrome";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -20,44 +23,6 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
     <div ref={ref} className={`tt2-rv ${className}`}>
       {children}
     </div>
-  );
-}
-
-/** Irregular chips scattered from a seed: the same seed always gives the same terrazzo. */
-function chipsFor(seed: number, colors: string[], h: number, n: number) {
-  let s = seed;
-  const r = () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-  return Array.from({ length: n }, () => {
-    const cx = r() * 1200, cy = r() * h, size = 3 + r() * r() * 16, k = 4 + Math.floor(r() * 3), rot = r() * Math.PI;
-    const pts = Array.from({ length: k }, (_, i) => {
-      const a = rot + (i / k) * Math.PI * 2, rr = size * (0.55 + r() * 0.6);
-      return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr * 0.8).toFixed(1)}`;
-    }).join(" ");
-    return { pts, fill: colors[Math.floor(r() * colors.length)] };
-  });
-}
-
-/** A strip of terrazzo in the given colours. */
-function Terrazzo({ seed, colors, h = 90, n = 160, className = "" }: { seed: number; colors: string[]; h?: number; n?: number; className?: string }) {
-  const chips = useMemo(() => chipsFor(seed, colors, h, n), [seed, colors, h, n]);
-  return (
-    <svg viewBox={`0 0 1200 ${h}`} preserveAspectRatio="xMidYMid slice" className={`tt2-terrazzo ${className}`} aria-hidden>
-      <rect width="1200" height={h} fill="#efe8dc" />
-      {chips.map((c, i) => (
-        <polygon key={i} points={c.pts} fill={c.fill} />
-      ))}
-    </svg>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="tt2-logo">
-      Terrazzo <em>&amp;</em> Teak
-    </span>
   );
 }
 
@@ -202,11 +167,12 @@ const LABELS: EnquiryLabels = {
 };
 
 const ROOMS = ["The living room, under the long teak wall", "The stair", "The kitchen", "The guest room"];
+
 const DETAIL = ["A brass pull set into teak", "A curved teak corner", "A terrazzo step", "Olive velvet"];
-const BRAND = ["#5b6236", "#9a5a2b", "#b89552", "#d9cbb3", "#ffffff"];
 
 /** Every project on one turning drum: drag, throw or use the arrow keys; the front one's story shows below. */
 const DRUM: CylinderItem[] = [...PROJECTS, ...PROJECTS].map((p) => ({ src: p.img, alt: p.alt, title: p.name, caption: `${p.where}, ${p.year}` }));
+
 function ProjectDrum() {
   const [i, setI] = useState(0);
   const p = PROJECTS[i % PROJECTS.length];
@@ -228,7 +194,7 @@ function ProjectDrum() {
       />
       <div className="tt2-drum-foot">
         <p>{p.line}</p>
-        <a href="#studio" className="tt2-btn tt2-btn-line">Start a project like this</a>
+        <Link href={`/showcase/terrazzo-teak/${p.id}/`} className="tt2-btn tt2-btn-line">See this project and finish its {p.id === "cafe" ? "counter" : "floor"}</Link>
       </div>
     </section>
   );
@@ -238,26 +204,16 @@ export default function TerrazzoTeakHome() {
   const [dir, setDir] = useState<Dir | null>(null);
   const [est, setEst] = useState<string | null>(null);
   const toForm = () => document.getElementById("studio")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const options = [dir ? `A home in ${DIRS[dir].name.toLowerCase()}${est ? `: ${est}` : ""}` : est ? est : "A home to design", "A commercial space", "A call first"];
+  const like = useQuery("like"), mixed = useQuery("mix"), from = PROJECTS.find((x) => x.id === like), [mixSize, mixBinder] = mixed.split("-");
+  const mix = from ? [SIZES.find((x) => x.id === mixSize), BINDERS.find((x) => x.id === mixBinder)] : [];
+  const seen = from ? `Something like the ${from.name.toLowerCase()}${mix[0] && mix[1] ? `, with a floor of ${mix[0].name.toLowerCase()}${mix[0].id === "palladiana" ? "" : " chips"} in ${mix[1].name.toLowerCase()}` : ""}` : "";
+  const options = [...(seen ? [seen] : []), dir ? `A home in ${DIRS[dir].name.toLowerCase()}${est ? `: ${est}` : ""}` : est ? est : "A home to design", "A commercial space", "A call first"];
   return (
     <div className="tt2">
       <a href="#quiz" className="tt2-skip">
         Skip to the style quiz
       </a>
-      <header className="tt2-bar">
-        <a href="#top" aria-label="TERRAZZO & TEAK, back to the top">
-          <Logo />
-        </a>
-        <nav aria-label="Studio">
-          <a href="#projects">Projects</a>
-          <a href="#quiz">Style quiz</a>
-          <a href="#estimate">Budget</a>
-          <a href="#process">How we work</a>
-        </nav>
-        <a href="#studio" className="tt2-btn tt2-btn-small">
-          Start a project
-        </a>
-      </header>
+      <Header />
       <a className="tt2-concept" href="#faq">
         Concept website. TERRAZZO &amp; TEAK is fictional.
       </a>
@@ -297,6 +253,7 @@ export default function TerrazzoTeakHome() {
                 <dd>Full redesign</dd>
               </div>
             </dl>
+            <Link href="/showcase/terrazzo-teak/marina/" className="tt2-btn tt2-btn-line tt2-feature-go">See the apartment and finish its floor</Link>
           </Reveal>
           <ul className="tt2-rooms">
             {MARINA.map((m, i) => (
@@ -377,6 +334,7 @@ export default function TerrazzoTeakHome() {
                   <dd>Monday to Friday, 9:00 to 18:00, and by appointment on Saturdays</dd>
                 </div>
               </dl>
+              {seen && <p className="tt2-carry">Carried into your enquiry: {seen.charAt(0).toLowerCase() + seen.slice(1)}.</p>}
               {(dir || est) && (
                 <p className="tt2-carry">
                   Carried into your enquiry: {dir ? DIRS[dir].name : ""}
@@ -400,16 +358,7 @@ export default function TerrazzoTeakHome() {
           </div>
         </section>
       </main>
-      <footer className="tt2-footer">
-        <Terrazzo seed={7} colors={BRAND} h={50} n={150} className="tt2-band" />
-        <div className="tt2-footer-in">
-          <Logo />
-          <p className="tt2-small">TERRAZZO &amp; TEAK is a fictional studio. Its projects, prices and photographs are illustrative and AI-generated for this concept.</p>
-          <p className="tt2-small">
-            <Link href="/showcase/">Concept, design and build by Zenith Dubai</Link>
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { KhayyalProvider, useKhayyal } from "./state";
+import { useBase } from "../kit/base";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -40,6 +41,7 @@ function LangSwitch() {
 }
 
 function Bar() {
+  const base = useBase("khayyal");
   const { t, open } = useKhayyal();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -50,12 +52,12 @@ function Bar() {
   }, []);
   return (
     <header className={`kh-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="kh-bar-logo" aria-label="KHAYYAL">
+      <a href={`${base}#top`} className="kh-bar-logo" aria-label="KHAYYAL">
         <Logo />
       </a>
       <nav className="kh-bar-nav" aria-label={t.menu}>
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -70,6 +72,7 @@ function Bar() {
 }
 
 function Menu() {
+  const base = useBase("khayyal");
   const { overlay, open, t } = useKhayyal();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -84,7 +87,7 @@ function Menu() {
       </div>
       <nav className="kh-sheet-nav">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`} onClick={() => open(null)}>
+          <a key={n} href={`${base}#${n}`} onClick={() => open(null)}>
             {t.nav[n]}
           </a>
         ))}
@@ -123,6 +126,7 @@ function Notice() {
 }
 
 function Footer() {
+  const base = useBase("khayyal");
   const { t } = useKhayyal();
   return (
     <footer className="kh-footer">
@@ -130,7 +134,7 @@ function Footer() {
       <p className="kh-footer-tag">{t.tagline}</p>
       <nav className="kh-footer-nav" aria-label="KHAYYAL">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -144,16 +148,17 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("khayyal");
   const { lang, t } = useKhayyal();
   return (
     <div className="kh" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#build" className="kh-skip">
+      <a href={`${base}#build`} className="kh-skip">
         {t.skip}
       </a>
       <Bar />
       <Menu />
       <Notice />
-      <a className="kh-concept" href="#faq" aria-label={t.concept}>
+      <a className="kh-concept" href={`${base}#faq`} aria-label={t.concept}>
         <Mark size={14} />
         <span className="kh-concept-long">{t.concept}</span>
         <span className="kh-concept-short" aria-hidden>

@@ -1,0 +1,28 @@
+// SALON HALA: one page for each service. What you can try on the hair, how the hour goes, and what goes home with you.
+
+import type { ServiceId } from "./salon-hala";
+
+export type Look = { id: string; name: string; hex?: string };
+export type ServicePage = { id: ServiceId; line: string; doThis: string; looks: Look[]; steps: [string, string, number][]; before: string; after: string[]; take: string[] };
+
+/** Steps carry a share of the appointment, so the minutes follow the length of your hair. */
+export const SERVICE_PAGES: ServicePage[] = [
+  { id: "cut", line: "Choose where it ends.", doThis: "Drag the gold line. What falls is what we would cut.", looks: [{ id: "blunt", name: "One clean line" }, { id: "soft", name: "Soft ends" }],
+    steps: [["The mirror", "You sit down, we talk, and your hair is dry so we both see how it really falls.", 0.15], ["The wash", "Camellia shampoo and ten minutes on your scalp.", 0.2], ["The cut", "Wet first for the line, then dry for the movement.", 0.4], ["The blow-dry", "Slowly, with you holding the brush for one side if you'd like to learn it.", 0.25]],
+    before: "Come with your hair the way you usually wear it. It tells us more than a photograph.", after: ["The first week it does what we told it. The second week it does what it likes, and that is the cut you bought.", "A fringe trim between visits is free."], take: ["shampoo", "shield"] },
+  { id: "blow", line: "Three days, if you sleep on silk.", doThis: "Move across the hair to dry it, then choose how it falls.", looks: [{ id: "smooth", name: "Smooth" }, { id: "bouncy", name: "Bouncy" }, { id: "waves", name: "Loose waves" }],
+    steps: [["The wash", "Two shampoos, and a light conditioner on the ends only.", 0.25], ["The shield", "A mist of heat shield from the middle down.", 0.05], ["The dry", "In sections from the nape up, round brush, medium heat.", 0.6], ["The set", "Cool air for two minutes. That is what makes it last.", 0.1]],
+    before: "If you have an evening to get to, book ninety minutes ahead of it. Hair looks best in its second hour.", after: ["Twist it up loosely for the shower.", "Dry shampoo at the roots on day two, before it looks as if it needs it."], take: ["shield", "conditioner"] },
+  { id: "colour", line: "Painted by hand, not poured.", doThis: "Pick a shade and paint it on. It is only light on a screen, so try the brave one.", looks: [{ id: "espresso", name: "Espresso", hex: "#5a3423" }, { id: "chestnut", name: "Chestnut", hex: "#8a4a28" }, { id: "copper", name: "Copper", hex: "#c0622d" }, { id: "honey", name: "Honey", hex: "#d49a4f" }, { id: "champagne", name: "Champagne", hex: "#ead0a0" }, { id: "cherry", name: "Black cherry", hex: "#7a1f35" }],
+    steps: [["The colour chart", "By the window, against your skin and not under a lamp.", 0.12], ["The painting", "Freehand, thinner at the root and fuller at the ends.", 0.4], ["The wait", "Tea, a book, and someone checking every five minutes.", 0.23], ["The rinse and gloss", "Cool water, then a gloss to seal it, then the blow-dry.", 0.25]],
+    before: "New to us? Come in 48 hours earlier for a strand and skin test. It takes ten minutes and it is free.", after: ["Leave it two days before you wash it.", "Lukewarm water keeps colour; hot water rinses it away.", "Balayage grows out softly, so most people come back after three or four months."], take: ["mask", "shampoo"] },
+  { id: "braid", line: "It holds from breakfast to the last dance.", doThis: "Pull the slider and the braid goes down.", looks: [{ id: "loose", name: "Loose" }, { id: "tight", name: "Close and tight" }],
+    steps: [["The comb", "Ends first, then the middle, then the roots.", 0.15], ["The oil", "Two drops, worked through so nothing snags.", 0.1], ["The braid", "One French braid or a full head of cornrows.", 0.6], ["The finish", "Tied, tucked and checked from behind with a second mirror.", 0.15]],
+    before: "Wash it the day before. Freshly washed hair slips.", after: ["Take it out from the bottom, with fingers and not a brush.", "Cornrows are happiest for two to three weeks, then your scalp wants a rest."], take: ["oil"] },
+  { id: "scalp", line: "Twenty minutes of nobody needing you.", doThis: "Press and hold anywhere on the head.", looks: [{ id: "camellia", name: "Camellia oil" }, { id: "argan", name: "Argan oil" }],
+    steps: [["A close look", "At the roots, with a small lamp, and we show you what we see.", 0.12], ["The scrub", "Sugar and rice, rinsed with warm water.", 0.2], ["The steam", "Under a warm towel with a mask on.", 0.33], ["The massage", "Twenty minutes, from the temples to the shoulders.", 0.35]],
+    before: "Leave out dry shampoo for a day. Tell us if your scalp is sore or broken, and we will wait.", after: ["Leave the oil in overnight if you can.", "Once a month is plenty."], take: ["oil", "shampoo"] },
+  { id: "gloss", line: "The ring of light, put back.", doThis: "Move the light across it.", looks: [{ id: "clear", name: "Clear" }, { id: "honeyg", name: "Honey", hex: "#d49a4f" }, { id: "cherryg", name: "Cherry", hex: "#a8324a" }],
+    steps: [["The wash", "Once, without conditioner, so the gloss can hold.", 0.2], ["The bond treatment", "Combed through from root to tip.", 0.3], ["The gloss", "Painted over the top and left for ten minutes.", 0.3], ["The dry", "Smooth and downwards, which is how hair shines.", 0.2]],
+    before: "No need to prepare anything. This is the one people book on the day.", after: ["It lasts about six weeks.", "Swimming? Wet your hair with tap water first, so it drinks that and not the pool."], take: ["mask", "conditioner"] },
+];

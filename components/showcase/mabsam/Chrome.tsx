@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { MabsamProvider, useMabsam } from "./state";
+import { useBase } from "../kit/base";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -40,6 +41,7 @@ function LangSwitch() {
 }
 
 function Bar() {
+  const base = useBase("mabsam");
   const { t, open } = useMabsam();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -50,12 +52,12 @@ function Bar() {
   }, []);
   return (
     <header className={`mb-bar${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="mb-bar-logo" aria-label="MABSAM">
+      <a href={`${base}#top`} className="mb-bar-logo" aria-label="MABSAM">
         <Logo />
       </a>
       <nav className="mb-bar-nav" aria-label={t.menu}>
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -70,6 +72,7 @@ function Bar() {
 }
 
 function Menu() {
+  const base = useBase("mabsam");
   const { overlay, open, t } = useMabsam();
   const isOpen = overlay === "menu";
   const box = useDialog(isOpen, () => open(null));
@@ -84,7 +87,7 @@ function Menu() {
       </div>
       <nav className="mb-sheet-nav">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`} onClick={() => open(null)}>
+          <a key={n} href={`${base}#${n}`} onClick={() => open(null)}>
             {t.nav[n]}
           </a>
         ))}
@@ -123,6 +126,7 @@ function Notice() {
 }
 
 function Footer() {
+  const base = useBase("mabsam");
   const { t } = useMabsam();
   return (
     <footer className="mb-footer">
@@ -130,7 +134,7 @@ function Footer() {
       <p className="mb-footer-tag">{t.tagline}</p>
       <nav className="mb-footer-nav" aria-label="MABSAM">
         {NAV.map((n) => (
-          <a key={n} href={`#${n}`}>
+          <a key={n} href={`${base}#${n}`}>
             {t.nav[n]}
           </a>
         ))}
@@ -144,16 +148,17 @@ function Footer() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const base = useBase("mabsam");
   const { lang, t } = useMabsam();
   return (
     <div className="mb" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} id="top">
-      <a href="#finder" className="mb-skip">
+      <a href={`${base}#finder`} className="mb-skip">
         {t.skip}
       </a>
       <Bar />
       <Menu />
       <Notice />
-      <a className="mb-concept" href="#faq" aria-label={t.concept}>
+      <a className="mb-concept" href={`${base}#faq`} aria-label={t.concept}>
         <Mark size={14} />
         <span className="mb-concept-long">{t.concept}</span>
         <span className="mb-concept-short" aria-hidden>

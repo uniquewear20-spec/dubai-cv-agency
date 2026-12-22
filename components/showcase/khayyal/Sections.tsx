@@ -3,6 +3,7 @@
 // KHAYYAL: the hero, the light you move along the car, the configurator, details, cabin, the drive,
 // the story, the test-drive booking, contact and questions.
 
+import Link from "next/link";
 import { useState, useSyncExternalStore, type PointerEvent } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
@@ -138,6 +139,9 @@ export function Configurator() {
             ))}
           </dl>
           <p className="kh-note">{t.figuresNote}</p>
+          <Link href="/showcase/khayyal/specification/" className="kh-btn kh-btn-line kh-spec-link">
+            {lang === "ar" ? "اقرأ المواصفات على طريق ليلي" : "Read the specification on a night drive"}
+          </Link>
         </div>
       </div>
     </section>

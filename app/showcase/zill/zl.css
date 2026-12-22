@@ -2026,3 +2026,131 @@ html.zl-locked body {
     transition: none !important;
   }
 }
+.zl-proj-go { margin-top: 18px; }
+
+/* ── One page for each project, cut in half and followed through a day ── */
+.zlp-head { position: relative; min-height: 92svh; display: grid; align-items: end; background: var(--shade); color: var(--lime); overflow: hidden; }
+.zlp-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zlp-head::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(22, 29, 34, 0.5), rgba(22, 29, 34, 0) 26%, rgba(22, 29, 34, 0) 45%, rgba(22, 29, 34, 0.78)); }
+.zlp-title { position: relative; z-index: 1; padding: 130px var(--pad) clamp(34px, 6vh, 70px); }
+.zlp-title a { text-underline-offset: 6px; }
+.zlp-title h1 { margin: 14px 0 16px; font-weight: 720; font-stretch: var(--wide); font-size: clamp(44px, 8.6vw, 150px); line-height: 0.92; letter-spacing: -0.025em; }
+.zl[dir="rtl"] .zlp-title h1 { line-height: 1.25; letter-spacing: 0; font-size: clamp(40px, 7vw, 116px); }
+.zlp-title p { margin: 0; font-size: 19px; }
+.zlp-text { padding: clamp(60px, 9vw, 140px) var(--pad); }
+.zlp-text p { margin: 0; max-width: 32em; font-size: clamp(22px, 2.3vw, 36px); line-height: 1.38; font-weight: 420; text-wrap: pretty; }
+.zl[dir="rtl"] .zlp-text p { line-height: 1.75; font-size: clamp(20px, 1.9vw, 30px); }
+.zlp-day { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; padding: clamp(40px, 6vw, 80px) 0 clamp(40px, 5vw, 70px); background: var(--sky); color: var(--ink); color-scheme: light; }
+.zlp-day.is-night { color: var(--lime); }
+.zlp-day > header { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 40px; padding: 0 var(--pad); }
+.zlp-day h2, .zlp-moves h2, .zlp-made h2 { margin: 0; font-weight: 720; font-stretch: var(--wide); font-size: clamp(30px, 4vw, 62px); line-height: 1; letter-spacing: -0.02em; }
+.zl[dir="rtl"] :is(.zlp-day, .zlp-moves, .zlp-made) h2 { line-height: 1.4; letter-spacing: 0; }
+.zlp-day header p { margin: 10px 0 0; }
+.zlp-season { display: flex; border: 1.5px solid currentColor; }
+.zlp-season button { min-height: 44px; padding: 0 22px; border: 0; background: none; color: inherit; font: inherit; font-weight: 560; cursor: pointer; }
+.zlp-season button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+.is-night .zlp-season button[aria-pressed="true"] { background: var(--lime); color: var(--ink); }
+.zlc { display: block; width: 100%; max-height: 64svh; margin-top: 10px; overflow: visible; }
+.zl:has(.zlp-head) .zl-concept { display: none; }
+.zlp-title .zlp-concept { margin-top: 10px; font-size: 14px; opacity: 0.8; }
+.zlc-cut { fill: #22292e; }
+.zlc-earth { fill: url(#zlc-e); stroke: #22292e; stroke-width: 2; }
+.zlc-stone { fill: url(#zlc-s); stroke: #22292e; stroke-width: 2; }
+.zlc-screen { fill: #b0603a; stroke: #22292e; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.zlc-ground { fill: #a58a68; }
+.zlc-far { fill: rgba(236, 232, 225, 0.28); stroke: #22292e; stroke-width: 1.4; }
+.zlc-far.is-lit { fill: rgba(236, 232, 225, 0.5); }
+.zlc-win { fill: rgba(34, 48, 58, 0.24); stroke: #22292e; stroke-width: 1; transition: fill 0.8s; }
+.zlc-slot { fill: #22303a; }
+.zlc-glass { fill: none; stroke: #5b7d8b; stroke-width: 4; }
+.zlc-water { fill: #5b8a99; }
+.zlc-sea { fill: none; stroke: #5b8a99; stroke-width: 2; }
+.zlc-sea.is-thin { stroke-width: 1; opacity: 0.6; }
+.zlc-ridge, .zlc-line { fill: none; stroke: #22292e; stroke-width: 1.4; opacity: 0.6; }
+.zlc-table { fill: none; stroke: #22292e; stroke-width: 2.4; }
+.zlc-man { fill: #22292e; }
+.zlc-tree path { fill: none; stroke: #4d4435; stroke-width: 6; }
+.zlc-tree circle { fill: #6d7a4e; opacity: 0.88; }
+.zlc-light { fill: #ffd25e; opacity: 0.62; }
+.zlc-stars circle { fill: #f3ecd8; }
+.zlc-air path { fill: none; stroke: #2f6f86; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 16 22; animation: zlc-flow 2.2s linear infinite; }
+@keyframes zlc-flow { to { stroke-dashoffset: -76; } }
+.zlc.is-night .zlc-cut { fill: #0b1115; }
+.zlc.is-night :is(.zlc-earth, .zlc-stone) { stroke: #0b1115; }
+.zlc.is-night .zlc-ground { fill: #3a4650; }
+.zlc.is-night .zlc-far { stroke: #8fa0ab; fill: rgba(143, 160, 171, 0.12); }
+.zlc.is-night :is(.zlc-ridge, .zlc-line) { stroke: #8fa0ab; }
+.zlc.is-night .zlc-win { fill: #f2b33d; stroke: #8a6a2c; }
+.zlc.is-night .zlc-man { fill: #0b1115; }
+.zlc.is-night .zlc-tree circle { fill: #45533f; }
+.zlc.is-night .zlc-air path { stroke: #9fd0e2; }
+.zlp-now, .zlp-graph, .zlp-foot { z-index: 1; }
+.zlp-now { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px clamp(24px, 4vw, 70px); align-items: start; padding: 24px var(--pad) 0; min-height: 132px; }
+.zlp-hour { margin: 0; min-width: 11em; }
+.zlp-hour bdi { display: block; font-weight: 720; font-stretch: 125%; font-size: clamp(44px, 5vw, 80px); line-height: 0.95; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.zlp-hour span { display: block; margin-top: 8px; }
+.zlp-say { margin: 0; max-width: 30em; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; font-weight: 480; }
+.zl[dir="rtl"] .zlp-say { line-height: 1.8; }
+.zlp-now dl { display: flex; gap: 34px; margin: 0; }
+.zlp-now dt { font-size: 15px; line-height: 1.3; max-width: 8em; }
+.zlp-now dd { margin: 4px 0 0; font-weight: 720; font-stretch: 125%; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.zlp-now .is-out dd { color: #b2421c; }
+.is-night .zlp-now .is-out dd { color: #f0a279; }
+.zlp-graph { position: relative; margin: 26px var(--pad) 0; direction: ltr; }
+.zlp-graph svg { display: block; width: 100%; height: 150px; border-block: 1px solid currentColor; cursor: ew-resize; touch-action: pan-y; }
+.zlp-graph path { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.zlp-graph path.is-out { stroke: #c9502a; }
+.zlp-graph path.is-wall { stroke: currentColor; }
+.zlp-graph path.is-at { stroke: currentColor; stroke-width: 1; }
+.zlp-graph i { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none; background: #c9502a; box-shadow: 0 0 0 4px var(--sky); }
+.zlp-graph i { top: 0; }
+.zlp-graph i.is-wall { background: currentColor; }
+.zlp-graph input { position: absolute; inset: 0; width: 100%; height: 150px; margin: 0; opacity: 0; pointer-events: none; }
+.zlp-graph:has(input:focus-visible) svg { outline: 2px solid currentColor; outline-offset: 4px; }
+.zlp-graph ol { display: flex; justify-content: space-between; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.zlp-foot { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: start; padding: 26px var(--pad) 0; }
+.zlp-foot p { margin: 0; max-width: 46em; font-weight: 520; }
+.zlp-foot small { display: block; margin-top: 6px; font-size: 14px; font-weight: 400; opacity: 0.8; }
+.zlp-moves { padding: clamp(60px, 9vw, 140px) var(--pad) 0; }
+.zlp-moves > ul { margin: clamp(24px, 3vw, 44px) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.zlp-moves li { padding: 16px 0; border-bottom: 1px solid var(--line-2); font-size: clamp(20px, 2vw, 31px); font-weight: 560; line-height: 1.25; }
+.zl[dir="rtl"] .zlp-moves li { line-height: 1.7; }
+.zlp-pics { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(24px, 4vw, 60px) clamp(12px, 2vw, 30px); margin-top: clamp(40px, 6vw, 90px); }
+.zlp-pics figure { margin: 0; grid-column: span 6; }
+.zlp-pics img, .zlp-pics .kit-crop { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.zlp-pics figure:nth-child(3n + 1) { grid-column: 1 / span 8; }
+.zlp-pics figure:nth-child(3n + 2) { grid-column: 9 / span 4; align-self: end; }
+.zlp-pics figure:nth-child(3n + 2) :is(img, .kit-crop) { aspect-ratio: 3 / 4; }
+.zlp-pics figure:nth-child(3n) { grid-column: 3 / span 8; }
+.zlp-pics[data-n="1"] figure { grid-column: 1 / -1; }
+.zlp-pics[data-n="1"] :is(img, .kit-crop) { aspect-ratio: 16 / 9; }
+.zlp-pics .kit-crop-img { aspect-ratio: auto !important; }
+.zlp-pics figcaption { margin-top: 10px; font-size: 15px; color: var(--muted); }
+.zlp-made { padding: clamp(60px, 9vw, 140px) var(--pad); }
+.zlp-made ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(20px, 3vw, 50px); margin: clamp(24px, 3vw, 44px) 0 0; padding: 0; list-style: none; }
+.zlp-made li > span { display: block; aspect-ratio: 5 / 4; overflow: hidden; }
+.zlp-made li > span > * { width: 100%; height: 100%; object-fit: cover; }
+.zlp-made h3 { margin: 16px 0 6px; font-weight: 640; font-size: 22px; }
+.zlp-made li p { margin: 0; max-width: 32em; color: var(--muted); }
+.zlp-end { display: grid; grid-template-columns: 1fr 1.2fr; background: var(--shade); color: var(--lime); }
+.zlp-end > * { padding: clamp(44px, 6vw, 90px) var(--pad); }
+.zlp-end p { margin: 18px 0 0; max-width: 28em; opacity: 0.86; }
+.zlp-next { display: grid; align-content: center; gap: 8px; background: var(--sun); color: var(--ink); text-decoration: none; }
+.zlp-next strong { font-weight: 720; font-stretch: var(--wide); font-size: clamp(30px, 4.6vw, 76px); line-height: 1; letter-spacing: -0.02em; }
+.zl[dir="rtl"] .zlp-next strong { line-height: 1.4; letter-spacing: 0; }
+.zlp-next:hover strong { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+@media (max-width: 860px) {
+  .zlp-head { min-height: 84svh; }
+  .zlc { max-height: none; width: 168%; margin-inline: -34%; }
+  .zlp-now { grid-template-columns: 1fr auto; min-height: 236px; }
+  .zlp-say { grid-column: 1 / -1; grid-row: 2; }
+  .zlp-now dl { gap: 18px; }
+  .zlp-now dd { font-size: 30px; }
+  .zlp-hour { min-width: 0; }
+  .zlp-hour bdi { font-size: 38px; }
+  .zlp-now dt { font-size: 13px; max-width: 6em; }
+  .zlp-graph svg, .zlp-graph input { height: 116px; }
+  .zlp-pics figure, .zlp-pics figure:nth-child(n) { grid-column: 1 / -1; }
+  .zlp-end { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .zlc-air path { animation: none; } }
