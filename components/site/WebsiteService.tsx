@@ -1,11 +1,14 @@
 // components/site/WebsiteService.tsx — business websites (from AED 1,000), next to the portfolio
-// websites (from AED 300): the kinds of site we build, and a way to send the project's details.
+// websites (from AED 300): the 27 concept websites to explore, the kinds of site we build, and a way
+// to send the project's details (naming the concept that inspired it, when there is one).
 "use client";
 import React, { useState } from "react";
 import WebsiteBrief, { STYLES, optLabel } from "./WebsiteBrief";
 import { Mail, MessageCircle } from "lucide-react";
 import { pick, waLink, type L10n, type Lang } from "@/lib/site";
 import { FALLBACK_RATES, priceText, type Currency, type Rates } from "@/lib/currency";
+import WebsiteDiscovery from "./WebsiteDiscovery";
+import type { CategoryId, Concept } from "@/lib/showcase/catalog";
 
 const APPROX: Record<Lang, string> = { en: "approx.", fr: "env.", ar: "تقريباً" };
 
@@ -37,16 +40,25 @@ const KINDS: L10n[] = [
   { en: "Booking website", fr: "Site de réservation", ar: "موقع حجوزات" },
 ];
 const t0 = (k: string, l: Lang) => pick(T[k], l);
+/** The brief's "Type of website" for each industry in the concept catalog. */
+const TYPE_OF: Record<CategoryId, string> = {
+  "real-estate": "Real estate", beauty: "Beauty & salon", hotels: "Hotel & travel", restaurants: "Restaurant & café", ecommerce: "Online store",
+  architecture: "Construction & interiors", healthcare: "Clinic & healthcare", automotive: "Other", professional: "Law & consulting",
+  fitness: "Fitness & wellness", travel: "Hotel & travel", events: "Events & weddings",
+};
 
 export default function WebsiteService({ lang, currency = "AED", rates }: { lang: Lang; onEnquire?: () => void; currency?: Currency; rates?: Rates }) {
   const r = rates ?? FALLBACK_RATES;
   const t = (k: string, l: Lang) => t0(k, l).replace("{a}", priceText(1000, currency, r, APPROX[l])).replace("{b}", priceText(300, currency, r, APPROX[l]));
   const [brief, setBrief] = useState<string | null>(null);
   const [style, setStyle] = useState<string | undefined>(undefined);
+  const [inspired, setInspired] = useState<{ name: string; slug: string } | null>(null);
+  const build = (c: Concept) => { setStyle(undefined); setInspired({ name: c.name, slug: c.slug }); setBrief(TYPE_OF[c.category] ?? "Other"); };
   return (
     <section className="ws" aria-labelledby="ws-title">
       <style href="zenith-websites-service" precedence="medium">{CSS}</style>
       <div className="z-wrap z-wrap-wide">
+        <WebsiteDiscovery lang={lang} onBuild={build} />
         <div className="ws-card">
           <div className="ws-head">
             <div>
@@ -55,7 +67,7 @@ export default function WebsiteService({ lang, currency = "AED", rates }: { lang
               <p className="z-small ws-body">{t("body", lang)}</p>
             </div>
             <div className="ws-ctas">
-              <button type="button" className="z-btn z-btn-primary" onClick={() => setBrief("Other")}><Mail size={16} aria-hidden="true" /> {t("send", lang)}</button>
+              <button type="button" className="z-btn z-btn-primary" onClick={() => { setInspired(null); setBrief("Other"); }}><Mail size={16} aria-hidden="true" /> {t("send", lang)}</button>
               <a className="z-btn z-btn-quiet" href={waLink("Hello Zenith Dubai CV, I'd like a website for my business.")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> {t("wa", lang)}</a>
             </div>
           </div>
@@ -63,19 +75,19 @@ export default function WebsiteService({ lang, currency = "AED", rates }: { lang
           <ul className="ws-kinds">
             {KINDS.map(k => (
               <li key={k.en}>
-                <button type="button" onClick={() => { setStyle(undefined); setBrief(k.en); }}>{pick(k, lang)}</button>
+                <button type="button" onClick={() => { setStyle(undefined); setInspired(null); setBrief(k.en); }}>{pick(k, lang)}</button>
               </li>
             ))}
           </ul>
           <p className="z-micro ws-pick">{t("adv", lang)}</p>
           <ul className="ws-kinds ws-adv">
             {STYLES.map(s => (
-              <li key={s}><button type="button" onClick={() => { setStyle(s); setBrief("Other"); }}>{optLabel(s, lang)}</button></li>
+              <li key={s}><button type="button" onClick={() => { setStyle(s); setInspired(null); setBrief("Other"); }}>{optLabel(s, lang)}</button></li>
             ))}
           </ul>
         </div>
       </div>
-      <WebsiteBrief key={`${brief ?? "closed"}-${style ?? ""}`} open={brief !== null} preset={brief ?? undefined} style={style} onClose={() => setBrief(null)} lang={lang} currency={currency} rates={r} />
+      <WebsiteBrief key={`${brief ?? "closed"}-${style ?? ""}-${inspired?.slug ?? ""}`} open={brief !== null} preset={brief ?? undefined} style={style} inspired={inspired ?? undefined} onClose={() => setBrief(null)} lang={lang} currency={currency} rates={r} />
     </section>
   );
 }
