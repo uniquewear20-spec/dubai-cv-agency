@@ -5113,3 +5113,6 @@ html.du-hero-sky .du-tag-b {
 .du-sun-disc,
 .du-sun-rim { scale: calc(1 + (var(--disc-k, 1) - 1) * var(--se, 0)); }
 .du-sun-core { scale: calc(1 + (var(--disc-k, 1) - 1) * var(--se, 0) * 0.7); }
+
+/* the eclipse grows about the O's centre: its -50% centring lives in transform, so scale from the anchor */
+.du-sun-disc { transform-origin: 0 0; }

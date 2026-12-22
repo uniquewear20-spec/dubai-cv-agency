@@ -8,6 +8,18 @@
 import type { CSSProperties } from "react";
 import { sized } from "@/lib/showcase/media";
 
+/** If the resizing service fails for a picture, show the original file from the CDN instead (once). */
+const direct = (el: HTMLImageElement, url: string) => {
+  if (el.dataset.direct || !url) return;
+  el.dataset.direct = "1";
+  el.removeAttribute("srcset");
+  el.src = url;
+};
+/** A picture that already failed before the page hydrated gets the same fallback. */
+const failedEarly = (url: string) => (el: HTMLImageElement | null) => {
+  if (el && el.complete && el.naturalWidth === 0 && el.getAttribute("src")) direct(el, url);
+};
+
 export function Img({
   src,
   alt,
@@ -44,6 +56,8 @@ export function Img({
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           draggable={false}
+          ref={failedEarly(url)}
+          onError={(e) => direct(e.currentTarget, url)}
         />
       </span>
     );
@@ -61,6 +75,8 @@ export function Img({
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}
+      ref={proxied ? failedEarly(src) : undefined}
+      onError={proxied ? (e) => direct(e.currentTarget, src) : undefined}
     />
   );
 }

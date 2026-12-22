@@ -11,6 +11,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { sized } from "@/lib/showcase/media";
+import { CylinderCarousel, type CylinderItem } from "@/components/ui/3d-cylinder-carousel";
 import { DETAILS, DIRS, FAQ, IMG, MARINA, MATERIALS, MAT_NAMES, PROCESS, PROJECTS, QUIZ, SCOPES, STEPS, aed, type Dir } from "@/lib/showcase/terrazzo-teak";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -204,6 +205,35 @@ const ROOMS = ["The living room, under the long teak wall", "The stair", "The ki
 const DETAIL = ["A brass pull set into teak", "A curved teak corner", "A terrazzo step", "Olive velvet"];
 const BRAND = ["#5b6236", "#9a5a2b", "#b89552", "#d9cbb3", "#ffffff"];
 
+/** Every project on one turning drum: drag, throw or use the arrow keys; the front one's story shows below. */
+const DRUM: CylinderItem[] = [...PROJECTS, ...PROJECTS].map((p) => ({ src: p.img, alt: p.alt, title: p.name, caption: `${p.where}, ${p.year}` }));
+function ProjectDrum() {
+  const [i, setI] = useState(0);
+  const p = PROJECTS[i % PROJECTS.length];
+  return (
+    <section className="tt2-index tt2-drum" aria-labelledby="tt2-i-h">
+      <div className="tt2-drum-head">
+        <h2 id="tt2-i-h">The projects</h2>
+        <p className="tt2-small">Drag or throw the drum, or use the arrow keys. Click a side card to bring it round.</p>
+      </div>
+      <CylinderCarousel
+        items={DRUM}
+        total={PROJECTS.length}
+        interval={5}
+        tilt={-5}
+        aspect={0.78}
+        onChange={setI}
+        className="tt2-cyl"
+        renderFace={(it) => <Img src={it.src} alt={it.alt} sizes="(min-width: 1024px) 30vw, 70vw" widths={[480, 800]} />}
+      />
+      <div className="tt2-drum-foot">
+        <p>{p.line}</p>
+        <a href="#studio" className="tt2-btn tt2-btn-line">Start a project like this</a>
+      </div>
+    </section>
+  );
+}
+
 export default function TerrazzoTeakHome() {
   const [dir, setDir] = useState<Dir | null>(null);
   const [est, setEst] = useState<string | null>(null);
@@ -279,23 +309,7 @@ export default function TerrazzoTeakHome() {
             ))}
           </ul>
         </section>
-        <section className="tt2-index" aria-labelledby="tt2-i-h">
-          <h2 id="tt2-i-h">More projects</h2>
-          <ul>
-            {PROJECTS.slice(1).map((p) => (
-              <li key={p.id}>
-                <span className="tt2-index-img">
-                  <Img src={p.img} alt={p.alt} sizes="(min-width: 900px) 25vw, 50vw" widths={[480, 800]} />
-                </span>
-                <strong>{p.name}</strong>
-                <span>
-                  {p.where}, {p.year}
-                </span>
-                <span className="tt2-index-line">{p.line}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ProjectDrum />
         <Quiz
           onDone={(d) => {
             setDir(d);
