@@ -101,8 +101,12 @@ export default function Doors({ lang, price, onBuild, onEnter }: { lang: Lang; p
     const opening = { id: ++count.current, site, from };
     setOpen(site.slug);
     setScenes((s) => (first ? [opening] : [...s.slice(-3), opening]));
+    // On a phone the strip slides so the opened door sits in the middle; the page itself never moves.
     const row = door?.parentElement;
-    if (door && row && row.scrollWidth > row.clientWidth + 4) door.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    if (d && row && row.scrollWidth > row.clientWidth + 4) {
+      const r = row.getBoundingClientRect();
+      row.scrollBy({ left: d.left + d.width / 2 - (r.left + r.width / 2), behavior: "smooth" });
+    }
   };
   const settle = (id: number) => setScenes((s) => { const i = s.findIndex((x) => x.id === id); return i > 0 ? s.slice(i) : s; });
   const close = () => { window.clearTimeout(intent.current); now.current = null; setOpen(null); };
