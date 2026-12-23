@@ -25,7 +25,7 @@
   position: absolute;
   left: 50%;
   width: min(86vw, 162vh);
-  bottom: calc(34.5% - 0.6vh);
+  bottom: calc(max(100vh, 56.25vw) * 0.337);
   transform: translateX(-50%);
   color: #342218;
   animation: nm-late 0.9s 2.6s both;
@@ -96,14 +96,26 @@
 .nm-open-night {
   display: none;
 }
+/* a low window: the headline on one line, so that it stays on the sand */
+@media (max-height: 740px) and (min-aspect-ratio: 4/5), (max-width: 1100px) and (min-aspect-ratio: 4/5) {
+  .nm-open-first {
+    max-width: min(48rem, calc(100% - 2 * var(--pad)));
+    gap: 10px;
+  }
+  .nm-open h1 {
+    font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  }
+  .nm-open-first p {
+    max-width: 44em;
+  }
+}
 @media (max-aspect-ratio: 4/5) {
   .nm-open {
     height: 400vh;
   }
   .nm-open-word {
     width: 90vw;
-    bottom: auto;
-    top: 41.5%;
+    bottom: calc(max(100vh, 177.8vw) * 0.499);
   }
   .nm-open-first,
   .nm-open-second {
@@ -116,8 +128,22 @@
     background: linear-gradient(0deg, rgb(20 14 10 / 0.86), rgb(20 14 10 / 0.5) 52%, transparent);
   }
   .nm-open .nm-btn {
-    flex: 1 1 auto;
-    padding: 0 18px;
+    flex: 1 1 0;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .nm-open .nm-row {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .nm-open-first {
+    gap: 12px;
+  }
+}
+/* a small phone: the headline and the two buttons, below the caravan */
+@media (max-aspect-ratio: 4/5) and (max-height: 770px) and (max-width: 760px) {
+  .nm-open-first p {
+    display: none;
   }
 }
 /* calm: the still opening, then the night as its own picture */
@@ -126,6 +152,9 @@ html[data-nm-calm="1"] .nm-open {
 }
 html[data-nm-calm="1"] .nm-open-pin {
   position: relative;
+}
+html[data-nm-calm="1"] .nm-open-word {
+  animation: none;
 }
 html[data-nm-calm="1"] .nm-open-night {
   display: block;

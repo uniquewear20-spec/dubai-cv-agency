@@ -68,6 +68,7 @@ html.nm-held .nm-bar {
   padding: 10px 0;
   font-size: 1rem;
   font-weight: 480;
+  white-space: nowrap;
 }
 .nm-bar-nav > *::after {
   content: "";
@@ -692,9 +693,17 @@ html[data-nm-light="night"] .nm-tile {
   --lg-accent: #f0b368;
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1390px) {
   .nm-concept span {
     display: none;
+  }
+}
+@media (max-width: 1120px) {
+  .nm-bar {
+    gap: 22px;
+  }
+  .nm-bar-nav {
+    gap: 16px;
   }
 }
 @media (max-width: 1020px) {

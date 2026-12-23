@@ -44,8 +44,8 @@
   position: absolute;
   left: -20%;
   width: 190%;
-  bottom: 30%;
-  height: 20%;
+  bottom: 20%;
+  height: 30%;
   fill: color-mix(in srgb, color-mix(in srgb, var(--s3) 74%, #8a6a58), #26364a calc(var(--night) * 78%));
   transform: translateX(calc(var(--go-x, 0) * 0.3%));
 }
@@ -597,6 +597,15 @@
   .nm-uni-side {
     padding: 34px var(--pad) 56px;
   }
+  .nm-line {
+    --w: 54vw;
+  }
+  .nm-line a {
+    height: calc(min(50vh, 600px) * var(--tall));
+  }
+  .nm-uni-fig {
+    transform: translateX(calc(-50% + var(--d) * 25vw)) translateY(calc(var(--a) * -2.4%)) scale(calc(1 - min(var(--a), 3) * 0.14));
+  }
   .nm-hours-foot {
     flex-direction: column;
     align-items: stretch;
@@ -640,8 +649,8 @@
     transform: translateX(calc(-14% + var(--go-x, 0) * 0.3%));
   }
   .nm-dune {
-    bottom: 46%;
-    height: 12%;
+    bottom: 34%;
+    height: 24%;
   }
   .nm-hours-sky::after {
     height: 52%;

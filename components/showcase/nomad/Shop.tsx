@@ -3,7 +3,7 @@
 // The shop. Unfiltered, the range runs from first light to night under the sky of each hour; any filter or sorting gives one
 // plain list. What is chosen lives in the address, so a filtered shop can be shared or reloaded.
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CATEGORIES, COLLECTIONS, HOURS, PIECES, SIZES, aed, categoryOf, unitsOf, type Category, type CollectionId, type HourId, type Piece, type Wearer } from "@/lib/showcase/nomad/pieces";
 import { Card } from "./Chrome";
@@ -30,8 +30,6 @@ const BETWEEN: Partial<Record<HourId, { view: string; text: string; href: string
 
 export default function Shop({ preset }: { preset?: Preset }) {
   const q = useSearchParams();
-  const router = useRouter();
-  const path = usePathname();
   const [open, setOpen] = useState(false);
   const cat = q.get("c") as Category | null;
   const hour = q.get("hour") as HourId | null;
@@ -49,7 +47,8 @@ export default function Shop({ preset }: { preset?: Preset }) {
     for (const [k, v] of Object.entries(patch)) if (v) n.set(k, v);
       else n.delete(k);
     const s = n.toString();
-    router.replace(s ? `${path}?${s}` : path, { scroll: false });
+    // the address only: the shop is already here, so nothing is fetched and the page does not move
+    window.history.replaceState(null, "", location.pathname + (s ? `?${s}` : ""));
   };
   const flip = (k: string, list: string[], v: string) => set({ [k]: (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]).join(",") || null });
 

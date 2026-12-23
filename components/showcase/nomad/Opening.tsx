@@ -23,12 +23,13 @@ const load = (src: string) =>
   });
 const pick = (ws: readonly number[], need: number) => ws.find((w) => w >= need * 0.86) ?? ws[ws.length - 1];
 
-/** Where the wordmark stands: left, top, px per unit (its sheet is 2001 x 242). */
+/** Where the wordmark stands: left, top, px per unit (its sheet is 2001 x 242). It keeps its height above the crest. */
 function place(w: number, h: number): [number, number, number] {
   const tall = w / h < 0.8;
   const width = tall ? w * 0.9 : Math.min(w * 0.86, h * 1.62);
   const k = width / 2001;
-  return [(w - width) / 2, (tall ? h * 0.415 : h * 0.655 - 228 * k), k];
+  const plate = Math.max(w / (tall ? TALL : WIDE).ratio, h) * 1.012;
+  return [(w - width) / 2, h - plate * (tall ? 0.503 : 0.342) - 228 * k, k];
 }
 
 export default function Opening() {
@@ -182,7 +183,7 @@ export default function Opening() {
               Shop the range
             </Link>
             <a href="#hours" className="nm-btn nm-btn-line">
-              See it hour by hour
+              Follow the day
             </a>
           </div>
         </div>
