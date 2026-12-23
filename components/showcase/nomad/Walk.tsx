@@ -30,6 +30,7 @@ export default function Walk() {
   );
   return (
     <>
+      <h1 className="nm-vh">Uniforms and campaign</h1>
       <div className="nm-stage-wrap">
         <RunwayLookbookStage
           looks={looks}

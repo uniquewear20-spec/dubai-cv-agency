@@ -8,6 +8,7 @@
   position: relative;
   height: clamp(340px, 58vh, 640px);
   overflow: hidden;
+  background: #473d33;
   color: var(--bone);
 }
 .nm-shop-band img {

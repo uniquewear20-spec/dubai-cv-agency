@@ -578,7 +578,7 @@ function Foot() {
               </Link>
             ))}
           </nav>
-          <nav aria-label="NOMAD">
+          <nav aria-label="The brand">
             <h2>NOMAD</h2>
             <Link href={`${BASE}/lookbook/`}>Uniforms and campaign</Link>
             <Link href={`${BASE}/craft/`}>The mark and materials</Link>

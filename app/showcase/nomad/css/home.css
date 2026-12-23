@@ -250,6 +250,7 @@
   min-height: 560px;
   max-height: 1080px;
   overflow: hidden;
+  background: #1d1c1b;
   cursor: none;
   touch-action: pan-y;
 }

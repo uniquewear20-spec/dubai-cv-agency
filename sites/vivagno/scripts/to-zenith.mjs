@@ -23,13 +23,14 @@ const once = (text, find, put, what) => {
   return text.replace(find, () => put);
 };
 
-const FOOT = `<div class="ft-end small"><p>Vivagno is a concept website by Zenith Dubai. Its photographs are AI-generated, and nothing here can be bought. <a class="link" href="/websites/">See the other concept websites</a></p><p>© 2026 Zenith Dubai</p></div></footer><a class="concept" href="${BASE}/client-services/#questions">Concept website<span>. Nothing here is for sale.</span></a>`;
+const FOOT = `<div class="ft-end small"><p>Vivagno is a concept website by Zenith Dubai. Its photographs are AI-generated, and nothing here can be bought. <a class="link" href="/websites/">See the other concept websites</a></p><p>© 2026 Zenith Dubai</p></div></footer><aside class="concept" aria-label="About this website"><a href="${BASE}/client-services/#questions">Concept website<span>. Nothing here is for sale.</span></a></aside>`;
 const STYLE = `
 /* the concept line, on every page (added for Zenith Dubai's website) */
-.concept{position:fixed;left:calc(var(--m) - 12px);bottom:calc(14px + env(safe-area-inset-bottom));z-index:44;padding:7px 12px;background:var(--espresso);color:var(--ivory);font:400 .8125rem/1.35 var(--sans);text-decoration:none}
-.concept:hover{text-decoration:underline;text-underline-offset:.25em}
+.concept{position:fixed;left:calc(var(--m) - 12px);bottom:calc(14px + env(safe-area-inset-bottom));z-index:44;background:var(--espresso);color:var(--ivory);font:400 .8125rem/1.35 var(--sans)}
+.concept a{display:block;padding:7px 12px;color:inherit;text-decoration:none}
+.concept a:hover{text-decoration:underline;text-underline-offset:.25em}
 .ft-end{padding-bottom:calc(76px + env(safe-area-inset-bottom));flex-wrap:wrap}.ft-end p:first-child{max-width:62ch}
-@media (max-width:760px){.concept{position:absolute;left:auto;right:var(--m);top:calc(var(--hd) + 10px);bottom:auto;padding:4px 9px;font-size:.75rem}.concept span{display:none}.ft-end{padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
+@media (max-width:760px){.concept{position:absolute;left:auto;right:var(--m);top:calc(var(--hd) + 10px);bottom:auto;font-size:.75rem}.concept a{padding:4px 9px}.concept span{display:none}.ft-end{padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
 @media print{.concept{display:none}}
 `;
 

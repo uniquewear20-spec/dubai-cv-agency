@@ -287,7 +287,7 @@ export function FlipGallery({ items, interval = 5, duration = 0.9, className = "
               onClick={() => setAuto((a) => !a)}
               disabled={reduced}
               aria-pressed={playing}
-              aria-label={playing ? "Pause the slideshow" : "Play the slideshow"}
+              aria-label={`${pad(active + 1)}/${pad(count)}, ${playing ? "pause" : "play"} the slideshow`}
               title={playing ? "Pause" : "Play"}
             >
               <svg viewBox="0 0 36 36" aria-hidden="true">
