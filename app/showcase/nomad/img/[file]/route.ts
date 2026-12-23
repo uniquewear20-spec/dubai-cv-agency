@@ -6,21 +6,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { cutGreen, cutOut } from "@/lib/showcase/nomad/cutout";
-import { ALL_VIEWS, LOOK_VIEWS, pic, widthsOf } from "@/lib/showcase/nomad/photos";
-import { mend, pressMark, readArt, toPixels, type Art, type Raster } from "@/lib/showcase/nomad/press";
+import { cutLand, type Plate } from "@/lib/showcase/nomad/land";
+import { ALL_VIEWS, LAYERS, layer, LOOK_VIEWS, pic, widthsOf } from "@/lib/showcase/nomad/photos";
+import { pressMark, readArt, repair, toPixels, type Art, type Raster } from "@/lib/showcase/nomad/press";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
-const TMP = join(tmpdir(), "nomad-pictures-4");
+const TMP = join(tmpdir(), "nomad-pictures-5");
 
 export function generateStaticParams() {
   return Object.keys(ALL_VIEWS).flatMap((key) => {
     const v = ALL_VIEWS[key];
     const plain = v.ground === "green" ? [] : widthsOf(key).map((w) => pic(key, w));
     const cut = v.cut || v.ground === "green" ? widthsOf(key, true).map((w) => pic(key, w, true)) : [];
-    return [...plain, ...cut].map((u) => ({ file: u.slice(u.lastIndexOf("/") + 1) }));
+    const layers = v.land ? [...LAYERS[key].land.map((w) => layer(key, "land", w)), ...LAYERS[key].walk.map((w) => layer(key, "walk", w))] : [];
+    return [...plain, ...cut, ...layers].map((u) => ({ file: u.slice(u.lastIndexOf("/") + 1) }));
   });
 }
 
@@ -91,7 +93,7 @@ const master = (key: string) =>
     const height = Math.min(H - top, Math.round(v.box[3] * H));
     const { data, info } = await sharp(source).removeAlpha().toColourspace("srgb").extract({ left, top, width, height }).raw().toBuffer({ resolveWithObject: true });
     const img: Raster = { data, w: info.width, h: info.height, ch: 3 };
-    for (const m of v.mends ?? []) mend(img, [m.hole[0] * W - left, m.hole[1] * H - top, m.hole[2] * W, m.hole[3] * H], [m.from[0] * W - left, m.from[1] * H - top]);
+    for (const m of v.mends ?? []) repair(img, m, W, H, left, top);
     if (v.marks?.length) {
       const a = await artwork();
       for (const m of v.marks) pressMark(img, a, toPixels(m, W, H, left, top));
@@ -116,13 +118,25 @@ const cutout = (key: string) =>
     return sharp(Buffer.from(c.data.buffer), { raw: { width: c.w, height: c.h, channels: 4 } }).extract({ left, top, width: right - left, height: bottom - top }).png({ compressionLevel: 1 }).toBuffer();
   });
 
+/** The opening scene's two layers. */
+const plate = (key: string, part: "land" | "walk") =>
+  once(`${key}-${part}.png`, async () => {
+    const base = await master(key);
+    const how = ALL_VIEWS[key].land;
+    if (!base || !how) return null;
+    const { data, info } = await sharp(base).raw().toBuffer({ resolveWithObject: true });
+    const { land, walkers } = cutLand({ data, w: info.width, h: info.height, ch: info.channels as 3 }, how);
+    const file = (p: Plate) => sharp(Buffer.from(p.data.buffer), { raw: { width: p.w, height: p.h, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
+    return file(part === "land" ? land : walkers);
+  });
+
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const m = /^(.+?)(-cut)?-(\d+)\.webp$/.exec(file);
+  const m = /^(.+?)(-cut|-land|-walk)?-(\d+)\.webp$/.exec(file);
   const key = m?.[1] ?? "";
   const width = Number(m?.[3]);
   if (!m || !ALL_VIEWS[key]) return new Response("Not found", { status: 404 });
-  const made = await (m[2] ? cutout(key) : master(key));
+  const made = await (m[2] === "-cut" ? cutout(key) : m[2] ? plate(key, m[2] === "-land" ? "land" : "walk") : master(key));
   const headers = { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" };
   if (!made) {
     // The originals can't be reached from here (a local build): a plain ground in the picture's place, so the build goes on.

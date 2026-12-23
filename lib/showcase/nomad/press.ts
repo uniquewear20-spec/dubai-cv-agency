@@ -707,6 +707,183 @@ export function mend(img: Raster, hole: [number, number, number, number], from: 
   }
 }
 
+/**
+ * Clone: covers something at an edge (a badge on a sleeve's outline) with the same edge from further along. `at` and
+ * `from` are the two centres in pixels, `r` the oval's radii, `tilt` its lean and `turn` how much the edge bends between
+ * the two places, both in degrees. The colour is matched along the rim.
+ */
+export function clone(img: Raster, at: [number, number], from: [number, number], r: [number, number], tilt = 0, turn = 0) {
+  const ct = Math.cos((tilt * Math.PI) / 180);
+  const st = Math.sin((tilt * Math.PI) / 180);
+  const cu = Math.cos((turn * Math.PI) / 180);
+  const su = Math.sin((turn * Math.PI) / 180);
+  const R = Math.ceil(Math.max(r[0], r[1]) * 1.3);
+  const n = 2 * R + 1;
+  const src = new Float32Array(n * n * 3);
+  const far = new Float32Array(n * n);
+  const X = Math.round(at[0]);
+  const Y = Math.round(at[1]);
+  const sum = [0, 0, 0, 0, 0, 0];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const dx = i - R;
+      const dy = j - R;
+      const o = j * n + i;
+      far[o] = Math.hypot((dx * ct + dy * st) / r[0], (dy * ct - dx * st) / r[1]);
+      if (far[o] > 1.3) continue;
+      const fx = clamp(from[0] + dx * cu - dy * su, 0, img.w - 1.001);
+      const fy = clamp(from[1] + dx * su + dy * cu, 0, img.h - 1.001);
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const ax = fx - x0;
+      const ay = fy - y0;
+      for (let c = 0; c < 3; c++) {
+        const g = (x: number, y: number) => TO_LIN[img.data[(y * img.w + x) * img.ch + c]];
+        src[o * 3 + c] = (g(x0, y0) * (1 - ax) + g(x0 + 1, y0) * ax) * (1 - ay) + (g(x0, y0 + 1) * (1 - ax) + g(x0 + 1, y0 + 1) * ax) * ay;
+        if (far[o] > 1 && X + dx >= 0 && Y + dy >= 0 && X + dx < img.w && Y + dy < img.h) {
+          sum[c] += src[o * 3 + c];
+          sum[c + 3] += g(X + dx, Y + dy);
+        }
+      }
+    }
+  const gain = [0, 1, 2].map((c) => clamp(sum[c + 3] / Math.max(1e-6, sum[c]), 0.6, 1.6));
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const o = j * n + i;
+      const x = X + i - R;
+      const y = Y + j - R;
+      if (far[o] >= 1 || x < 0 || y < 0 || x >= img.w || y >= img.h) continue;
+      const e = clamp((1 - far[o]) / 0.22, 0, 1);
+      const k = e * e * (3 - 2 * e);
+      for (let c = 0; c < 3; c++) {
+        const p = (y * img.w + x) * img.ch + c;
+        img.data[p] = clamp(Math.round(toSrgb(TO_LIN[img.data[p]] * (1 - k) + src[o * 3 + c] * gain[c] * k)), 0, 255);
+      }
+    }
+}
+
+/**
+ * Heal: an outline (pixels) is filled with the texture found `shift` away, and the tone of the rim is carried inward, so
+ * the patch takes the light of the place it covers.
+ */
+export function heal(img: Raster, area: [number, number][], shift: [number, number]) {
+  const xs = area.map((p) => p[0]);
+  const ys = area.map((p) => p[1]);
+  const x0 = Math.floor(Math.min(...xs)) - 2;
+  const y0 = Math.floor(Math.min(...ys)) - 2;
+  const w = Math.ceil(Math.max(...xs)) + 3 - x0;
+  const h = Math.ceil(Math.max(...ys)) + 3 - y0;
+  const inside = new Uint8Array(w * h);
+  const rim = new Float32Array(w * h * 3);
+  const sx = Math.round(shift[0]);
+  const sy = Math.round(shift[1]);
+  const g = (x: number, y: number, c: number) => img.data[(clamp(y, 0, img.h - 1) * img.w + clamp(x, 0, img.w - 1)) * img.ch + c];
+  for (let j = 1; j < h - 1; j++)
+    for (let i = 1; i < w - 1; i++) {
+      const px = x0 + i + 0.5;
+      const py = y0 + j + 0.5;
+      let c = false;
+      for (let a = 0, b = area.length - 1; a < area.length; b = a++) {
+        const [xa, ya] = area[a];
+        const [xb, yb] = area[b];
+        if (ya > py !== yb > py && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c;
+      }
+      inside[j * w + i] = c ? 1 : 0;
+    }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!inside[j * w + i]) for (let c = 0; c < 3; c++) rim[(j * w + i) * 3 + c] = g(x0 + i, y0 + j, c) - g(x0 + i + sx, y0 + j + sy, c);
+  // the rim is noisy cloth: softened before it is carried inward
+  const m = rim.slice();
+  for (let j = 1; j < h - 1; j++)
+    for (let i = 1; i < w - 1; i++) {
+      const o = j * w + i;
+      if (inside[o]) continue;
+      for (let c = 0; c < 3; c++) {
+        let s = 0;
+        let k = 0;
+        for (let v = -4; v <= 4; v++)
+          for (let u = -4; u <= 4; u++) {
+            const a = i + u;
+            const b = j + v;
+            if (a < 0 || b < 0 || a >= w || b >= h || inside[b * w + a]) continue;
+            s += rim[(b * w + a) * 3 + c];
+            k++;
+          }
+        m[o * 3 + c] = s / k;
+      }
+    }
+  const om = 2 / (1 + Math.sin(Math.PI / (Math.min(w, h) + 1)));
+  for (let k = 0; k < 4 * Math.max(w, h); k++)
+    for (let j = 1; j < h - 1; j++)
+      for (let i = 1; i < w - 1; i++) {
+        const o = j * w + i;
+        if (!inside[o]) continue;
+        for (let c = 0; c < 3; c++) {
+          const p = o * 3 + c;
+          m[p] += om * ((m[p - 3] + m[p + 3] + m[p - w * 3] + m[p + w * 3]) / 4 - m[p]);
+        }
+      }
+  const out: number[] = [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (inside[j * w + i]) for (let c = 0; c < 3; c++) out.push(((y0 + j) * img.w + x0 + i) * img.ch + c, clamp(Math.round(g(x0 + i + sx, y0 + j + sy, c) + m[(j * w + i) * 3 + c]), 0, 255));
+  for (let i = 0; i < out.length; i += 2) img.data[out[i]] = out[i + 1];
+}
+
+/**
+ * Bridge: what lies between two rows is drawn over from the cloth above to the cloth below, following a sleeve's outline
+ * (`edge`: where it is at the first row, half way and at the last). `span` = how far to reach inside and outside of it.
+ */
+export function bridge(img: Raster, rows: [number, number], edge: [number, number, number], span: [number, number]) {
+  const y0 = Math.round(rows[0]);
+  const y1 = Math.round(rows[1]);
+  const H = y1 - y0;
+  const [a0, am, a1] = edge;
+  const g = (x: number, y: number, c: number) => {
+    const u = clamp(x, 0, img.w - 1.001);
+    const i = Math.floor(u);
+    const p = (y * img.w + i) * img.ch + c;
+    return img.data[p] * (1 - u + i) + img.data[p + img.ch] * (u - i);
+  };
+  const near = (x: number, y: number, c: number, dir: number, slope: number) => {
+    let s = 0;
+    for (let k = 0; k < 6; k++) s += g(x + dir * k * slope, y + dir * k, c);
+    return s / 6;
+  };
+  const s0 = (am - a0) / (H / 2);
+  const s1 = (a1 - am) / (H / 2);
+  const out: number[] = [];
+  let seed = 7;
+  for (let j = 1; j < H; j++) {
+    const t = j / H;
+    const e = a0 * (1 - t) * (1 - 2 * t) + 4 * am * t * (1 - t) + a1 * t * (2 * t - 1);
+    const q = t * t * (3 - 2 * t);
+    for (let x = Math.floor(e - span[0]); x <= Math.ceil(e + span[1]); x++) {
+      const d = x - e;
+      const k = clamp((d + span[0]) / 12, 0, 1) * clamp((span[1] - d) / 5, 0, 1);
+      seed = (seed * 16807) % 2147483647;
+      const n = (seed / 2147483647 - 0.5) * 3;
+      for (let c = 0; c < 3; c++) {
+        const p = ((y0 + j) * img.w + x) * img.ch + c;
+        const v = near(a0 + d, y0, c, -1, s0) * (1 - q) + near(a1 + d, y1, c, 1, s1) * q + n;
+        out.push(p, clamp(Math.round(img.data[p] * (1 - k) + v * k), 0, 255));
+      }
+    }
+  }
+  for (let i = 0; i < out.length; i += 2) img.data[out[i]] = out[i + 1];
+}
+
+/** One repair, noted in fractions of the whole original (radii and reach in fractions of its width). */
+export type Repair =
+  | { hole: [number, number, number, number]; from: [number, number] }
+  | { at: [number, number]; from: [number, number]; r: [number, number]; tilt?: number; turn?: number }
+  | { area: [number, number][]; shift: [number, number] }
+  | { rows: [number, number]; edge: [number, number, number]; span: [number, number] };
+
+export function repair(img: Raster, m: Repair, W: number, H: number, ox: number, oy: number) {
+  if ("hole" in m) mend(img, [m.hole[0] * W - ox, m.hole[1] * H - oy, m.hole[2] * W, m.hole[3] * H], [m.from[0] * W - ox, m.from[1] * H - oy]);
+  else if ("at" in m) clone(img, [m.at[0] * W - ox, m.at[1] * H - oy], [m.from[0] * W - ox, m.from[1] * H - oy], [m.r[0] * W, m.r[1] * W], m.tilt, m.turn);
+  else if ("area" in m) heal(img, m.area.map(([x, y]) => [x * W - ox, y * H - oy]), [m.shift[0] * W, m.shift[1] * H]);
+  else bridge(img, [m.rows[0] * H - oy, m.rows[1] * H - oy], [m.edge[0] * W - ox, m.edge[1] * W - ox, m.edge[2] * W - ox], [m.span[0] * W, m.span[1] * W]);
+}
+
 /** Reads the official artwork into planes. `rgba` = pixels of the camel, its silhouette and the letters mask. */
 export function readArt(camel: Raster, silhouette: Raster, letters: Raster, box: { lx: readonly [number, number]; ly: readonly [number, number] }): Art {
   const cm = plane(silhouette.w, silhouette.h);

@@ -7,8 +7,9 @@
 // camel alone where it is a second mark (under the collar, on a pocket flap), a woven label on knits and scarves, foil on
 // leather, a heat transfer on shells and coated bags, stitching on cotton, wool and canvas.
 
-import type { Finish, Kind, Placement } from "./press";
+import type { Finish, Kind, Placement, Repair } from "./press";
 import type { CutOptions } from "./cutout";
+import type { LandOptions } from "./land";
 
 type Box = [number, number, number, number];
 export type View = {
@@ -23,9 +24,11 @@ export type View = {
   name?: string;
   marks?: Placement[];
   /** something photographed in that has to go: filled from the cloth around it */
-  mends?: { hole: Box; from: [number, number] }[];
+  mends?: Repair[];
   /** also offered without its ground */
   cut?: CutOptions;
+  /** also offered in two layers for the opening scene: the land without its sky, and the caravan */
+  land?: LandOptions;
 };
 
 const IVORY = "#efe6d3";
@@ -138,6 +141,7 @@ const tee: View = { id: S.tee, box: [0.06, 0.06, 0.88, 0.88], ground: "dark", al
 const polo: View = { id: S.polo, box: [0, 0, 1, 1], ground: "dark", alt: "The Oasis Polo in sand, from the front", marks: [mark("lockup", "stitch", 0.65, 0.325, 0.1, { ...dark, expo: 0.75, mm: 80 })], cut: { dark: true, shape: SHAPES.polo } };
 const shell: View = {
   id: S.shell, box: [0.03, 0.06, 0.94, 0.94], ground: "dark", alt: "The Sirocco Shell in black, from the front",
+  mends: [{ rows: [0.36, 0.3955], edge: [0.8222, 0.8322, 0.8385], span: [0.027, 0.006] }],
   marks: [mark("lockup", "transfer", 0.642, 0.4, 0.085, { expo: 0.66, mm: 85 })],
   cut: { dark: true, shape: SHAPES.shell },
 };
@@ -164,9 +168,9 @@ export const VIEWS: Record<string, View> = {
   "oasis-polo-collar": close(polo, [0.22, 0.06, 0.5, 0.375], "Collar", "The tipped collar and zip placket of the Oasis Polo, close up"),
   "sirocco-shell-front": shell,
   "sirocco-shell-mark": close(shell, [0.5, 0.29, 0.29, 0.2175]),
-  "sirocco-shell-worn": { id: S.wornPack, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn open over a charcoal tee with the pack", name: "Worn", marks: [mark("lockup", "transfer", 0.508, 0.478, 0.052, { rot: 2, expo: 0.75, mm: 85 })] },
+  "sirocco-shell-worn": { id: S.wornPack, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn open over a charcoal tee with the pack", name: "Worn", mends: [{ hole: [0.6457, 0.4307, 0.034, 0.025], from: [0.6555, 0.458] }], marks: [mark("lockup", "transfer", 0.508, 0.478, 0.052, { rot: 2, expo: 0.75, mm: 85 })] },
   "sirocco-shell-back": { id: S.wornBack, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell from the back, a small camel under the collar", name: "Back", marks: [mark("camel", "transfer", 0.553, 0.343, 0.05, { rot: 3, expo: 0.62, mm: 55 })] },
-  "sirocco-shell-her": { id: S.wornHerShell, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn by the ambassador, head to toe", name: "Head to toe", marks: [mark("lockup", "transfer", 0.605, 0.335, 0.05, { expo: 0.62, mm: 85 })] },
+  "sirocco-shell-her": { id: S.wornHerShell, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn by the ambassador, head to toe", name: "Head to toe", mends: [{ at: [0.7309, 0.2696], from: [0.7378, 0.2838], r: [0.0112, 0.015], tilt: -15, turn: 2.6 }], marks: [mark("lockup", "transfer", 0.605, 0.335, 0.05, { expo: 0.62, mm: 85 })] },
   "shamal-anorak-worn": anorak,
   "shamal-anorak-mark": close(anorak, [0.44, 0.32, 0.33, 0.2475]),
   "shamal-anorak-pocket": close(anorak, [0.27, 0.45, 0.46, 0.345], "Pocket", "The storm flap and snap of the Shamal Anorak, close up"),
@@ -231,11 +235,11 @@ export const VIEWS: Record<string, View> = {
   "atlas-weekender-strap": { id: S.atlas, box: [0, 0, 0.4907, 0.2326], ground: "light", alt: "The Atlas Weekender with its shoulder strap", name: "With strap", marks: [mark("lockup", "foil", 0.243, 0.153, 0.05, { ...foil, expo: 0.9, mm: 85 })] },
   "atlas-weekender-handles": { id: S.atlas, box: [0.5093, 0.6311, 0.4907, 0.3689], ground: "light", alt: "The rolled leather handles, close up", name: "Handles" },
   "dune-runner-side": { id: S.runner, box: RUNNER, ground: "light", alt: "The Dune Runner in sand suede and cream mesh, in profile", mends: [{ hole: [0.204, 0.2095, 0.02, 0.0125], from: [0.182, 0.2165] }], marks: [mark("camel", "stitch", 0.09, 0.284, 0.045, { expo: 0.75, mm: 32 })], cut: { shape: SHAPES.runner, snap: 0.007, shadowFrom: 0.12, shadowIn: [0.02, 0.76, 0.96, 0.18] } },
-  "dune-runner-light": { id: S.runnerSide, box: [0, 0, 1, 1], ground: "light", alt: "The Dune Runner under a shaft of light", name: "Profile", marks: [mark("camel", "stitch", 0.785, 0.655, 0.075, { expo: 0.75, mm: 32 })] },
+  "dune-runner-light": { id: S.runnerSide, box: [0, 0, 1, 1], ground: "light", alt: "The Dune Runner under a shaft of light", name: "Profile", mends: [{ area: [[0.55252, 0.38569], [0.56048, 0.38569], [0.56127, 0.39205], [0.55464, 0.39841], [0.54615, 0.4083], [0.5366, 0.40477], [0.53873, 0.40124], [0.54509, 0.39488]], shift: [0.02785, 0.00707] }], marks: [mark("camel", "stitch", 0.785, 0.655, 0.075, { expo: 0.75, mm: 32 })] },
   "dune-runner-heel": { id: S.runner, box: [0, 0.5113, 0.4838, 0.4887], ground: "light", alt: "The heel of the Dune Runner", name: "Heel", marks: [mark("camel", "stitch", 0.18, 0.752, 0.04, { expo: 0.75, mm: 32 })] },
   "dune-runner-inner": { id: S.runner, box: [0.5162, 0.06, 0.4838, 0.36], ground: "light", alt: "The inner side of the Dune Runner", name: "Inner side", marks: [mark("camel", "stitch", 0.905, 0.284, 0.045, { expo: 0.75, mm: 32 })] },
   "dune-runner-sole": { id: S.runner, box: [0.5162, 0.5104, 0.4838, 0.4896], ground: "light", alt: "The mesh and the dune line along the sole, close up", name: "Sole" },
-  "dune-runner-air": { id: S.runnerAir, box: [0, 0, 1, 1], ground: "scene", alt: "The Dune Runner floating in a shaft of light", name: "In the air" },
+  "dune-runner-air": { id: S.runnerAir, box: [0, 0, 1, 1], ground: "scene", alt: "The Dune Runner floating in a shaft of light", name: "In the air", mends: [{ area: [[0.46233, 0.28435], [0.47952, 0.28265], [0.48016, 0.29113], [0.47698, 0.30809], [0.47316, 0.31233], [0.45406, 0.31233], [0.45533, 0.3064], [0.45915, 0.29452]], shift: [0.03979, -0.0106] }], marks: [mark("camel", "stitch", 0.7, 0.395, 0.062, { rot: -24, expo: 0.75, mm: 32 })] },
   "erg-mid-side": { id: S.mid, box: [0, 0, 0.4942, 0.3932], ground: "light", alt: "The Erg Mid in olive nubuck, in profile", marks: [mark("camel", "transfer", 0.402, 0.247, 0.05, { mm: 42 })], cut: { holes: true } },
   "erg-mid-heel": { id: S.mid, box: [0, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The heel of the Erg Mid with the signature on its counter", name: "Heel", marks: [mark("lockup", "transfer", 0.243, 0.755, 0.105, { bow: 0.01, mm: 50 })] },
   "erg-mid-close": { id: S.mid, box: [0.5058, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The collar, laces and heel of the Erg Mid, close up", name: "Close", marks: [mark("camel", "transfer", 0.9, 0.775, 0.095, { mm: 42 })] },
@@ -263,10 +267,11 @@ export const LOOK_VIEWS: Record<string, View> = {
   "look-winter": L("hf_20261212_204401_999c7f11-aa95-48e5-9d22-7d2caabd6424", "The ambassador in the Dune Knit Crew with the Shamal Scarf, the Wadi Cargo Pant and the Dune Runner", [chest(0.615, 0.262, 0.054), flap(0.36, 0.575, 0.026)]),
 };
 
-const P = (id: string, alt: string, marks: Placement[] = [], box: Box = [0, 0, 1, 1]): View => ({ id, box, ground: "scene", alt, marks });
+const P = (id: string, alt: string, marks: Placement[] = [], mends: Repair[] = [], box: Box = [0, 0, 1, 1]): View => ({ id, box, ground: "scene", alt, marks, mends });
 /** Places: the desert pictures (landscape, camels and riders; no garment is shown as a product) and the campaign with the two ambassadors. */
 export const SCENES: Record<string, View> = {
-  "desert-crest": P("hf_20261223_000005_3a6d3ff7-5fd8-4018-96ee-cd1b023344e9", "Three camels, a rider and a guide walking along the crest of a dune at first light"),
+  "desert-crest": { ...P("hf_20261223_000005_3a6d3ff7-5fd8-4018-96ee-cd1b023344e9", "Three camels, a rider and a guide walking along the crest of a dune at first light"), land: { crest: [[0, 0.69], [0.2, 0.705], [0.4, 0.7215], [0.5, 0.732], [0.75, 0.7645], [1, 0.797]], walkers: [0.446, 0.62, 0.306, 0.155] } },
+  "desert-crest-tall": { ...P("hf_20261223_102246_2e2566e5-dad4-4cdf-a022-af6bc8a409e1", "Three camels, a rider and a guide on the crest of a dune at first light, a sunlit face of sand running down to the viewer"), land: { crest: [[0, 0.556], [0.25, 0.565], [0.4, 0.573], [0.5, 0.5773], [0.6, 0.5825], [0.7, 0.5876], [1, 0.6016]], walkers: [0.308, 0.513, 0.39, 0.085] } },
   "desert-crest-night": P("hf_20261223_000904_6cf5563c-3132-4751-b165-90ad4dfd9866", "The same crest at night"),
   "desert-slope": P("hf_20261223_000135_adfd323a-3df1-4c05-803c-5f18026ef364", "A tall dune split between sun and shadow, camels passing at its foot"),
   "desert-camel": P("hf_20261223_000140_a87b5674-7a19-4813-ba02-4f191b42b1c9", "A camel in profile with a rope halter and a brass bell"),
@@ -276,18 +281,24 @@ export const SCENES: Record<string, View> = {
   "desert-camp": P("hf_20261223_000212_fd4b5691-d143-4457-9882-298f05e02739", "A black tent, a small fire and resting camels under the Milky Way"),
   "desert-above": P("hf_20261223_000217_1e6093ef-c4fc-4084-aefa-5e5fefb6e74a", "Dunes from high above, two lines of camels on their crests"),
   "campaign-road": P("hf_20261213_002452_597e3b64-47f6-4d83-b880-eed9937f8fe0", "The two ambassadors walking down an empty desert road at dawn, she in the Haboob Windbreaker, he in the Khamsin Jacket", [chest(0.6665, 0.35, 0.0145, { ...dark, expo: 0.62, mm: 85 }), chest(0.8465, 0.35, 0.0155, { expo: 0.44 })]),
-  "campaign-crest": P("hf_20261213_002455_7cde6435-0f80-40b8-ab32-fa721d564e7f", "The ambassadors on the crest of a dune in the last light, he in the Ridge Hoodie, she in the Sirocco Shell", [chest(0.576, 0.335, 0.0165, { expo: 0.44 }), mark("lockup", "transfer", 0.757, 0.29, 0.013, { expo: 0.44 })]),
+  "campaign-crest": P("hf_20261213_002455_7cde6435-0f80-40b8-ab32-fa721d564e7f", "The ambassadors on the crest of a dune in the last light, he in the Ridge Hoodie, she in the Sirocco Shell", [chest(0.576, 0.335, 0.0165, { expo: 0.44 }), mark("lockup", "transfer", 0.757, 0.29, 0.013, { expo: 0.44 })], [{ at: [0.7902, 0.1952], from: [0.7926, 0.2111], r: [0.0042, 0.005], tilt: -10, turn: 5.5 }]),
   "campaign-storm": P("hf_20261213_002244_3dcf81ac-6382-4cab-b5bf-d65759e5c1a7", "The ambassador walking out of a sandstorm in a hooded black anorak", [mark("lockup", "transfer", 0.71, 0.37, 0.022, { expo: 0.52 })]),
   "campaign-blue-hour": P("hf_20261213_002326_bc7409d1-700e-4149-b4e7-d05b4c0d4d5e", "The ambassadors on a dune after sunset, he in the Dune Knit and Shamal Scarf, she in the Liwa Cropped Hoodie", [chest(0.476, 0.33, 0.0145, { ...dark, expo: 0.6 })]),
   "campaign-city": P("hf_20261212_201923_4e9e9bce-265b-4e10-a83e-669e099924d5", "The ambassadors crossing a wet square at night, she in the Haboob Windbreaker, he in the Shamal Anorak", [chest(0.449, 0.325, 0.0145, { ...dark, expo: 0.42 }), mark("lockup", "transfer", 0.662, 0.3, 0.0175, { expo: 0.36 })]),
-  "campaign-fire": P("hf_20261213_002449_a4a62840-0c02-4fb4-bef1-8ac2b97162bb", "The ambassadors by a small fire under the stars", [chest(0.796, 0.71, 0.0145, { expo: 0.32 }), chest(0.906, 0.72, 0.0145, { ...dark, expo: 0.45 })]),
+  "campaign-fire": P("hf_20261213_002449_a4a62840-0c02-4fb4-bef1-8ac2b97162bb", "The ambassadors by a small fire under the stars", [chest(0.796, 0.71, 0.0145, { expo: 0.32 }), chest(0.906, 0.72, 0.0145, { ...dark, expo: 0.45 })], [{ hole: [0.9447, 0.8228, 0.0124, 0.015], from: [0.9447, 0.8063] }]),
 };
 
-/** Cloth, close: the materials the pieces are made of, for the mark's own page. Plain cloth, no garment. */
+/**
+ * Cloth, close, with the official mark made into it the way it is on the pieces: the picture on the mark's own page, where
+ * the light follows the visitor's hand.
+ */
+const K = (id: string, alt: string, box: Box, finish: Finish, x: number, y: number, more: More = {}): View => ({ id, box, ground: "scene", alt, marks: [mark("lockup", finish, x, y, 0.3, more)] });
 export const CLOTHS: Record<string, View> = {
-  "cloth-wool": P("hf_20261223_000742_403dc6c6-b9bb-4a1d-987d-f0c7d4ce3e2f", "Undyed camel wool, close up"),
-  "cloth-shell": P("hf_20261223_000913_c17bcb41-54bb-4946-ab54-82ddb26e9ef3", "Matte black ripstop shell cloth, close up"),
-  "cloth-sand": P("hf_20261223_000739_92387508-4f58-4331-a501-ba6692e60836", "Sand shaped by the wind"),
+  "cloth-fleece": K("hf_20261223_000909_e9dd08f8-bfc4-4981-b6d6-c580812960a3", "The camel and NOMAD stitched in ivory thread on heavy black fleece", [0.06, 0.26, 0.72, 0.48], "stitch", 0.42, 0.5),
+  "cloth-twill": K("hf_20261223_102310_04f8db48-13fe-478b-ab41-8ecccc3fe8ec", "The camel and NOMAD stitched in espresso thread on sand cotton twill", [0.06, 0.21, 0.72, 0.48], "stitch", 0.42, 0.45, dark),
+  "cloth-shell": K("hf_20261223_000913_c17bcb41-54bb-4946-ab54-82ddb26e9ef3", "The camel and NOMAD as a matte heat transfer on black ripstop shell", [0.06, 0.26, 0.72, 0.48], "transfer", 0.42, 0.5),
+  "cloth-leather": K("hf_20261223_102304_df670a7f-0155-459c-9bd4-b8609b079cf2", "The camel and NOMAD pressed in brass foil on brown leather", [0.14, 0.38, 0.72, 0.48], "foil", 0.5, 0.62, foil),
+  "cloth-knit": K("hf_20261223_102308_15497b6a-3a0c-452f-a723-19251d8a620a", "The camel and NOMAD on a woven label, sewn to ribbed grey wool", [0.14, 0.26, 0.72, 0.48], "label", 0.5, 0.5, { ...woven, mm: 45 }),
 };
 
 export const ALL_VIEWS: Record<string, View> = { ...VIEWS, ...LOOK_VIEWS, ...SCENES, ...CLOTHS };
@@ -295,12 +306,15 @@ export const ALL_VIEWS: Record<string, View> = { ...VIEWS, ...LOOK_VIEWS, ...SCE
 const BASE = "/showcase/nomad/img/";
 /** the sizes each kind of picture is made in */
 export const WIDTHS = { studio: [420, 840, 1600], cut: [420, 840, 1400], scene: [840, 1600, 2560, 3600] } as const;
+/** the opening scene's layers: [land, caravan] in the widths each is made in */
+export const LAYERS: Record<string, { land: readonly number[]; walk: readonly number[] }> = { "desert-crest": { land: [1440, 2560, 3840], walk: [800, 1500] }, "desert-crest-tall": { land: [1080, 1620], walk: [560, 1100] } };
+export const layer = (key: string, part: "land" | "walk", w: number) => `/showcase/nomad/img/${key}-${part}-${w}.webp`;
 export const widthsOf = (key: string, cut = false): readonly number[] => (cut ? WIDTHS.cut : ALL_VIEWS[key]?.ground === "scene" ? WIDTHS.scene : WIDTHS.studio);
 export const pic = (key: string, w: number, cut = false) => `${BASE}${key}${cut ? "-cut" : ""}-${w}.webp`;
 export const picSet = (key: string, cut = false) => widthsOf(key, cut).map((w) => `${pic(key, w, cut)} ${w}w`).join(", ");
 /** width / height of a view, given the original's own shape */
 const SHAPE: Record<string, number> = { [S.legion]: 1, [S.wornRidge]: 9 / 16, [S.wornHerShell]: 9 / 16, [S.runnerSide]: 4 / 3, [S.runnerAir]: 4 / 3 };
-const SCENE_SHAPE: Record<string, number> = { "desert-slope": 9 / 16, "desert-camel": 3 / 2, "desert-rider": 3 / 4, "desert-her": 3 / 4, "cloth-wool": 1, "cloth-shell": 1, "cloth-sand": 1 };
+const SCENE_SHAPE: Record<string, number> = { "desert-slope": 9 / 16, "desert-camel": 3 / 2, "desert-rider": 3 / 4, "desert-her": 3 / 4, "desert-crest-tall": 9 / 16, "cloth-fleece": 1, "cloth-shell": 1, "cloth-twill": 1, "cloth-knit": 1, "cloth-leather": 1 };
 export const aspectOf = (key: string): number => {
   const v = ALL_VIEWS[key];
   if (!v) return 3 / 4;
