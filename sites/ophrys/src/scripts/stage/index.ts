@@ -29,9 +29,14 @@ function program(gl: Gl, vert: string, frag: string): Program {
   return { use: () => gl.useProgram(p), at: (n) => { if (!seen.has(n)) seen.set(n, gl.getUniformLocation(p, n)); return seen.get(n)!; } };
 }
 
-async function picture(src: string): Promise<TexImageSource> {
-  const answer = await fetch(src); if (!answer.ok) throw new Error(`${answer.status} ${src}`);
-  return createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
+async function picture(src: string, tries = 3): Promise<TexImageSource> {
+  try {
+    const answer = await fetch(src); if (!answer.ok) throw new Error(`${answer.status} ${src}`);
+    return await createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
+  } catch (e) { // a line that drops, or a browser that loses hold of a picture it was still loading ahead of time
+    if (tries < 2) throw e;
+    await new Promise((go) => setTimeout(go, 500)); return picture(src, tries - 1);
+  }
 }
 
 /** What the page wants to hear: a gown is about to leave, the next one stands there, the graphics card gave up, or it can't keep up. */
@@ -153,9 +158,14 @@ export function stage(root: HTMLElement, looks: Look[], calm: boolean, told: Tol
   /* ---- time ---- */
   const rest = () => { const l = cast!.look, b = calm ? 0 : Math.sin(time * l.beat[1]) * l.beat[0]; return -1.5 + (l.rest + b + 1.5) * now.open * (1 - .9 * now.leave); }; // leaving the page closes the wings too
   /** Every second or so: too slow means fewer pixels, and if even the fewest are too many, the still picture takes over. */
+  let tried: { each: number; quality: number } | null = null, capped = false;
   const judge = () => {
-    const each = spent / count; spent = count = 0; if (each < .026) return;
-    if (quality > .55) { quality = each > .07 ? .52 : Math.max(.52, quality * .8); size(); draw(); spent = -.3; } else if (each > .08 && !testing) told.slow();
+    const each = spent / count; spent = count = 0; if (each < (capped ? .05 : .026)) return;
+    if (quality <= .55 && each > .08) { if (!testing) told.slow(); return; }
+    if (tried && each < .05 && each > tried.each * .88) { quality = tried.quality; capped = true; } // fewer pixels didn't help: the screen itself runs slowly, as on a phone that saves power, so it gets them back
+    else if (quality > .55) { tried = { each, quality }; quality = each > .07 ? .52 : Math.max(.52, quality * .8); }
+    else return;
+    size(); draw(); spent = -.3;
   };
   function step(t: number) {
     if (dead) return; frame = requestAnimationFrame(step);
@@ -170,18 +180,19 @@ export function stage(root: HTMLElement, looks: Look[], calm: boolean, told: Tol
   const pause = () => { cancelAnimationFrame(frame); frame = 0; };
 
   /** One beat: the wings fold back along the seam and the light goes with them; when they open again, the next gown stands there. */
-  async function show(i: number, first = false) {
+  /** The first gown rises from the dark, unless the visitor has been looking at the still picture (`lit`): then the stage has to look just like it. */
+  async function show(i: number, first = false, lit?: () => boolean): Promise<false | 'dark' | 'lit'> {
     const coming = await fetchLook(i).catch(() => null); if (!coming || dead) return false;
     const change = () => { cast = coming; index = i; curl = 0; drop([i, (i + 1) % looks.length]); Object.assign(now, { rise: 1.34 }); };
     act?.kill();
-    if (calm) { change(); Object.assign(now, { open: 1, light: 1, rise: -.1 }); angle = rest(); told.stands(i, first); size(); draw(); return true; }
+    if (calm || lit?.()) { change(); time = 3; Object.assign(now, { open: 1, light: 1, rise: -.1 }); angle = rest(); told.stands(i, first); size(); draw(); return 'lit'; }
     act = gsap.timeline(); if (!first) { told.going(); act.to(now, { open: 0, duration: 1, ease: 'sine.inOut' }, 0).to(now, { light: 0, duration: .58, ease: 'power1.in' }, .46); }
     act.call(() => { change(); angle = -1.5; told.stands(i, first); }, undefined, first ? 0 : '>')
       .to(now, { light: 1, duration: .5, ease: 'none' }, '>')
       .to(now, { rise: -.1, duration: 2.1, ease: 'power2.out' }, '<.05')
       .to(now, { open: 1, duration: 3.1, ease: unfold }, '<.1')
       .call(() => drip(0, .55, .7), undefined, '<.3');
-    return true;
+    return 'dark';
   }
 
   /* ---- the visitor ---- */

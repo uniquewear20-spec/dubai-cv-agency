@@ -9,9 +9,10 @@ import { collections } from '../data/collections';
 import { home } from '../data/home';
 import { house } from '../data/house';
 import { LARGE } from '../data/look';
+import haze from '../data/haze.json';
 import { looks } from '../data/stage';
 import { numberWord } from '../lib/words';
-import { to } from '../lib/paths';
+import { file, to } from '../lib/paths';
 
 const gowns = await allGowns();
 const by = Object.fromEntries(gowns.map((g) => [g.id, g]));
@@ -20,14 +21,19 @@ const newest = [...gowns].sort((a, b) => b.data.added.getTime() - a.data.added.g
 const once = gowns.filter((g) => g.data.unrepeatable).slice(0, 2);
 ---
 <Base title={house.name} description={house.description}>
-  <Fragment slot="head">{[looks[0]!.wing.src, looks[0]!.gown.src].map(([small, large]) => <><link rel="preload" as="fetch" crossorigin href={large} media={LARGE} /><link rel="preload" as="fetch" crossorigin href={small} media={`not all and ${LARGE}`} /></>)}</Fragment>
+  <Fragment slot="head">{[looks[0]!.wing.src, looks[0]!.gown.src].map(([small, large]) => <><link rel="preload" as="fetch" crossorigin fetchpriority="low" href={large} media={LARGE} /><link rel="preload" as="fetch" crossorigin fetchpriority="low" href={small} media={`not all and ${LARGE}`} /></>)}</Fragment>
   <section class="opening" data-opening aria-labelledby="hello">
     <div class="opening__stage" data-stage>
+      <picture class="opening__still" style={`--haze:url(${haze.wide});--haze-tall:url(${haze.tall})`}>
+        {(['avif', 'webp'] as const).map((t) => <source type={`image/${t}`} media="(max-aspect-ratio: 86/100)" srcset={file(`/stage/still-tall.${t}`)} />)}
+        <source type="image/avif" srcset={file('/stage/still-wide.avif')} />
+        <img src={file('/stage/still-wide.webp')} alt="" width="2600" height="1116" fetchpriority="high" decoding="async" />
+      </picture>
       <canvas class="opening__live" aria-hidden="true"></canvas>
       <h1 class="opening__say" id="hello"><span class="half"><span class="cut"><span>Couture </span></span><span class="cut"><span>drawn </span></span></span><span class="half"><span class="cut"><span>from </span></span><span class="cut"><span>life</span></span></span></h1>
       <div class="opening__looks">
         {looks.map((l, i) => { const g = by[l.id]!.data; return (
-          <div class="actor" data-actor={i} data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
+          <div class="actor" data-actor={i} data-on={i === 0 ? '' : undefined} data-first={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
             <p class="actor__gown"><span class="cut"><span><a class="actor__name" href={to(`/gowns/${l.id}`)} tabindex={i === 0 ? undefined : -1}>{g.name}</a></span></span><span class="cut"><span class="actor__line">{g.line}</span></span></p>
             <p class="actor__life"><span class="cut"><span class="actor__name">{l.note ?? g.common}</span></span><span class="cut"><span class="actor__line"><i>{l.note ? g.common : g.latin}</i></span></span></p>
           </div>

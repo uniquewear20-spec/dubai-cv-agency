@@ -53,7 +53,7 @@ PayPal starts in its sandbox. Set `PAYPAL_LIVE=true` to take real money. PayPal 
 
 Five gowns take turns on a dark stage, each in front of the living thing it was drawn from. `src/data/stage.ts` says which five, in which order, and how each one moves. Their cut-outs are in `public/stage`, with their measurements in `src/data/stage.json`; the drawing itself is in `src/scripts/stage`.
 
-A machine that can't draw it, or a visitor without scripts, sees one still picture instead (`still-wide.webp`, `still-tall.webp`). `social.jpg` is the picture that shows when somebody shares a link. For a visitor who asked for less motion, the gowns stand still and change only when chosen.
+On a slow line a still picture of the first gown is there first (`still-wide`, `still-tall`) and the stage takes its place when it is ready. On a machine that can't draw it, without scripts, or for someone who saves data, the still picture stays. `social.jpg` is the picture that shows when somebody shares a link. For a visitor who asked for less motion, the gowns stand still and change only when chosen.
 
 ## Where things are
 
