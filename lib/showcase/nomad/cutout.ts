@@ -408,3 +408,206 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
     }
   return { data: out, w: W, h: H, ch: 4, box: [x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H] };
 }
+
+/**
+ * Lifts a figure off a green ground. Green is told apart from cloth and skin by its colour, not its brightness, so the
+ * ground's lights and shadows all go; the green cast the ground throws on dark cloth, hair and soles is taken out too.
+ * A soft contact shadow is laid under the shoes so the figure stands.
+ */
+export function cutGreen(img: Raster): Cut {
+  const { w: W, h: H, ch } = img;
+  const k = Math.min(1, 900 / W);
+  const w = Math.round(W * k);
+  const h = Math.round(H * k);
+  const R = new Float32Array(w * h);
+  const G = new Float32Array(w * h);
+  const B = new Float32Array(w * h);
+  const n = new Float32Array(w * h);
+  for (let y = 0; y < H; y++) {
+    const yy = Math.min(h - 1, (y * k) | 0);
+    for (let x = 0; x < W; x++) {
+      const i = yy * w + Math.min(w - 1, (x * k) | 0);
+      const p = (y * W + x) * ch;
+      R[i] += img.data[p];
+      G[i] += img.data[p + 1];
+      B[i] += img.data[p + 2];
+      n[i]++;
+    }
+  }
+  const Y = new Float32Array(w * h);
+  for (let i = 0; i < Y.length; i++) {
+    const q = 255 * Math.max(1, n[i]);
+    R[i] /= q;
+    G[i] /= q;
+    B[i] /= q;
+    Y[i] = 0.3 * R[i] + 0.59 * G[i] + 0.11 * B[i];
+  }
+  const r1 = box(R, w, h, 1);
+  const g1 = box(G, w, h, 1);
+  // how green a point is: green over red, against its own brightness; 0 = cloth or skin, 1 = ground
+  const green = new Float32Array(w * h);
+  for (let i = 0; i < green.length; i++) {
+    const v = (g1[i] - r1[i]) / (g1[i] + 0.03);
+    green[i] = Math.min(1, Math.max(0, (v - 0.085) / 0.11));
+  }
+  const Ys = box(Y, w, h, 1);
+  const ground = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0;
+  let tail = 0;
+  const seed = (i: number) => {
+    if (!ground[i] && green[i] > 0.5) {
+      ground[i] = 1;
+      queue[tail++] = i;
+    }
+  };
+  for (let x = 0; x < w; x++) {
+    seed(x);
+    seed((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    seed(y * w);
+    seed(y * w + w - 1);
+  }
+  while (head < tail) {
+    const i = queue[head++];
+    const x = i % w;
+    const go = (j: number) => {
+      if (!ground[j] && green[j] > 0.42 && Math.abs(Ys[j] - Ys[i]) < 0.05) {
+        ground[j] = 1;
+        queue[tail++] = j;
+      }
+    };
+    if (x > 0) go(i - 1);
+    if (x < w - 1) go(i + 1);
+    if (i >= w) go(i - w);
+    if (i < w * (h - 1)) go(i + w);
+  }
+  // closed-in ground (between an arm and the body): clearly green, bright enough to be sure, and not a speck
+  const seen = new Uint8Array(ground);
+  for (let s = 0; s < seen.length; s++) {
+    if (seen[s] || green[s] < 0.9 || Ys[s] < 0.1) continue;
+    const comp = [s];
+    seen[s] = 1;
+    for (let q = 0; q < comp.length; q++) {
+      const i = comp[q];
+      const x = i % w;
+      const go = (j: number) => {
+        if (!seen[j] && green[j] > 0.55) {
+          seen[j] = 1;
+          comp.push(j);
+        }
+      };
+      if (x > 0) go(i - 1);
+      if (x < w - 1) go(i + 1);
+      if (i >= w) go(i - w);
+      if (i < w * (h - 1)) go(i + w);
+    }
+    if (comp.length > 60) for (const i of comp) ground[i] = 1;
+  }
+  // keep the figure, drop islands
+  const lab = new Int32Array(w * h);
+  const sizes = [0];
+  for (let s = 0; s < lab.length; s++) {
+    if (lab[s] || ground[s]) continue;
+    const id = sizes.length;
+    const comp = [s];
+    lab[s] = id;
+    for (let q = 0; q < comp.length; q++) {
+      const i = comp[q];
+      const x = i % w;
+      const go = (j: number) => {
+        if (!lab[j] && !ground[j]) {
+          lab[j] = id;
+          comp.push(j);
+        }
+      };
+      if (x > 0) go(i - 1);
+      if (x < w - 1) go(i + 1);
+      if (i >= w) go(i - w);
+      if (i < w * (h - 1)) go(i + w);
+    }
+    sizes.push(comp.length);
+  }
+  const big = Math.max(...sizes);
+  for (let i = 0; i < lab.length; i++) if (lab[i] && sizes[lab[i]] < big * 0.04) ground[i] = 1;
+  const M0 = new Float32Array(w * h);
+  for (let i = 0; i < M0.length; i++) M0[i] = ground[i] ? 0 : 1;
+  const M = box(M0, w, h, 1);
+
+  /* where the figure ends below: the soles, for the contact shadow */
+  let y1 = 0;
+  let y0 = h;
+  let x0 = w;
+  let x1 = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (M[y * w + x] > 0.5) {
+        if (y > y1) y1 = y;
+        if (y < y0) y0 = y;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+      }
+  const tall = y1 - y0;
+  const cast = new Float32Array(w * h);
+  // each column's lowest point, if it is a sole, throws a flat soft shadow at its own height
+  for (let x = x0; x <= x1; x++) {
+    let b = -1;
+    for (let y = y1; y > y1 - tall * 0.09; y--)
+      if (M[y * w + x] > 0.5) {
+        b = y;
+        break;
+      }
+    if (b < 0) continue;
+    const t = Math.max(2, Math.round(tall * 0.006));
+    for (let y = b - t * 2; y <= Math.min(h - 1, b + t); y++) if (y > 0) cast[y * w + x] = 1;
+  }
+  const near = box(box(cast, w, h, Math.round(tall * 0.004)), w, h, Math.round(tall * 0.004));
+  const far = box(box(cast, w, h, Math.round(tall * 0.014)), w, h, Math.round(tall * 0.014));
+
+  const out = new Uint8ClampedArray(W * H * 4);
+  const lerp = (p: F, x: number, y: number) => {
+    const X = Math.min(w - 1.001, Math.max(0, x));
+    const Yy = Math.min(h - 1.001, Math.max(0, y));
+    const i = X | 0;
+    const j = Yy | 0;
+    const fx = X - i;
+    const fy = Yy - j;
+    const q = j * w + i;
+    return (p[q] * (1 - fx) + p[q + 1] * fx) * (1 - fy) + (p[q + w] * (1 - fx) + p[q + w + 1] * fx) * fy;
+  };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const sx = (x + 0.5) * k - 0.5;
+      const sy = (y + 0.5) * k - 0.5;
+      const m = lerp(M, sx, sy);
+      const p = (y * W + x) * ch;
+      const q = (y * W + x) * 4;
+      let r = img.data[p];
+      let g = img.data[p + 1];
+      let b = img.data[p + 2];
+      let a = Math.min(1, Math.max(0, (m - 0.3) / 0.5));
+      if (a > 0) {
+        // at the edge the pixel's own green decides how much ground is in it
+        if (m < 0.97) {
+          const v = (g - r) / (g + 8);
+          a *= 1 - Math.min(1, Math.max(0, (v - 0.1) / 0.16));
+        }
+        // green light on dark cloth, hair and soles: green never leads
+        const top = Math.max(r, b * 0.98);
+        if (g > top) g = top + (g - top) * 0.06;
+        // and teal light on black: blue follows
+        if (b > r * 1.12 && r < 90) b = r * 1.06 + 1;
+      }
+      const s = Math.min(0.72, lerp(near, sx, sy) * 0.5 + lerp(far, sx, sy) * 0.42);
+      const A = a + (1 - a) * s;
+      if (A > 0.004) {
+        const f = a / A;
+        out[q] = r * f + 20 * (1 - f);
+        out[q + 1] = g * f + 15 * (1 - f);
+        out[q + 2] = b * f + 11 * (1 - f);
+        out[q + 3] = A * 255;
+      }
+    }
+  return { data: out, w: W, h: H, ch: 4, box: [x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h] };
+}
