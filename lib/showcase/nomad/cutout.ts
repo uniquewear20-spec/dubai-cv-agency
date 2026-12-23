@@ -540,10 +540,14 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   // skin at a brim is judged on softened colours, so its edge is a line and not the blocks of a compressed photograph;
   // what is nearly black has no colour to judge and stays
   const warmth = new Float32Array(zones.some((z) => z.skin) ? w * h : 0);
+  const cast = new Float32Array(warmth.length);
   if (warmth.length) {
     const r = box(R, w, h, 2);
     const b = box(B, w, h, 2);
-    for (let i = 0; i < warmth.length; i++) warmth[i] = soft(0.13, 0.26, (r[i] - b[i]) / (r[i] + 0.055)) * soft(0.17, 0.32, r[i]);
+    for (let i = 0; i < warmth.length; i++) {
+      cast[i] = soft(0.1, 0.22, (r[i] - b[i]) / (r[i] + 0.055));
+      warmth[i] = soft(0.13, 0.26, (r[i] - b[i]) / (r[i] + 0.055)) * soft(0.17, 0.32, r[i]);
+    }
   }
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
@@ -592,7 +596,7 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
         if (z.skin) {
           const warm = lerp(warmth, sx, sy) * on;
           const grey = 0.3 * r + 0.59 * g + 0.11 * b;
-          const t = Math.min(1, warm * 3);
+          const t = Math.min(1, Math.max(warm * 3, lerp(cast, sx, sy) * on));
           r += (grey - r) * t;
           g += (grey - g) * t;
           b += (grey - b) * t;

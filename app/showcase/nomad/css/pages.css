@@ -294,7 +294,7 @@ html[data-nm-light="night"] .nm-err {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(17 24 36 / 0.36), transparent 30%, transparent 48%, rgb(14 10 8 / 0.74));
+  background: linear-gradient(rgb(17 20 28 / 0.7), rgb(17 20 28 / 0.28) 13%, transparent 28%, transparent 48%, rgb(14 10 8 / 0.74));
 }
 .nm-about-top h1 {
   position: absolute;

@@ -20,7 +20,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(17 24 36 / 0.42), transparent 34%, rgb(17 14 12 / 0.72));
+  /* the menu has to read over a sun or a pale dune */
+  background: linear-gradient(rgb(17 20 28 / 0.74), rgb(17 20 28 / 0.3) 22%, transparent 42%, rgb(17 14 12 / 0.72));
 }
 .nm-shop-band > div {
   position: absolute;

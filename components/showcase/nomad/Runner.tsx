@@ -7,10 +7,10 @@ import { aed, bySlug } from "@/lib/showcase/nomad/pieces";
 import { BASE, Pic, useIn } from "./ui";
 
 const PARTS = [
-  { view: "dune-runner-air", name: "The whole shoe", text: "Sand suede over cream mesh, low and light, with a webbing loop at the heel to pull it on." },
-  { view: "dune-runner-light", name: "The sole", text: "Its side wall rises and falls the way a ridge line does. No two waves are the same height." },
-  { view: "dune-runner-heel", name: "The heel", text: "The camel stitched in ivory on the suede, small, on both sides." },
-  { view: "dune-runner-sole", name: "Underneath", text: "Gum rubber, cut in short blocks for loose ground." },
+  { view: "dune-runner-air", at: "45% 58%", name: "The whole shoe", text: "Sand suede over cream mesh, low and light, with a webbing loop at the heel to pull it on." },
+  { view: "dune-runner-light", at: "63% 58%", name: "The sole", text: "Its side wall rises and falls the way a ridge line does. No two waves are the same height." },
+  { view: "dune-runner-heel", at: "42% 40%", name: "The heel", text: "The camel stitched in ivory on the suede, small, on both sides." },
+  { view: "dune-runner-sole", at: "60% 58%", name: "Underneath", text: "Gum rubber, cut in short blocks for loose ground." },
 ];
 
 export default function Runner() {
@@ -21,7 +21,7 @@ export default function Runner() {
     <section className="nm-run" ref={ref} aria-label="Dune Runner">
       <div className="nm-run-pics">
         {PARTS.map((x, i) => (
-          <Pic key={x.view} view={x.view} sizes="100vw" className={i === at ? "is-on" : undefined} alt={i === at ? undefined : ""} />
+          <Pic key={x.view} view={x.view} sizes="100vw" style={{ objectPosition: x.at }} className={i === at ? "is-on" : undefined} alt={i === at ? undefined : ""} />
         ))}
       </div>
       <div className="nm-run-text">
