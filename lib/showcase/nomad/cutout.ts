@@ -597,8 +597,10 @@ export function cutGreen(img: Raster): Cut {
   // how green a point is: green over red, against its own brightness; 0 = cloth or skin, 1 = ground
   const green = new Float32Array(w * h);
   for (let i = 0; i < green.length; i++) {
-    const v = (g1[i] - r1[i]) / (g1[i] + 0.03);
-    green[i] = Math.min(1, Math.max(0, (v - 0.085) / 0.11));
+    // both in proportion (skin and sand always have more red) and in amount (black cloth only catches a little green light)
+    const d = g1[i] - r1[i];
+    const v = d / (g1[i] + 0.03);
+    green[i] = Math.min(1, Math.max(0, Math.min((v - 0.03) / 0.05, (d - 0.02) / 0.022)));
   }
   const Ys = box(Y, w, h, 1);
   const ground = new Uint8Array(w * h);
@@ -636,7 +638,7 @@ export function cutGreen(img: Raster): Cut {
   // closed-in ground (between an arm and the body): clearly green, bright enough to be sure, and not a speck
   const seen = new Uint8Array(ground);
   for (let s = 0; s < seen.length; s++) {
-    if (seen[s] || green[s] < 0.9 || Ys[s] < 0.1) continue;
+    if (seen[s] || green[s] < 0.95 || Ys[s] < 0.13) continue;
     const comp = [s];
     seen[s] = 1;
     for (let q = 0; q < comp.length; q++) {
@@ -740,8 +742,8 @@ export function cutGreen(img: Raster): Cut {
       if (a > 0) {
         // at the edge the pixel's own green decides how much ground is in it
         if (m < 0.97) {
-          const v = (g - r) / (g + 8);
-          a *= 1 - Math.min(1, Math.max(0, (v - 0.1) / 0.16));
+          const v = Math.min((g - r) / (g + 8) - 0.05, (g - r - 7) / 90);
+          a *= 1 - Math.min(1, Math.max(0, v / 0.12));
         }
         // green light on dark cloth, hair and soles: green never leads
         const top = Math.max(r, b * 0.98);

@@ -13,7 +13,7 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
-const TMP = join(tmpdir(), "nomad-pictures-3");
+const TMP = join(tmpdir(), "nomad-pictures-4");
 
 export function generateStaticParams() {
   return Object.keys(ALL_VIEWS).flatMap((key) => {
