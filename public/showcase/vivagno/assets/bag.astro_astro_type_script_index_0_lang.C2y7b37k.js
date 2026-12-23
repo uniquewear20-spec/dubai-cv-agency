@@ -1,0 +1,1 @@
+import{t as e}from"./dom.Buo4yPB7.js";var t=e(`[data-gift]`),n=`vivagno.gift.v1`;if(t){try{t.checked=localStorage.getItem(n)===`1`}catch{}t.addEventListener(`change`,()=>{try{localStorage.setItem(n,t.checked?`1`:`0`)}catch{}})}

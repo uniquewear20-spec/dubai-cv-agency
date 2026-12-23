@@ -515,4 +515,21 @@ export const CONCEPTS: Concept[] = [
     image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261223_000005_3a6d3ff7-5fd8-4018-96ee-cd1b023344e9_min.webp",
     focus: "56% 72%",
   },
+  {
+    slug: "vivagno",
+    name: "Vivagno",
+    category: "ecommerce",
+    line: {
+      en: "Quiet luxury for men: forty-one pieces in wool, linen, cashmere and suede, in the colours of the land.",
+      fr: "Un luxe discret pour hommes : quarante et une pièces en laine, lin, cachemire et daim, aux couleurs de la terre.",
+      ar: "فخامة هادئة للرجال: إحدى وأربعون قطعة من الصوف والكتان والكشمير والشمواه، بألوان الأرض.",
+    },
+    feature: {
+      en: "Pull the thread between a landscape and the outfit drawn from it, turn a piece from flat to worn, then fill the bag and go through checkout",
+      fr: "Déplacez le fil entre un paysage et la tenue qui en est née, voyez chaque pièce à plat puis portée, remplissez le panier et passez commande",
+      ar: "اسحب الخيط بين منظر طبيعي والإطلالة المستوحاة منه، وشاهد القطعة مفردة ثم ملبوسة، ثم املأ الحقيبة وأتمّ الطلب",
+    },
+    image: "/showcase/vivagno/images/editorial/day-shore-1800.webp",
+    focus: "80% 50%",
+  },
 ];

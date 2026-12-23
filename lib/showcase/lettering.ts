@@ -29,4 +29,5 @@ export const LETTERING: Record<string, number> = {
   "lantern-capital": 6671,
   "ophrys": 3550,
   "nomad": 6670,
+  "vivagno": 5557,
 };

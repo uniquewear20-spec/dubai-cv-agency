@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { COVER_WIDTHS, SITES } from "@/components/websites/sites";
+import { picture } from "@/lib/showcase/vivagno-pictures";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -12,8 +13,10 @@ export function generateStaticParams() {
   return SITES.flatMap((c) => COVER_WIDTHS.map((w) => ({ file: `${c.slug}-${w}.webp` })));
 }
 
+const VIVAGNO = "/showcase/vivagno/images/";
 const originals = new Map<string, Promise<Buffer | null>>();
 async function download(url: string): Promise<Buffer | null> {
+  if (url.startsWith(VIVAGNO)) return picture(url.slice(VIVAGNO.length)).then((p) => p && Buffer.from(p)); // one of the pictures in Vivagno's archive
   if (url.startsWith("/")) return readFile(path.join(process.cwd(), "public", url)); // a cover that is kept with the site itself
   for (let i = 1; i <= 4; i++) {
     try {
@@ -34,7 +37,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   if (!originals.has(site.image)) originals.set(site.image, download(site.image));
   const source = await originals.get(site.image);
   // If the original cannot be reached during a build, send the browser to it instead of failing the build.
-  if (!source) return Response.redirect(site.image, 307);
+  if (!source) return new Response(null, { status: 307, headers: { Location: site.image } });
   const webp = await sharp(source).resize({ width, withoutEnlargement: true }).webp({ quality: width > 1000 ? 78 : 74 }).toBuffer();
   return new Response(new Uint8Array(webp), { headers: { "Content-Type": "image/webp" } });
 }

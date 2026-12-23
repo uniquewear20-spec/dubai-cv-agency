@@ -57,6 +57,16 @@ const nextConfig = {
         source: "/showcase/ophrys/:kind(media|fonts|stage)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
       },
+      {
+        // NOMAD's pictures, the same way.
+        source: "/showcase/nomad/img/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+      },
+      {
+        // Vivagno's pictures, fonts, scripts and styles, the same way.
+        source: "/showcase/vivagno/:kind(images|fonts|assets)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+      },
     ];
   },
 };
