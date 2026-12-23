@@ -53,7 +53,7 @@ export function motion() {
 
     /* The creed is read at the speed you scroll */
     for (const el of all('[data-ink]')) {
-      const words = SplitText.create(el, { type: 'words' }).words;
+      const words = SplitText.create(el, { type: 'words', aria: 'none' }).words; // still one readable paragraph
       gsap.fromTo(words, { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: el, start: 'top 74%', end: 'bottom 48%', scrub: 0.4 } });
     }
 

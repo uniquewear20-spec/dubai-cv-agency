@@ -15,7 +15,7 @@ export function opening(root: HTMLElement) {
   const place = root.querySelector<HTMLElement>('[data-stage]')!, actors = [...root.querySelectorAll<HTMLElement>('[data-actor]')], beats = root.querySelector<HTMLElement>('[data-beats]')!;
   const buttons = [...root.querySelectorAll<HTMLElement>('[data-beat]')], holder = root.querySelector<HTMLElement>('[data-hold]')!;
   const words = (el?: Element) => (el ? [...el.querySelectorAll('.cut > span')] : []);
-  let held = calm, run: gsap.core.Tween | null = null, current = -1, gone = 0, live: ReturnType<typeof stage> = null;
+  let held = calm, run: gsap.core.Tween | null = null, current = -1, gone = 0, inView = true, live: ReturnType<typeof stage> = null;
 
   /* ---- the names change with the gown ---- */
   const going = () => { actors[0]?.removeAttribute('data-first'); gsap.to(words(actors[current]), { yPercent: -112, duration: .5, ease: 'power2.in', stagger: .03, overwrite: true }); };
@@ -31,7 +31,7 @@ export function opening(root: HTMLElement) {
   };
   const clock = () => {
     run?.kill(); const line = buttons[current]; if (held || !line || looks.length < 2) return;
-    run = gsap.fromTo(line, { '--run': 0 }, { '--run': 1, duration: STAY, ease: 'none', onComplete: () => go((current + 1) % looks.length) });
+    run = gsap.fromTo(line, { '--run': 0 }, { '--run': 1, duration: STAY, ease: 'none', onComplete: () => go((current + 1) % looks.length) }); if (!inView || document.hidden) run.pause();
   };
 
   /* ---- the stage, or a still picture where there can't be one ---- */
@@ -50,10 +50,13 @@ export function opening(root: HTMLElement) {
   live = stage(place, looks, calm, { going, stands, lost, slow });
   if (!calm) scroll();
   if (!live) { still(); return; }
-  const go = (i: number) => { run?.kill(); void live?.show(i).then((ok) => { if (ok) live?.prepare((i + 1) % looks.length); else clock(); }); };
+  const go = (i: number) => {
+    run?.kill(); buttons.forEach((b, n) => b.toggleAttribute('data-coming', n === i)); // its mark breathes until the pictures have arrived
+    void live?.show(i).then((ok) => { buttons[i]?.removeAttribute('data-coming'); if (ok) live?.prepare((i + 1) % looks.length); else clock(); });
+  };
   void live.show(0, true, seen).then((how) => {
     if (!live) return; if (!how) { slow(); return; }
-    root.setAttribute('data-live', how === 'lit' && !calm ? 'softly' : ''); root.removeAttribute('data-still'); beats.hidden = looks.length < 2; holder.hidden = calm; setTimeout(() => looks[1] && live?.prepare(1), 1500);
+    root.setAttribute('data-live', how === 'lit' && !calm ? 'softly' : ''); root.removeAttribute('data-still'); beats.hidden = looks.length < 2; holder.hidden = calm; setTimeout(() => { if (inView && looks[1]) live?.prepare(1); }, 1500);
   });
 
   /* ---- the visitor ---- */
@@ -64,7 +67,7 @@ export function opening(root: HTMLElement) {
   let sx = 0, sy = 0;
   const down = (e: TouchEvent) => { sx = e.touches[0]!.clientX; sy = e.touches[0]!.clientY; };
   const up = (e: TouchEvent) => { const dx = e.changedTouches[0]!.clientX - sx, dy = e.changedTouches[0]!.clientY - sy; if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.8) go((current + (dx < 0 ? 1 : looks.length - 1)) % looks.length); };
-  const see = new IntersectionObserver(([e]) => { if (!run) return; e?.isIntersecting && !held ? run.resume() : run.pause(); }, { threshold: .35 });
+  const see = new IntersectionObserver(([e]) => { inView = !!e?.isIntersecting; if (!run) return; inView && !held ? run.resume() : run.pause(); }, { threshold: .35 });
   const tab = () => { if (!run) return; document.hidden || held ? run.pause() : run.resume(); };
 
   root.addEventListener('click', click); root.addEventListener('touchstart', down, { passive: true }); root.addEventListener('touchend', up, { passive: true });

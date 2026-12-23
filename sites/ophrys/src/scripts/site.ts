@@ -77,14 +77,20 @@ document.addEventListener('astro:before-preparation', (e) => {
 document.addEventListener('astro:before-swap', (e) => { tag((e as Event & { newDocument: Document }).newDocument, chosen); });
 
 /* ---------- page life ---------- */
-document.addEventListener('astro:page-load', async () => {
+let page = 0, body: HTMLElement | null = null; const ends: (() => void)[] = [];
+const start = async () => {
+  const here = ++page, left = () => here !== page; // someone may have moved on while a script was still on its way
+  const first = document.querySelector<HTMLElement>('[data-opening]');
+  if (first) void import('./opening').then((m) => { if (left()) return; m.opening(first); ends.push(m.closeOpening); });
   root.style.overflow = ''; lastY = scrollY; onScroll(); paintStore();
   $$('[data-rail]').forEach((k) => { if (k.dataset.ready) return; k.dataset.ready = '1'; const rail = document.getElementById(k.dataset.rail!); if (!rail) return;
     const sync = () => { k.toggleAttribute('disabled', Number(k.dataset.railKey) < 0 ? rail.scrollLeft < 8 : rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8); }; rail.addEventListener('scroll', sync, { passive: true }); sync(); });
-  const shopRoot = document.querySelector<HTMLElement>('[data-shop]'); if (shopRoot) (await import('./shop')).shop(shopRoot);
-  if (document.querySelector('[data-gallery]')) (await import('./gallery')).gallery();
-  (await import('./motion')).motion();
-  const first = document.querySelector<HTMLElement>('[data-opening]'); if (first) (await import('./opening')).opening(first);
+  const shopRoot = document.querySelector<HTMLElement>('[data-shop]'); if (shopRoot) { const { shop } = await import('./shop'); if (left()) return; shop(shopRoot); }
+  if (document.querySelector('[data-gallery]')) { const { gallery } = await import('./gallery'); if (left()) return; gallery(); }
+  const { motion, still } = await import('./motion'); if (left()) return; motion(); ends.push(still);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-});
-document.addEventListener('astro:before-swap', async () => { (await import('./motion')).still(); if (document.querySelector('[data-opening]')) (await import('./opening')).closeOpening(); });
+};
+// The first page starts at once, not when its last picture has arrived; every page after it when the router has put it in place.
+const begin = () => { if (body !== document.body) { body = document.body; void start(); } };
+begin(); document.addEventListener('astro:page-load', begin);
+document.addEventListener('astro:before-swap', () => { page++; ends.splice(0).forEach((end) => end()); });

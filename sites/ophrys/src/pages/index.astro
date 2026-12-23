@@ -21,7 +21,10 @@ const newest = [...gowns].sort((a, b) => b.data.added.getTime() - a.data.added.g
 const once = gowns.filter((g) => g.data.unrepeatable).slice(0, 2);
 ---
 <Base title={house.name} description={house.description}>
-  <Fragment slot="head">{[looks[0]!.wing.src, looks[0]!.gown.src].map(([small, large]) => <><link rel="preload" as="fetch" crossorigin fetchpriority="low" href={large} media={LARGE} /><link rel="preload" as="fetch" crossorigin fetchpriority="low" href={small} media={`not all and ${LARGE}`} /></>)}</Fragment>
+  {/* On a good line the first gown's cut-outs are fetched early. On a slow one the scripts and the still picture go first. */}
+  <script slot="head" is:inline define:vars={{ early: [looks[0]!.wing.src, looks[0]!.gown.src], big: LARGE }}>
+    const line = navigator.connection; if (!line || (!line.saveData && !(line.downlink < 1.5))) for (const [small, large] of early) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: '', href: matchMedia(big).matches ? large : small }));
+  </script>
   <section class="opening" data-opening aria-labelledby="hello">
     <div class="opening__stage" data-stage>
       <picture class="opening__still" style={`--haze:url(${haze.wide});--haze-tall:url(${haze.tall})`}>
