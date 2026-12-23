@@ -1247,9 +1247,17 @@
   /* takes what the words leave, so the button is on the first screen */
   .k8-hero-media {
     position: relative;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     height: auto;
     min-height: 36svh;
+    overflow: hidden;
+  }
+  .k8-hero-media img.k8-hero-tall {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .k8-hero-tall {
     object-position: 50% 75%;

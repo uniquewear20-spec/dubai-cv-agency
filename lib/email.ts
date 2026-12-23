@@ -103,6 +103,9 @@ export async function checkEmail(): Promise<EmailCheck> {
   if (!emailConfigured()) {
     result = { ok: false, server, problem: "not-configured", checkedAt: new Date().toISOString() };
   } else {
+    // Kept in the server log only: compared with the address in a "new sign-in" alert, it proves whether the alert was ours.
+    const from = await fetch("https://checkip.amazonaws.com", { signal: AbortSignal.timeout(2500) }).then(r => r.text()).then(t => t.trim().slice(0, 45)).catch(() => "unknown");
+    console.log(`[email] signing in to ${server} from ${from}`);
     try {
       await getTransport().verify();
       result = { ok: true, server, checkedAt: new Date().toISOString() };
