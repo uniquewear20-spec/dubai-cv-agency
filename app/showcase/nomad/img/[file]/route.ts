@@ -13,7 +13,7 @@ export function generateStaticParams() {
     const plain = v.ground === "green" ? [] : widthsOf(key).map((w) => pic(key, w));
     const cut = v.cut || v.ground === "green" ? widthsOf(key, true).map((w) => pic(key, w, true)) : [];
     const layers = v.land ? [...LAYERS[key].land.map((w) => layer(key, "land", w)), ...LAYERS[key].walk.map((w) => layer(key, "walk", w))] : [];
-    return [...plain, ...cut, ...layers].map((u) => ({ file: u.slice(u.lastIndexOf("/") + 1) }));
+    return [...plain, ...cut, ...layers].map((u) => ({ file: u.slice(u.lastIndexOf("/") + 1).split("?")[0] }));
   });
 }
 

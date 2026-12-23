@@ -378,13 +378,16 @@ export const CLOTHS: Record<string, View> = {
 export const ALL_VIEWS: Record<string, View> = { ...VIEWS, ...LOOK_VIEWS, ...SCENES, ...CLOTHS };
 
 const BASE = "/showcase/nomad/img/";
+/** Raise this when any picture changes: it is part of every address, so nobody is shown yesterday's copy from their browser. */
+export const PICTURES = 11;
+const VER = `?v=${PICTURES}`;
 /** the sizes each kind of picture is made in */
 export const WIDTHS = { studio: [420, 840, 1600], cut: [420, 840, 1400], scene: [840, 1600, 2560, 3600] } as const;
 /** the opening scene's layers: [land, caravan] in the widths each is made in */
 export const LAYERS: Record<string, { land: readonly number[]; walk: readonly number[] }> = { "desert-crest": { land: [1440, 2560, 3840], walk: [800, 1500] }, "desert-crest-tall": { land: [1080, 1620], walk: [560, 1100] } };
-export const layer = (key: string, part: "land" | "walk", w: number) => `/showcase/nomad/img/${key}-${part}-${w}.webp`;
+export const layer = (key: string, part: "land" | "walk", w: number) => `${BASE}${key}-${part}-${w}.webp${VER}`;
 export const widthsOf = (key: string, cut = false): readonly number[] => (cut ? WIDTHS.cut : ALL_VIEWS[key]?.ground === "scene" ? WIDTHS.scene : WIDTHS.studio);
-export const pic = (key: string, w: number, cut = false) => `${BASE}${key}${cut ? "-cut" : ""}-${w}.webp`;
+export const pic = (key: string, w: number, cut = false) => `${BASE}${key}${cut ? "-cut" : ""}-${w}.webp${VER}`;
 /** for srcset; the largest scene files are three times as heavy and only worth it where somebody zooms in */
 export const picSet = (key: string, cut = false, zoom = false) =>
   widthsOf(key, cut)
