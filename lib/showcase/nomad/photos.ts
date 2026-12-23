@@ -1,0 +1,260 @@
+// Every photograph NOMAD shows, once: which original it comes from, how it is cropped, and where the official camel and
+// wordmark are made into the garment. The pictures themselves are made while the site is built (app/showcase/nomad/img)
+// and served from this site in a few sizes.
+//
+// The garments are the approved originals: no garment is regenerated. The placement follows the way outdoor and sports
+// houses mark their clothes: the full signature on the wearer's left chest at one real size (about 9 cm wide), a small
+// camel alone where it is a second mark (under the collar, on a pocket flap), a woven label on knits and scarves, foil on
+// leather, a heat transfer on shells and coated bags, stitching on cotton, wool and canvas.
+
+import type { Finish, Kind, Placement } from "./press";
+import type { CutOptions } from "./cutout";
+
+type Box = [number, number, number, number];
+export type View = {
+  /** the original on Higgsfield */
+  id: string;
+  /** the crop, in fractions of the original */
+  box: Box;
+  /** what it stands on: light studio, dark studio, a green ground to be keyed out, or a place */
+  ground: "light" | "dark" | "green" | "scene";
+  alt: string;
+  /** the view's name in a gallery */
+  name?: string;
+  marks?: Placement[];
+  /** something photographed in that has to go: filled from the cloth around it */
+  mends?: { hole: Box; from: [number, number] }[];
+  /** also offered without its ground */
+  cut?: CutOptions;
+};
+
+const IVORY = "#efe6d3";
+const ESPRESSO = "#34251a";
+const BRASS = "#b79c72";
+const LABEL = "#17130f";
+
+type More = Partial<Omit<Placement, "kind" | "finish" | "at" | "w">>;
+const mark = (kind: Kind, finish: Finish, x: number, y: number, w: number, more: More = {}): Placement => ({ kind, finish, at: [x, y], w, ink: IVORY, ...more });
+const dark: More = { ink: ESPRESSO };
+const foil: More = { ink: BRASS };
+const woven: More = { cloth: LABEL };
+
+/** A close look at the mark itself: a square crop of the same photograph round it. */
+const close = (v: View, box: Box, name = "The mark", alt = "The camel and NOMAD, close up"): View => ({ ...v, box, name, alt, cut: undefined });
+
+const S = {
+  hoodie: "hf_20261213_004827_bfa95533-e2fb-422a-949e-fe79ff72b08e",
+  tee: "hf_20261212_133957_7650480c-ea51-4f96-a093-4afaffe2f6e5",
+  polo: "hf_20261212_134302_fcf5e2b4-25d1-44f1-9013-fdd2316fd67a",
+  shell: "hf_20261212_134458_2d7600a3-b2cc-4b16-b2e6-79b29b99b4c3",
+  cargo: "hf_20261212_135010_9bcf6893-5ee8-4ef1-98b0-81f477a9c677",
+  cap: "hf_20261212_135020_615b9203-62c2-4964-a0e5-3a05b47a11b5",
+  beanie: "hf_20261212_135728_7aae0486-654c-4ff0-bc81-b80aa2ff3d20",
+  pack: "hf_20261212_135744_009cb3ac-6951-4a2d-9a3b-48103494d1ca",
+  legion: "hf_20261212_190848_db15fda3-8262-429d-ae9b-06dba53c656a",
+  anorak: "hf_20261212_190220_e626025a-024b-444b-8750-d44674f7c424",
+  wornHoodie: "hf_20261212_190103_e371f4ad-e118-4b49-b032-bfd91e9ba79c",
+  wornRidge: "hf_20261212_190007_794eb587-8554-4617-a18d-bee2610f5750",
+  wornPack: "hf_20261212_190119_14734dfc-c87c-446e-adce-4ec625d6dd81",
+  wornBack: "hf_20261212_190134_638e68f0-a749-4b68-871b-383197ff3150",
+  wornCargo: "hf_20261212_190140_b7d7b10c-afe9-4d12-9ef8-67bc6d8c2a12",
+  wornHerShell: "hf_20261212_190240_a6df0748-f24a-4b92-ae37-f1f2256e8cfd",
+  wornHerHoodie: "hf_20261212_204138_d7fe5604-cf8c-452a-ab93-12b4f3904f89",
+  wornKnit: "hf_20261212_191627_9fc2779b-db49-42f8-a0c5-147705351584",
+  erg: "hf_20261213_000046_304f67c5-ffb9-4b50-8e70-fe881508f4ec",
+  wahiba: "hf_20261212_235426_a3ead9af-4fba-41b4-b326-cddfd835d246",
+  haboob: "hf_20261212_235428_8c440d5b-bbdf-4182-a91e-5015cfd572b3",
+  khamsin: "hf_20261212_235430_4becee0e-86f4-4009-b13e-3e84038620fc",
+  knit: "hf_20261213_000322_83a7dc20-f5f5-44a8-8dfe-457a31cd68af",
+  crop: "hf_20261213_000324_6f795bef-e08c-434d-a469-1a182e811ce2",
+  wide: "hf_20261213_000326_16ac80b4-86c9-4185-bc51-a77a2dc3b3b0",
+  watch: "hf_20261212_205140_0d39ef41-40bc-44b4-921e-b978125c7799",
+  falcon: "hf_20261212_205208_903b5b7e-fa5c-46d6-a255-8be5bd674826",
+  rolltop: "hf_20261212_205157_573703cf-ebd3-490b-9f68-977929f01275",
+  duffel: "hf_20261212_233702_5efd7abc-c0b5-4eff-b4eb-4a789809adf7",
+  atlas: "hf_20261212_233704_138f4178-84e6-46ab-ac3f-8079c740c6c3",
+  runner: "hf_20261212_210909_ba2cb159-4cfc-4c23-b1ba-ef2c3005e050",
+  runnerSide: "hf_20261212_190839_20eee7e8-9a9c-4afe-af03-5f3617092097",
+  runnerAir: "hf_20261212_211018_dd82c33a-fff4-40ff-8d29-eb77ad9cdd0c",
+  mid: "hf_20261212_235009_0d832f17-2f81-45b0-a282-61cde2f0982c",
+  court: "hf_20261212_205303_f0b4c2d9-fc71-4f89-8145-55c5f6844d74",
+  scarf: "hf_20261212_205425_99847252-4d8e-44cd-8aad-f4312c66bbf1",
+};
+
+const hoodie: View = {
+  id: S.hoodie, box: [0.12, 0.17, 0.76, 0.76], ground: "dark", alt: "The Ridge Hoodie in black, from the front, the camel and NOMAD stitched on the left chest",
+  mends: [{ hole: [0.552, 0.408, 0.122, 0.07], from: [0.548, 0.484] }],
+  marks: [mark("lockup", "stitch", 0.612, 0.436, 0.068, { expo: 0.66 })],
+};
+const tee: View = { id: S.tee, box: [0.06, 0.06, 0.88, 0.88], ground: "dark", alt: "The Caravan Tee in charcoal, from the front", marks: [mark("lockup", "stitch", 0.62, 0.3, 0.076, { expo: 0.66, mm: 85 })] };
+const polo: View = { id: S.polo, box: [0, 0.06, 1, 0.94], ground: "dark", alt: "The Oasis Polo in sand, from the front", marks: [mark("lockup", "stitch", 0.65, 0.325, 0.1, { ...dark, expo: 0.75, mm: 80 })] };
+const shell: View = {
+  id: S.shell, box: [0.03, 0.06, 0.94, 0.94], ground: "dark", alt: "The Sirocco Shell in black, from the front",
+  marks: [mark("lockup", "transfer", 0.642, 0.4, 0.085, { expo: 0.66, mm: 85 })],
+};
+const cargo: View = { id: S.cargo, box: [0.1, 0.12, 0.8, 0.8], ground: "dark", alt: "The Wadi Cargo Pant in black, from the front, the camel stitched on the pocket flap", marks: [mark("camel", "stitch", 0.372, 0.473, 0.042, { rot: -2, expo: 0.6, mm: 45 })] };
+const cap: View = { id: S.cap, box: [0.04, 0.16, 0.92, 0.8], ground: "dark", alt: "The Nomad Cap in black", marks: [mark("lockup", "stitch", 0.437, 0.445, 0.16, { down: [107, 1], bow: -0.03, wrap: [0.5, -0.5], expo: 0.66, mm: 66 })] };
+const beanie: View = { id: S.beanie, box: [0.08, 0.28, 0.84, 0.68], ground: "dark", alt: "The Rib Beanie in sand", marks: [mark("lockup", "stitch", 0.505, 0.604, 0.105, { ...dark, rot: 30, down: [119, 1], expo: 0.8, mm: 70 })] };
+const pack: View = { id: S.pack, box: [0.06, 0.16, 0.84, 0.84], ground: "dark", alt: "The Caravan Pack in black leather, the signature in foil on its front", marks: [mark("lockup", "foil", 0.395, 0.45, 0.12, { ...foil, rot: 3, down: [91, 1], expo: 0.75, mm: 80 })] };
+const legion: View = { id: S.legion, box: [0, 0, 1, 1], ground: "light", alt: "The Legion Cap in sand with its neck flap", marks: [mark("lockup", "stitch", 0.36, 0.405, 0.13, { ...dark, rot: 17, down: [103, 1], wrap: [0.4, -0.4], expo: 0.75, mm: 60 })], cut: {} };
+const anorak: View = { id: S.anorak, box: [0, 0, 1, 1], ground: "light", alt: "The Shamal Anorak in black, worn by the ambassador", name: "Worn", marks: [mark("lockup", "transfer", 0.605, 0.432, 0.088, { expo: 0.7, mm: 85 })], cut: {} };
+const wornHoodie: View = { id: S.wornHoodie, box: [0, 0, 1, 1], ground: "light", alt: "The Ridge Hoodie worn by the ambassador", name: "Worn", marks: [mark("lockup", "stitch", 0.665, 0.655, 0.085, { expo: 0.62 })] };
+
+export const VIEWS: Record<string, View> = {
+  /* the signature pieces, photographed on their own under one light */
+  "ridge-hoodie-front": hoodie,
+  "ridge-hoodie-mark": close(hoodie, [0.5, 0.36, 0.26, 0.195]),
+  "ridge-hoodie-worn": wornHoodie,
+  "ridge-hoodie-her": { id: S.wornHerHoodie, box: [0, 0, 1, 1], ground: "light", alt: "The Ridge Hoodie worn by the ambassador, close up", name: "Worn, close", marks: [mark("lockup", "stitch", 0.8, 0.895, 0.17, { rot: -2, expo: 0.74 })] },
+  "ridge-hoodie-full": { id: S.wornRidge, box: [0, 0, 1, 1], ground: "light", alt: "The Ridge uniform head to toe: cap, hoodie and cargo pant", name: "Head to toe", marks: [mark("lockup", "stitch", 0.322, 0.257, 0.058, { expo: 0.62 })] },
+  "caravan-tee-front": tee,
+  "caravan-tee-mark": close(tee, [0.48, 0.2, 0.28, 0.21]),
+  "caravan-tee-neck": close(tee, [0.26, 0.12, 0.44, 0.33], "Collar", "The ribbed collar of the Caravan Tee, close up"),
+  "oasis-polo-front": polo,
+  "oasis-polo-mark": close(polo, [0.47, 0.2, 0.36, 0.27]),
+  "oasis-polo-collar": close(polo, [0.22, 0.06, 0.5, 0.375], "Collar", "The tipped collar and zip placket of the Oasis Polo, close up"),
+  "sirocco-shell-front": shell,
+  "sirocco-shell-mark": close(shell, [0.5, 0.29, 0.29, 0.2175]),
+  "sirocco-shell-worn": { id: S.wornPack, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn open over a charcoal tee with the pack", name: "Worn", marks: [mark("lockup", "transfer", 0.508, 0.478, 0.052, { rot: 2, expo: 0.75, mm: 85 })] },
+  "sirocco-shell-back": { id: S.wornBack, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell from the back, a small camel under the collar", name: "Back", marks: [mark("camel", "transfer", 0.553, 0.343, 0.05, { rot: 3, expo: 0.62, mm: 55 })] },
+  "sirocco-shell-her": { id: S.wornHerShell, box: [0, 0, 1, 1], ground: "light", alt: "The Sirocco Shell worn by the ambassador, head to toe", name: "Head to toe", marks: [mark("lockup", "transfer", 0.605, 0.335, 0.05, { expo: 0.62, mm: 85 })] },
+  "shamal-anorak-worn": anorak,
+  "shamal-anorak-mark": close(anorak, [0.44, 0.32, 0.33, 0.2475]),
+  "shamal-anorak-pocket": close(anorak, [0.27, 0.45, 0.46, 0.345], "Pocket", "The storm flap and snap of the Shamal Anorak, close up"),
+  "wadi-cargo-front": cargo,
+  "wadi-cargo-worn": { id: S.wornCargo, box: [0, 0, 1, 1], ground: "light", alt: "The Wadi Cargo Pant worn, walking", name: "Worn", marks: [mark("camel", "stitch", 0.322, 0.339, 0.05, { rot: -3, expo: 0.6, mm: 45 })] },
+  "wadi-cargo-mark": close(cargo, [0.28, 0.4, 0.2, 0.15], "Pocket"),
+  "nomad-cap-front": cap,
+  "nomad-cap-mark": close(cap, [0.26, 0.31, 0.36, 0.27]),
+  "rib-beanie-front": beanie,
+  "rib-beanie-mark": close(beanie, [0.36, 0.49, 0.3, 0.225]),
+  "caravan-pack-front": pack,
+  "caravan-pack-mark": close(pack, [0.24, 0.33, 0.32, 0.24]),
+  "legion-cap-front": legion,
+  "legion-cap-mark": close(legion, [0.2, 0.24, 0.34, 0.34]),
+
+  /* the wider range, photographed on a light studio ground */
+  "erg-hoodie-front": { id: S.erg, box: [0, 0, 0.4919, 0.605], ground: "light", alt: "The Erg Technical Hoodie in charcoal, from the front", marks: [mark("lockup", "stitch", 0.185, 0.258, 0.045, { mm: 85 })], cut: {} },
+  "erg-hoodie-back": { id: S.erg, box: [0.5081, 0, 0.4919, 0.605], ground: "light", alt: "The Erg Technical Hoodie from the back", name: "Back", marks: [mark("camel", "stitch", 0.757, 0.222, 0.03, { mm: 55 })] },
+  "erg-hoodie-pocket": { id: S.erg, box: [0.5081, 0.6172, 0.4919, 0.3828], ground: "light", alt: "The bonded chest pocket and grid fleece, close up", name: "Pocket" },
+  "wahiba-overshirt-front": { id: S.wahiba, box: [0, 0, 0.5556, 0.5139], ground: "light", alt: "The Wahiba Overshirt in sand, from the front", marks: [mark("lockup", "stitch", 0.3545, 0.2435, 0.036, { ...dark, expo: 0.8, mm: 65 })], cut: {} },
+  "wahiba-overshirt-pocket": { id: S.wahiba, box: [0.5706, 0.5252, 0.4294, 0.4748], ground: "light", alt: "The chest pocket of the Wahiba Overshirt with the signature stitched below its flap", name: "Pocket", marks: [mark("lockup", "stitch", 0.735, 0.878, 0.125, { ...dark, rot: 23, down: [113, 1], mm: 65 })] },
+  "wahiba-overshirt-folded": { id: S.wahiba, box: [0, 0.5252, 0.5556, 0.4748], ground: "light", alt: "The Wahiba Overshirt, folded", name: "Folded", marks: [mark("lockup", "stitch", 0.276, 0.84, 0.043, { ...dark, rot: 28, down: [135, 0.9], mm: 65 })] },
+  "wahiba-overshirt-back": { id: S.wahiba, box: [0.5718, 0, 0.4282, 0.5139], ground: "light", alt: "The Wahiba Overshirt from the back, a small camel on the yoke", name: "Back", marks: [mark("camel", "stitch", 0.833, 0.122, 0.027, { ...dark, expo: 0.8, mm: 50 })] },
+  "khamsin-jacket-front": { id: S.khamsin, box: [0, 0, 0.4965, 0.4], ground: "light", alt: "The Khamsin Insulated Jacket in black, from the front", marks: [mark("lockup", "stitch", 0.307, 0.1525, 0.046, { expo: 0.8, mm: 85 })], cut: {} },
+  "khamsin-jacket-collar": { id: S.khamsin, box: [0.5035, 0.5026, 0.4965, 0.4974], ground: "light", alt: "The stand collar and chest of the Khamsin Jacket, close up", name: "Collar", marks: [mark("lockup", "stitch", 0.9, 0.874, 0.125, { expo: 0.8, mm: 85 })] },
+  "khamsin-jacket-folded": { id: S.khamsin, box: [0, 0.5026, 0.4965, 0.4974], ground: "light", alt: "The Khamsin Insulated Jacket, folded", name: "Folded", marks: [mark("lockup", "stitch", 0.308, 0.768, 0.05, { rot: 36, down: [134, 0.9], expo: 0.8, mm: 85 })] },
+  "khamsin-jacket-back": { id: S.khamsin, box: [0.5035, 0, 0.4965, 0.4], ground: "light", alt: "The Khamsin Insulated Jacket from the back", name: "Back", marks: [mark("camel", "stitch", 0.753, 0.118, 0.03, { expo: 0.8, mm: 55 })] },
+  "haboob-windbreaker-front": { id: S.haboob, box: [0, 0, 0.4954, 0.6467], ground: "light", alt: "The Haboob Windbreaker in sand and black, from the front", marks: [mark("lockup", "transfer", 0.318, 0.245, 0.05, { expo: 0.85, mm: 85 })], cut: {} },
+  "haboob-windbreaker-back": { id: S.haboob, box: [0.5046, 0, 0.4954, 0.6467], ground: "light", alt: "The Haboob Windbreaker from the back, NOMAD across the yoke", name: "Back", marks: [mark("word", "transfer", 0.748, 0.237, 0.085, { expo: 0.85, mm: 150 })] },
+  "haboob-windbreaker-folded": { id: S.haboob, box: [0, 0.6519, 0.4965, 0.3481], ground: "light", alt: "The Haboob Windbreaker, folded", name: "Folded", marks: [mark("lockup", "transfer", 0.279, 0.757, 0.044, { rot: -25, down: [46, 0.8], expo: 0.85, mm: 85 })] },
+  "haboob-windbreaker-zip": { id: S.haboob, box: [0.5035, 0.6519, 0.4965, 0.3481], ground: "light", alt: "The zip and crinkled nylon of the Haboob Windbreaker, close up", name: "Zip" },
+  "dune-knit-front": { id: S.knit, box: [0, 0, 0.5602, 0.5009], ground: "light", alt: "The Dune Knit Crew in charcoal, from the front", marks: [mark("lockup", "stitch", 0.365, 0.163, 0.054, { expo: 0.8, mm: 85 })], cut: {} },
+  "dune-knit-worn": { id: S.wornKnit, box: [0, 0, 1, 1], ground: "light", alt: "The Dune Knit Crew worn with the Shamal Scarf", name: "Worn", marks: [mark("lockup", "label", 0.135, 0.79, 0.05, { ...woven, rot: -4, expo: 0.7, mm: 45 })] },
+  "dune-knit-folded": { id: S.knit, box: [0, 0.5069, 0.5602, 0.4931], ground: "light", alt: "The Dune Knit Crew, folded", name: "Folded", marks: [mark("lockup", "stitch", 0.42, 0.738, 0.052, { rot: 24, down: [132, 0.95], expo: 0.8, mm: 85 })] },
+  "dune-knit-neck": { id: S.knit, box: [0.5694, 0.5069, 0.4306, 0.4931], ground: "light", alt: "The honey line inside the ribbed neck, close up", name: "Neck" },
+  "dune-knit-back": { id: S.knit, box: [0.5706, 0, 0.4294, 0.5009], ground: "light", alt: "The Dune Knit Crew from the back", name: "Back", marks: [mark("camel", "stitch", 0.848, 0.1, 0.032, { expo: 0.8, mm: 55 })] },
+  "liwa-crop-hoodie-front": { id: S.crop, box: [0, 0, 0.4965, 0.4983], ground: "light", alt: "The Liwa Cropped Hoodie in bone, from the front", marks: [mark("lockup", "stitch", 0.319, 0.215, 0.044, { ...dark, expo: 0.8, mm: 80 })], cut: {} },
+  "liwa-crop-hoodie-hood": { id: S.crop, box: [0.5023, 0.5026, 0.4977, 0.4974], ground: "light", alt: "The hood, drawcords and brushed fleece, close up", name: "Hood" },
+  "liwa-crop-hoodie-back": { id: S.crop, box: [0.5023, 0, 0.4977, 0.4983], ground: "light", alt: "The Liwa Cropped Hoodie from the back", name: "Back", marks: [mark("camel", "stitch", 0.752, 0.192, 0.03, { ...dark, expo: 0.8, mm: 55 })] },
+  "wadi-wide-cargo-front": { id: S.wide, box: [0, 0, 0.4919, 0.4939], ground: "light", alt: "The Wadi Wide Cargo in black, from the front", marks: [mark("camel", "stitch", 0.1285, 0.1645, 0.027, { rot: 2, expo: 0.78, mm: 45 })], cut: {} },
+  "wadi-wide-cargo-pocket": { id: S.wide, box: [0.5081, 0.5069, 0.4919, 0.4931], ground: "light", alt: "The camel stitched on the pocket flap of the Wadi Wide Cargo", name: "Pocket", marks: [mark("camel", "stitch", 0.692, 0.709, 0.085, { rot: -12, down: [80, 1], mm: 45 })] },
+  "wadi-wide-cargo-folded": { id: S.wide, box: [0, 0.5069, 0.4919, 0.4931], ground: "light", alt: "The Wadi Wide Cargo, folded", name: "Folded", marks: [mark("camel", "stitch", 0.408, 0.782, 0.036, { rot: -32, down: [52, 0.9], mm: 45 })] },
+  "wadi-wide-cargo-back": { id: S.wide, box: [0.5081, 0, 0.4919, 0.4939], ground: "light", alt: "The Wadi Wide Cargo from the back", name: "Back" },
+  "watch-cap-front": { id: S.watch, box: [0, 0, 0.4896, 0.4965], ground: "light", alt: "The Merino Watch Cap in charcoal, worn", name: "Worn", marks: [mark("lockup", "label", 0.19, 0.135, 0.048, { ...woven, bow: -0.02, expo: 0.8, mm: 36 })], cut: {} },
+  "watch-cap-side": { id: S.watch, box: [0, 0.5052, 0.4907, 0.4948], ground: "light", alt: "The Merino Watch Cap from the side", name: "Side", marks: [mark("lockup", "label", 0.14, 0.587, 0.042, { ...woven, rot: 2, wrap: [0.4, -0.5], expo: 0.8, mm: 36 })] },
+  "watch-cap-cuff": { id: S.watch, box: [0.5023, 0.5052, 0.4977, 0.4948], ground: "light", alt: "The folded cuff with its woven label, close up", name: "Label", marks: [mark("lockup", "label", 0.665, 0.79, 0.085, { ...woven, rot: 24, down: [108, 0.75], expo: 0.8, mm: 36 })] },
+  "watch-cap-back": { id: S.watch, box: [0.5023, 0, 0.4977, 0.4965], ground: "light", alt: "The Merino Watch Cap from the back", name: "Back" },
+  "falcon-crossbody-front": { id: S.falcon, box: [0, 0, 0.4907, 0.513], ground: "light", alt: "The Falcon Crossbody in sand canvas, hanging from its strap", marks: [mark("lockup", "stitch", 0.215, 0.392, 0.055, { ...dark, rot: 19, down: [106, 1], mm: 60 })] },
+  "falcon-crossbody-flat": { id: S.falcon, box: [0, 0.5304, 0.4907, 0.4696], ground: "light", alt: "The Falcon Crossbody in sand canvas, from the front", name: "Front", marks: [mark("lockup", "stitch", 0.24, 0.886, 0.06, { ...dark, mm: 60 })], cut: {} },
+  "falcon-crossbody-zip": { id: S.falcon, box: [0.5116, 0.5295, 0.4884, 0.4705], ground: "light", alt: "The zips and stitched signature of the Falcon Crossbody, close up", name: "Zips", marks: [mark("lockup", "stitch", 0.86, 0.862, 0.165, { ...dark, rot: -20, down: [76, 1], mm: 60 })] },
+  "falcon-crossbody-back": { id: S.falcon, box: [0.5116, 0, 0.4884, 0.513], ground: "light", alt: "The Falcon Crossbody from the back", name: "Back" },
+  "erg-rolltop-front": { id: S.rolltop, box: [0.0949, 0.1389, 0.4213, 0.4297], ground: "light", alt: "The Erg Roll-Top Pack in black, from the front", marks: [mark("lockup", "transfer", 0.247, 0.405, 0.072, { rot: 1.5, down: [90, 1] })], cut: {} },
+  "erg-rolltop-side": { id: S.rolltop, box: [0.0949, 0.5911, 0.4213, 0.4089], ground: "light", alt: "The Erg Roll-Top Pack with a bottle in its side pocket", name: "Side", marks: [mark("lockup", "transfer", 0.243, 0.835, 0.062, { rot: 1.5, down: [90, 1] })] },
+  "erg-rolltop-back": { id: S.rolltop, box: [0.5463, 0.1389, 0.4213, 0.4288], ground: "light", alt: "The padded straps and back panel of the Erg Roll-Top", name: "Back" },
+  "erg-rolltop-buckle": { id: S.rolltop, box: [0.5463, 0.5911, 0.4213, 0.4089], ground: "light", alt: "The roll-top and its buckle, close up", name: "Buckle" },
+  "liwa-duffel-front": { id: S.duffel, box: [0, 0, 0.4965, 0.335], ground: "light", alt: "The Liwa Duffel in black with brown leather, from the front", marks: [mark("lockup", "stitch", 0.246, 0.2345, 0.055, { mm: 85 })], cut: {} },
+  "liwa-duffel-strap": { id: S.duffel, box: [0.5046, 0.345, 0.4954, 0.6507], ground: "light", alt: "The leather shoulder pad of the Liwa Duffel with the camel in foil", name: "Strap", marks: [mark("camel", "foil", 0.752, 0.468, 0.04, { ...foil, expo: 0.85, mm: 32 })] },
+  "liwa-duffel-back": { id: S.duffel, box: [0.5035, 0, 0.4965, 0.335], ground: "light", alt: "The Liwa Duffel from the back, NOMAD in foil on the leather base", name: "Back", marks: [mark("word", "foil", 0.7565, 0.2885, 0.07, { ...foil, expo: 0.85, mm: 110 })] },
+  "liwa-duffel-open": { id: S.duffel, box: [0, 0.345, 0.4965, 0.6507], ground: "light", alt: "The Liwa Duffel from above, open", name: "Open" },
+  "atlas-weekender-front": { id: S.atlas, box: [0, 0.2465, 1, 0.3707], ground: "light", alt: "The Atlas Weekender in espresso leather", marks: [mark("lockup", "foil", 0.492, 0.508, 0.085, { ...foil, rot: -7, down: [94, 1], expo: 0.9, mm: 85 })], cut: {} },
+  "atlas-weekender-end": { id: S.atlas, box: [0, 0.6311, 0.4907, 0.3689], ground: "light", alt: "The end pocket of the Atlas Weekender with the signature in foil", name: "End pocket", marks: [mark("lockup", "foil", 0.246, 0.905, 0.07, { ...foil, expo: 0.9, mm: 85 })] },
+  "atlas-weekender-strap": { id: S.atlas, box: [0, 0, 0.4907, 0.2326], ground: "light", alt: "The Atlas Weekender with its shoulder strap", name: "With strap", marks: [mark("lockup", "foil", 0.243, 0.153, 0.05, { ...foil, expo: 0.9, mm: 85 })] },
+  "atlas-weekender-handles": { id: S.atlas, box: [0.5093, 0.6311, 0.4907, 0.3689], ground: "light", alt: "The rolled leather handles, close up", name: "Handles" },
+  "dune-runner-side": { id: S.runner, box: [0, 0.06, 0.4838, 0.36], ground: "light", alt: "The Dune Runner in sand suede and cream mesh, in profile", marks: [mark("camel", "stitch", 0.09, 0.284, 0.045, { expo: 0.75, mm: 32 })], cut: {} },
+  "dune-runner-light": { id: S.runnerSide, box: [0, 0, 1, 1], ground: "light", alt: "The Dune Runner under a shaft of light", name: "Profile", marks: [mark("camel", "stitch", 0.785, 0.655, 0.075, { expo: 0.75, mm: 32 })] },
+  "dune-runner-heel": { id: S.runner, box: [0, 0.5113, 0.4838, 0.4887], ground: "light", alt: "The heel of the Dune Runner", name: "Heel", marks: [mark("camel", "stitch", 0.18, 0.752, 0.04, { expo: 0.75, mm: 32 })] },
+  "dune-runner-inner": { id: S.runner, box: [0.5162, 0.06, 0.4838, 0.36], ground: "light", alt: "The inner side of the Dune Runner", name: "Inner side", marks: [mark("camel", "stitch", 0.905, 0.284, 0.045, { expo: 0.75, mm: 32 })] },
+  "dune-runner-sole": { id: S.runner, box: [0.5162, 0.5104, 0.4838, 0.4896], ground: "light", alt: "The mesh and the dune line along the sole, close up", name: "Sole" },
+  "dune-runner-air": { id: S.runnerAir, box: [0, 0, 1, 1], ground: "scene", alt: "The Dune Runner floating in a shaft of light", name: "In the air" },
+  "erg-mid-side": { id: S.mid, box: [0, 0, 0.4942, 0.3932], ground: "light", alt: "The Erg Mid in olive nubuck, in profile", marks: [mark("camel", "transfer", 0.402, 0.247, 0.05, { mm: 42 })], cut: {} },
+  "erg-mid-heel": { id: S.mid, box: [0, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The heel of the Erg Mid with the signature on its counter", name: "Heel", marks: [mark("lockup", "transfer", 0.243, 0.755, 0.105, { bow: 0.01, mm: 50 })] },
+  "erg-mid-close": { id: S.mid, box: [0.5058, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The collar, laces and heel of the Erg Mid, close up", name: "Close", marks: [mark("camel", "transfer", 0.9, 0.775, 0.095, { mm: 42 })] },
+  "erg-mid-pair": { id: S.mid, box: [0.5058, 0, 0.326, 0.3932], ground: "light", alt: "A pair of Erg Mids from the front", name: "Pair" },
+  "medina-court-front": { id: S.court, box: [0.5023, 0, 0.4977, 0.4983], ground: "light", alt: "The Medina Court in bone leather, from the front", marks: [mark("camel", "foil", 0.703, 0.226, 0.034, { ...foil, expo: 0.75, mm: 28 })], cut: {} },
+  "medina-court-heel": { id: S.court, box: [0, 0.5026, 0.4977, 0.4974], ground: "light", alt: "The suede heel of the Medina Court with the signature stitched on it", name: "Heel", marks: [mark("lockup", "stitch", 0.238, 0.667, 0.085, { ink: "#5b3d26", bow: 0.02, expo: 0.75, mm: 40 })] },
+  "medina-court-side": { id: S.court, box: [0, 0.1, 0.4977, 0.3983], ground: "light", alt: "The Medina Court from the side, NOMAD in foil on the leather", name: "Side", marks: [mark("word", "foil", 0.1, 0.376, 0.09, { ...foil, rot: 3.5, expo: 0.75, mm: 45 })] },
+  "medina-court-toe": { id: S.court, box: [0.5023, 0.5026, 0.4977, 0.4974], ground: "light", alt: "The perforated toe and stitched sole, close up", name: "Toe" },
+  "shamal-scarf-folded": { id: S.scarf, box: [0, 0, 0.4977, 0.4991], ground: "light", alt: "The Shamal Scarf in charcoal wool, folded, with its woven label", marks: [mark("lockup", "label", 0.245, 0.262, 0.055, { ...woven, rot: -20.9, down: [38, 0.62], mm: 45 })] },
+  "shamal-scarf-hanging": { id: S.scarf, box: [0.5023, 0, 0.4977, 0.4991], ground: "light", alt: "The Shamal Scarf hanging, its label above the knotted fringe", name: "Hanging", marks: [mark("lockup", "label", 0.787, 0.325, 0.036, { ...woven, mm: 45 })], cut: {} },
+  "shamal-scarf-fringe": { id: S.scarf, box: [0.5012, 0.5017, 0.4988, 0.4983], ground: "light", alt: "The knotted fringe of the Shamal Scarf, close up", name: "Fringe" },
+};
+
+const L = (id: string, alt: string, marks: Placement[]): View => ({ id, box: [0, 0, 1, 1], ground: "green", alt, marks });
+const chest = (x: number, y: number, w: number, more: More = {}) => mark("lockup", "stitch", x, y, w, { expo: 0.64, ...more });
+const flap = (x: number, y: number, w: number, more: More = {}) => mark("camel", "stitch", x, y, w, { rot: -3, expo: 0.6, mm: 45, ...more });
+/** The seven uniforms, photographed on a green ground so the figures can stand anywhere. */
+export const LOOK_VIEWS: Record<string, View> = {
+  "look-ridge": L("hf_20261212_191139_b4e7b292-7569-4772-9441-967be60cd3df", "The ambassador in the black Nomad Cap, Ridge Hoodie and Wadi Cargo Pant", [chest(0.587, 0.315, 0.052), flap(0.395, 0.572, 0.026)]),
+  "look-sirocco": L("hf_20261212_191404_ac9f6244-6461-4385-93e2-755213207713", "The ambassador in the Merino Watch Cap, the Sirocco Shell over a charcoal tee and the Wadi Cargo Pant", [mark("lockup", "transfer", 0.588, 0.337, 0.044, { expo: 0.64, mm: 90 }), flap(0.4, 0.57, 0.024)]),
+  "look-oasis": L("hf_20261212_191154_cd30f163-78f6-45c0-8785-e7c81fbc957a", "The ambassador in the sand Oasis Polo with the Caravan Pack and the Wadi Cargo Pant", [chest(0.572, 0.322, 0.05, { ...dark, expo: 0.75, mm: 80 }), flap(0.38, 0.578, 0.026)]),
+  "look-shamal": L("hf_20261212_191203_a7d84fa6-6e8f-4711-b3bb-f64402395bfc", "The ambassador in the black Shamal Anorak with the sand Rib Beanie and the Wadi Cargo Pant", [mark("lockup", "transfer", 0.655, 0.285, 0.06, { expo: 0.64 }), flap(0.4, 0.6, 0.028, { rot: -4 })]),
+  "look-shamal-her": L("hf_20261212_191416_d1cd07b6-857a-4d8c-8483-aea1a92b2500", "The ambassador in the black Shamal Anorak, the Nomad Cap and the Wadi Cargo Pant", [mark("lockup", "transfer", 0.462, 0.345, 0.05, { expo: 0.64 }), flap(0.4, 0.607, 0.026)]),
+  "look-sand": L("hf_20261212_204218_b579332e-f5b0-44de-8e89-41b8b28b508e", "The ambassador head to toe in sand: hoodie, cargo trousers, rib beanie and cream sneakers", [chest(0.622, 0.335, 0.052, { ...dark, expo: 0.75 }), flap(0.322, 0.632, 0.022, { ...dark, expo: 0.75, rot: -6 })]),
+  "look-winter": L("hf_20261212_204401_999c7f11-aa95-48e5-9d22-7d2caabd6424", "The ambassador in the Dune Knit Crew with the Shamal Scarf, the Wadi Cargo Pant and the Dune Runner", [chest(0.615, 0.262, 0.054), flap(0.36, 0.575, 0.026)]),
+};
+
+const P = (id: string, alt: string, marks: Placement[] = [], box: Box = [0, 0, 1, 1]): View => ({ id, box, ground: "scene", alt, marks });
+/** Places: the desert pictures (landscape, camels and riders; no garment is shown as a product) and the campaign with the two ambassadors. */
+export const SCENES: Record<string, View> = {
+  "desert-crest": P("hf_20261223_000005_3a6d3ff7-5fd8-4018-96ee-cd1b023344e9", "Three camels, a rider and a guide walking along the crest of a dune at first light"),
+  "desert-crest-night": P("hf_20261223_000904_6cf5563c-3132-4751-b165-90ad4dfd9866", "The same crest at night"),
+  "desert-slope": P("hf_20261223_000135_adfd323a-3df1-4c05-803c-5f18026ef364", "A tall dune split between sun and shadow, camels passing at its foot"),
+  "desert-camel": P("hf_20261223_000140_a87b5674-7a19-4813-ba02-4f191b42b1c9", "A camel in profile with a rope halter and a brass bell"),
+  "desert-rider": P("hf_20261223_000144_8dbc9a2b-57a7-4a28-b154-5176f968806d", "A rider wrapped in a wool blanket, only his eyes showing"),
+  "desert-her": P("hf_20261223_000204_8bbb9add-69d2-4762-9bb4-1e9f9232815f", "A woman in a wide wool cape beside a kneeling camel"),
+  "desert-away": P("hf_20261223_000209_d75b8f68-1d9c-4df3-9c70-2f136a8beaf9", "A rider in a rust-red cloak riding toward two crossing dunes"),
+  "desert-camp": P("hf_20261223_000212_fd4b5691-d143-4457-9882-298f05e02739", "A black tent, a small fire and resting camels under the Milky Way"),
+  "desert-above": P("hf_20261223_000217_1e6093ef-c4fc-4084-aefa-5e5fefb6e74a", "Dunes from high above, two lines of camels on their crests"),
+  "campaign-road": P("hf_20261213_002452_597e3b64-47f6-4d83-b880-eed9937f8fe0", "The two ambassadors walking down an empty desert road at dawn, she in the Haboob Windbreaker, he in the Khamsin Jacket", [chest(0.6665, 0.35, 0.0145, { ...dark, expo: 0.62, mm: 85 }), chest(0.8465, 0.35, 0.0155, { expo: 0.44 })]),
+  "campaign-crest": P("hf_20261213_002455_7cde6435-0f80-40b8-ab32-fa721d564e7f", "The ambassadors on the crest of a dune in the last light, he in the Ridge Hoodie, she in the Sirocco Shell", [chest(0.576, 0.335, 0.0165, { expo: 0.44 }), mark("lockup", "transfer", 0.757, 0.29, 0.013, { expo: 0.44 })]),
+  "campaign-storm": P("hf_20261213_002244_3dcf81ac-6382-4cab-b5bf-d65759e5c1a7", "The ambassador walking out of a sandstorm in a hooded black anorak", [mark("lockup", "transfer", 0.71, 0.37, 0.022, { expo: 0.52 })]),
+  "campaign-blue-hour": P("hf_20261213_002326_bc7409d1-700e-4149-b4e7-d05b4c0d4d5e", "The ambassadors on a dune after sunset, he in the Dune Knit and Shamal Scarf, she in the Liwa Cropped Hoodie", [chest(0.476, 0.33, 0.0145, { ...dark, expo: 0.6 })]),
+  "campaign-city": P("hf_20261212_201923_4e9e9bce-265b-4e10-a83e-669e099924d5", "The ambassadors crossing a wet square at night, she in the Haboob Windbreaker, he in the Shamal Anorak", [chest(0.449, 0.325, 0.0145, { ...dark, expo: 0.42 }), mark("lockup", "transfer", 0.662, 0.3, 0.0175, { expo: 0.36 })]),
+  "campaign-fire": P("hf_20261213_002449_a4a62840-0c02-4fb4-bef1-8ac2b97162bb", "The ambassadors by a small fire under the stars", [chest(0.796, 0.71, 0.0145, { expo: 0.32 }), chest(0.906, 0.72, 0.0145, { ...dark, expo: 0.45 })]),
+};
+
+/** Cloth, close: the materials the pieces are made of, for the mark's own page. Plain cloth, no garment. */
+export const CLOTHS: Record<string, View> = {
+  "cloth-wool": P("hf_20261223_000742_403dc6c6-b9bb-4a1d-987d-f0c7d4ce3e2f", "Undyed camel wool, close up"),
+  "cloth-shell": P("hf_20261223_000913_c17bcb41-54bb-4946-ab54-82ddb26e9ef3", "Matte black ripstop shell cloth, close up"),
+  "cloth-sand": P("hf_20261223_000739_92387508-4f58-4331-a501-ba6692e60836", "Sand shaped by the wind"),
+};
+
+export const ALL_VIEWS: Record<string, View> = { ...VIEWS, ...LOOK_VIEWS, ...SCENES, ...CLOTHS };
+
+const BASE = "/showcase/nomad/img/";
+/** the sizes each kind of picture is made in */
+export const WIDTHS = { studio: [420, 840, 1600], cut: [420, 840, 1400], scene: [840, 1600, 2560, 3600] } as const;
+export const widthsOf = (key: string, cut = false): readonly number[] => (cut ? WIDTHS.cut : ALL_VIEWS[key]?.ground === "scene" ? WIDTHS.scene : WIDTHS.studio);
+export const pic = (key: string, w: number, cut = false) => `${BASE}${key}${cut ? "-cut" : ""}-${w}.webp`;
+export const picSet = (key: string, cut = false) => widthsOf(key, cut).map((w) => `${pic(key, w, cut)} ${w}w`).join(", ");
+/** width / height of a view, given the original's own shape */
+const SHAPE: Record<string, number> = { [S.legion]: 1, [S.wornRidge]: 9 / 16, [S.wornHerShell]: 9 / 16, [S.runnerSide]: 4 / 3, [S.runnerAir]: 4 / 3 };
+const SCENE_SHAPE: Record<string, number> = { "desert-slope": 9 / 16, "desert-camel": 3 / 2, "desert-rider": 3 / 4, "desert-her": 3 / 4, "cloth-wool": 1, "cloth-shell": 1, "cloth-sand": 1 };
+export const aspectOf = (key: string): number => {
+  const v = ALL_VIEWS[key];
+  if (!v) return 3 / 4;
+  const own = SCENE_SHAPE[key] ?? (v.ground === "scene" && v.id !== S.runnerAir ? 16 / 9 : v.ground === "green" ? 9 / 16 : (SHAPE[v.id] ?? 3 / 4));
+  return (own * v.box[2]) / v.box[3];
+};
