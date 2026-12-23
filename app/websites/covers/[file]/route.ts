@@ -1,5 +1,7 @@
 // The websites' cover pictures, resized once at build time and served from this domain, so the landing page never
 // waits for the image service the originals live on.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import sharp from "sharp";
 import { COVER_WIDTHS, SITES } from "@/components/websites/sites";
 
@@ -12,6 +14,7 @@ export function generateStaticParams() {
 
 const originals = new Map<string, Promise<Buffer | null>>();
 async function download(url: string): Promise<Buffer | null> {
+  if (url.startsWith("/")) return readFile(path.join(process.cwd(), "public", url)); // a cover that is kept with the site itself
   for (let i = 1; i <= 4; i++) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });

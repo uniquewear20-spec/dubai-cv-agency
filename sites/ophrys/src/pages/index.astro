@@ -8,6 +8,8 @@ import { allGowns, priceLabel } from '../lib/gowns';
 import { collections } from '../data/collections';
 import { home } from '../data/home';
 import { house } from '../data/house';
+import { LARGE } from '../data/look';
+import { looks } from '../data/stage';
 import { numberWord } from '../lib/words';
 import { to } from '../lib/paths';
 
@@ -18,20 +20,32 @@ const newest = [...gowns].sort((a, b) => b.data.added.getTime() - a.data.added.g
 const once = gowns.filter((g) => g.data.unrepeatable).slice(0, 2);
 ---
 <Base title={house.name} description={house.description}>
+  <Fragment slot="head">{[looks[0]!.wing.src, looks[0]!.gown.src].map(([small, large]) => <><link rel="preload" as="fetch" crossorigin href={large} media={LARGE} /><link rel="preload" as="fetch" crossorigin href={small} media={`not all and ${LARGE}`} /></>)}</Fragment>
   <section class="opening" data-opening aria-labelledby="hello">
-    <div class="opening__stage">
-      <div class="opening__flower" data-opening-flower><Pic id="world/opening" tall="world/opening-tall" alt="A bee orchid, its velvet lip marked like a bee" eager ratio="auto" /></div>
-      <div class="opening__gown" data-opening-gown><Pic id="world/hero" tall="world/hero-tall" alt="A gown of dark velvet and pale organza, standing in a glasshouse at night" eager ratio="auto" /></div>
-      <h1 class="opening__first d1" id="hello" data-opening-first><span class="cut"><span>There is an orchid </span></span><span class="cut"><span>that dresses as a bee.</span></span></h1>
-      <div class="opening__second" data-opening-second>
-        <p class="d1">We took its name, and its method.</p>
-        <a class="btn btn--full" href={to('/gowns')}>See the {numberWord(gowns.length)} gowns</a>
+    <div class="opening__stage" data-stage>
+      <canvas class="opening__live" aria-hidden="true"></canvas>
+      <h1 class="opening__say" id="hello"><span class="half"><span class="cut"><span>Couture </span></span><span class="cut"><span>drawn </span></span></span><span class="half"><span class="cut"><span>from </span></span><span class="cut"><span>life</span></span></span></h1>
+      <div class="opening__looks">
+        {looks.map((l, i) => { const g = by[l.id]!.data; return (
+          <div class="actor" data-actor={i} data-on={i === 0 ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
+            <p class="actor__gown"><span class="cut"><span><a class="actor__name" href={to(`/gowns/${l.id}`)} tabindex={i === 0 ? undefined : -1}>{g.name}</a></span></span><span class="cut"><span class="actor__line">{g.line}</span></span></p>
+            <p class="actor__life"><span class="cut"><span class="actor__name">{l.note ?? g.common}</span></span><span class="cut"><span class="actor__line"><i>{l.note ? g.common : g.latin}</i></span></span></p>
+          </div>
+        ); })}
       </div>
+      <div class="opening__do">
+        <a class="btn" href={to('/gowns')}><span>See the <span class="long">{numberWord(gowns.length)} </span>gowns</span></a>
+        <div class="beats" data-beats hidden role="group" aria-label="Choose a gown">
+          {looks.map((l, i) => <button type="button" class="beat" data-beat={i} aria-label={`${by[l.id]!.data.name}, from ${l.note?.toLowerCase() ?? `the ${by[l.id]!.data.common.toLowerCase()}`}`} aria-current={i === 0 ? 'true' : undefined}><span></span></button>)}
+          <button type="button" class="beats__hold" data-hold aria-pressed="false"><span class="visually-hidden">Hold still</span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="M5 3v10M11 3v10" /><path class="g" d="M5 3l8 5-8 5z" /></svg></button>
+        </div>
+      </div>
+      <script type="application/json" data-cast set:html={JSON.stringify(looks)} is:inline></script>
     </div>
   </section>
 
   <section class="creed wrap space">
-    <p class="creed__words" data-ink>A poppy opens creased. An owl is silent because of its edges. Kelp outlives the storm by giving way. Each of our gowns begins with something alive and one question: how is it made? The gown is the answer.</p>
+    <p class="creed__words" data-ink>There is an orchid that dresses as a bee. We took its name, and its method. Each of our gowns begins with something alive and one question: how is it made? The gown is the answer.</p>
     <a class="link lead" href={to('/maison')}>Read about the house</a>
   </section>
 

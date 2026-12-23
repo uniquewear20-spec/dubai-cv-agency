@@ -16,8 +16,8 @@ export function toast(words: string) {
 let lastY = 0;
 const onScroll = () => {
   const bar = document.querySelector<HTMLElement>('[data-bar]'); if (!bar) return;
-  const y = scrollY, open = document.querySelector('.menu[data-open]');
-  bar.toggleAttribute('data-solid', y > 40);
+  const y = scrollY, open = document.querySelector('.menu[data-open]'), stage = document.querySelector<HTMLElement>('[data-opening]');
+  bar.toggleAttribute('data-solid', y > (stage ? stage.offsetHeight - 90 : 40)); // nothing may lie across the opening
   if (Math.abs(y - lastY) > 6) { bar.toggleAttribute('data-away', !open && y > lastY && y > 260); lastY = y; }
 };
 addEventListener('scroll', onScroll, { passive: true });
@@ -84,6 +84,7 @@ document.addEventListener('astro:page-load', async () => {
   const shopRoot = document.querySelector<HTMLElement>('[data-shop]'); if (shopRoot) (await import('./shop')).shop(shopRoot);
   if (document.querySelector('[data-gallery]')) (await import('./gallery')).gallery();
   (await import('./motion')).motion();
+  const first = document.querySelector<HTMLElement>('[data-opening]'); if (first) (await import('./opening')).opening(first);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
-document.addEventListener('astro:before-swap', async () => { (await import('./motion')).still(); });
+document.addEventListener('astro:before-swap', async () => { (await import('./motion')).still(); if (document.querySelector('[data-opening]')) (await import('./opening')).closeOpening(); });

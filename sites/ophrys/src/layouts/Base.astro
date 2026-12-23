@@ -14,11 +14,11 @@ interface Props {
   title: string; description?: string; image?: string; theme?: { paper: string; ink: string; tone: string };
   desk?: boolean; hidden?: boolean; data?: object[]; type?: string;
 }
-const { title, description = house.description, image = 'world/hero', theme, desk = false, hidden = false, data = [], type = 'website' } = Astro.props;
+const { title, description = house.description, image, theme, desk = false, hidden = false, data = [], type = 'website' } = Astro.props;
 const home = title === house.name;
 const full = concept ? (home ? `${house.name}, a concept website by ${maker.name}` : `${title}, ${house.name}. A concept by ${maker.name}`) : home ? `${house.name}. ${house.line}` : `${title}, ${house.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const picture = new URL(hasShot(image) ? fallback(image) : file('/icon-512.png'), Astro.site).href;
+const picture = new URL(image && hasShot(image) ? fallback(image) : file('/stage/social.jpg'), Astro.site).href;
 // The site stays out of search engines until PUBLIC_LAUNCHED=true is set.
 const quiet = hidden || import.meta.env.PUBLIC_LAUNCHED !== 'true';
 const organisation = { '@context': 'https://schema.org', '@type': 'ClothingStore', name: house.full, url: Astro.site?.href, logo: new URL(file('/icon-512.png'), Astro.site).href, description: house.description };
@@ -45,6 +45,7 @@ const organisation = { '@context': 'https://schema.org', '@type': 'ClothingStore
     <link rel="apple-touch-icon" href={file('/apple-touch-icon.png')} />
     <link rel="preload" href={file('/fonts/display.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={file('/fonts/ui.woff2')} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
     {!concept && <link rel="sitemap" href="/sitemap-index.xml" />}
     {!concept && [organisation, ...data].map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
     <ClientRouter />

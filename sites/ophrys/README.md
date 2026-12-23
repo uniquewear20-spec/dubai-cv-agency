@@ -49,6 +49,12 @@ PayPal starts in its sandbox. Set `PAYPAL_LIVE=true` to take real money. PayPal 
 
 `composition` sets how its page is laid out: `portrait`, `panorama`, `strip` or `mirror`. `theme` sets its colours.
 
+## The opening
+
+Five gowns take turns on a dark stage, each in front of the living thing it was drawn from. `src/data/stage.ts` says which five, in which order, and how each one moves. Their cut-outs are in `public/stage`, with their measurements in `src/data/stage.json`; the drawing itself is in `src/scripts/stage`.
+
+A machine that can't draw it, or a visitor without scripts, sees one still picture instead (`still-wide.webp`, `still-tall.webp`). `social.jpg` is the picture that shows when somebody shares a link. For a visitor who asked for less motion, the gowns stand still and change only when chosen.
+
 ## Where things are
 
 ```
@@ -59,7 +65,7 @@ src/api               the addresses the forms post to, only in the shop's own bu
 src/components        what pages are built from
 src/lib/order.ts      the rules of an order, used by the browser and the server
 src/lib/server        email, order book, PayPal, protection against abuse
-src/scripts           menu, motion, filters, zoom
+src/scripts           the opening, menu, motion, filters, zoom
 src/styles            one file per part of the site
 public/brand          the logo as SVG: wordmark, mark and lockups, for light and dark grounds
 ```

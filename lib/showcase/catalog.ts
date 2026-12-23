@@ -359,8 +359,8 @@ export const CONCEPTS: Concept[] = [
       fr: "Filtrez les robes par couleur, par forme ou par espèce, regardez l'étoffe de tout près, puis commandez-en une à vos mesures",
       ar: "صفِّ الفساتين حسب اللون أو القَصّة أو الكائن الذي ألهمها، وتأمّل القماش عن قرب، ثم اطلب فستاناً على مقاسك",
     },
-    image: "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/hf_20261222_203613_79883a59-d1bb-4002-bd2b-f73e8cab0daf.png",
-    focus: "50% 58%",
+    image: "/showcase/ophrys/stage/still-wide.webp",
+    focus: "50% 50%",
   },
   {
     slug: "luma-gold",

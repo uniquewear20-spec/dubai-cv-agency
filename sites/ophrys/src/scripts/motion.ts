@@ -34,23 +34,6 @@ export function motion() {
       addEventListener('ophrys:menu', onMenu);
     }
 
-    /* The opening: the orchid's mirror widens until the gown inside it fills the screen */
-    for (const el of all('[data-opening]')) {
-      const gown = el.querySelector('[data-opening-gown]')!, flower = el.querySelector('[data-opening-flower] img')!;
-      const first = el.querySelector('[data-opening-first]')!, second = el.querySelector('[data-opening-second]')!;
-      const oval = { x: wide ? 5.2 : 12, y: wide ? 13 : 8.6, at: 50 };
-      const draw = () => gsap.set(gown, { clipPath: `ellipse(${oval.x}% ${oval.y}% at 50% ${oval.at}%)` });
-      draw();
-      gsap.fromTo(flower, { scale: 1.12 }, { scale: 1, duration: 2.4 });
-      gsap.fromTo(first.querySelectorAll('.cut > span'), { yPercent: 108 }, { yPercent: 0, duration: 1.4, stagger: 0.16, delay: 0.25 });
-      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.5 }, defaults: { ease: 'none' } })
-        .to(first, { yPercent: -70, autoAlpha: 0, duration: 0.22 }, 0.05)
-        .to(flower, { scale: 1.5, duration: 0.7 }, 0)
-        .to(oval, { x: 78, y: 78, duration: 0.62, ease: 'power2.in', onUpdate: draw }, 0.08)
-        .fromTo(gown.querySelector('img'), { scale: 1.3 }, { scale: 1, duration: 0.86 }, 0.08)
-        .fromTo(second, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.74);
-    }
-
     /* Pictures that open through the oval as they arrive */
     for (const el of all('[data-mirror]')) {
       gsap.fromTo(el, { clipPath: 'ellipse(12% 14% at 50% 50%)' }, { clipPath: 'ellipse(76% 76% at 50% 50%)', duration: 1.5, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 82%', once: true } });

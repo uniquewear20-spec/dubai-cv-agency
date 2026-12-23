@@ -54,7 +54,7 @@ const nextConfig = {
       },
       {
         // Its pictures and fonts keep their names when replaced: used at once from the browser, checked again after a day.
-        source: "/showcase/ophrys/:kind(media|fonts)/:file*",
+        source: "/showcase/ophrys/:kind(media|fonts|stage)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
       },
     ];
