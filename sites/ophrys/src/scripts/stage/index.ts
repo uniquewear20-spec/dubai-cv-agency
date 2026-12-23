@@ -5,7 +5,7 @@
  */
 import gsap from 'gsap';
 import { LARGE, type Look } from '../../data/look';
-import { airFrag, airVert, gownFrag, gownVert, wingFrag, wingVert } from './shaders';
+import { airFrag, airVert, CLOUD, cloudFrag, gownFrag, gownVert, wingFrag, wingVert } from './shaders';
 
 type Gl = WebGL2RenderingContext;
 type Program = { use: () => void; at: (name: string) => WebGLUniformLocation | null };
@@ -45,12 +45,12 @@ interface Told { going: () => void; stands: (index: number, first: boolean) => v
 export function stage(root: HTMLElement, looks: Look[], calm: boolean, told: Told) {
   const canvas = root.querySelector('canvas')!, testing = new URLSearchParams(location.search).has('hold');
   // Without a real graphics card this would stutter, and a still picture is better than a stutter.
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !testing });
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !testing });
   if (!gl) return null;
   const small = !matchMedia(LARGE).matches;
 
-  let wingP: Program, gownP: Program, airP: Program;
-  try { wingP = program(gl, wingVert, wingFrag); gownP = program(gl, gownVert, gownFrag); airP = program(gl, airVert, airFrag); } catch { return null; }
+  let wingP: Program, gownP: Program, airP: Program, cloudP: Program;
+  try { wingP = program(gl, wingVert, wingFrag); gownP = program(gl, gownVert, gownFrag); airP = program(gl, airVert, airFrag); cloudP = program(gl, airVert, cloudFrag); } catch { return null; }
 
   /* ---- shapes ---- */
   const sheet = (cols: number, rows: number) => { // a net of triangles: -1..1 across, 0..1 down, with a seam on the fold
@@ -77,6 +77,12 @@ export function stage(root: HTMLElement, looks: Look[], calm: boolean, told: Tol
     return t;
   };
   const line = (foot: number[]) => { const t = texture(null, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, foot.length, 1, 0, gl.RED, gl.FLOAT, new Float32Array(foot)); return t; };
+  { // the cloud that the mist is cut from
+    const t = gl.createTexture()!, f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, CLOUD, CLOUD, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, CLOUD, CLOUD);
+    cloudP.use(); flat.draw(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); airP.use(); gl.uniform1i(airP.at('uCloud'), 3); gl.activeTexture(gl.TEXTURE0);
+  }
   const ready = new Map<number, Promise<Cast>>();
   const fetchLook = (i: number) => {
     if (!ready.has(i)) {

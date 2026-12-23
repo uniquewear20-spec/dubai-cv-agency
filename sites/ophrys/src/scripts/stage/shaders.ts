@@ -12,8 +12,24 @@ vec4 see(vec3 p) { float w = uCam.z - p.z; return vec4(uCam.w * (p.x - uCam.x) /
 const noise = /* glsl */ `
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float veil(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-float drift(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * veil(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s; }
 `;
+
+/** One patch of cloud, painted once and repeated every eight units. The mist and the light on the water are cut from it, which costs a tenth of painting them new in every frame. */
+export const CLOUD = 512;
+const cloud = /* glsl */ `
+uniform sampler2D uCloud;
+float drift(vec2 p) { vec2 u = p * ${CLOUD / 8}. - .5, i = floor(u), f = u - i; f = f * f * (3. - 2. * f); return textureLod(uCloud, (i + .5 + f) / ${CLOUD}., 0.).r; }
+`;
+export const cloudFrag = /* glsl */ `#version 300 es
+precision highp float;
+in vec2 vN; out vec4 o;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float veil(vec2 p, float every) { vec2 i = floor(p), f = fract(p), a = mod(i, every), b = mod(i + 1., every); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hash(a), hash(vec2(b.x, a.y)), f.x), mix(hash(vec2(a.x, b.y)), hash(b), f.x), f.y); }
+void main() {
+  vec2 p = (vN * .5 + .5) * 8.; float a = .5, s = 0., every = 8.;
+  for (int i = 0; i < 5; i++) { s += a * veil(p + float(i) * vec2(3.7, 1.9), every); p *= 2.; every *= 2.; a *= .5; }
+  o = vec4(s, 0., 0., 1.);
+}`;
 
 /** Where a pixel of water lies, and how the surface leans there. */
 const water = /* glsl */ `
@@ -160,7 +176,7 @@ export const airFrag = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vN; out vec4 o;
 uniform float uLayer; uniform vec3 uTone, uPaper; uniform vec4 uLight; uniform vec2 uView; uniform float uLeave;
-${camera}${noise}${water}
+${camera}${noise}${cloud}${water}
 void main() {
   vec2 p = vec2(vN.x * uFrame.x, vN.y); float grain = (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) / 190.;
   if (uLayer == 0.) {                   // the dark behind everything, never quite black
