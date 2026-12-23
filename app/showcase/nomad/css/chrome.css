@@ -424,7 +424,7 @@ html[data-nm-light="night"] .nm-tile {
 }
 .nm-lines li {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   gap: 16px;
   padding: 16px 0;
   border-top: 1px solid var(--line);
@@ -448,6 +448,7 @@ html[data-nm-light="night"] .nm-tile {
   align-items: center;
   gap: 4px;
   margin-top: 10px;
+  white-space: nowrap;
 }
 .nm-qty > button:not(.nm-link) {
   display: grid;
@@ -773,7 +774,7 @@ html[data-nm-light="night"] .nm-tile {
     padding-bottom: calc(28px + env(safe-area-inset-bottom));
   }
   .nm-lines li {
-    grid-template-columns: 76px 1fr auto;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
     gap: 12px;
   }
   .nm-foot-sky .nm-word {
@@ -793,6 +794,14 @@ html[data-nm-light="night"] .nm-tile {
   }
   .nm-concept {
     font-size: 0.8125rem;
+  }
+}
+@media (max-width: 380px) {
+  .nm-bar {
+    gap: 8px;
+  }
+  .nm-bar-word {
+    width: 112px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
