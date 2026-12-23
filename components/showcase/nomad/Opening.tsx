@@ -3,11 +3,11 @@
 // The home page's opening. A real page underneath (photograph, wordmark, headline, links) that works on its own; where the
 // graphics card can draw it, the same scene comes alive and the scroll plays one whole day: see opening-gl.ts.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LAYERS, SCENES, layer, pic } from "@/lib/showcase/nomad/photos";
 import { Word } from "./brand";
 import { createOpening, type Opening as Scene, type PlateGeo } from "./opening-gl";
-import { BASE, Pic, clamp, ease, isCalm, lerp, useStage } from "./ui";
+import { BASE, Pic, clamp, ease, isCalm, isThrifty, lerp, useStage } from "./ui";
 
 // Where the parts of the two photographs lie, measured on the pictures themselves (crest line, caravan, length of the legs).
 const WIDE: PlateGeo = { ratio: 16 / 9, land: [0, 0.6333, 1, 0.3667], walk: [0.4461, 0.6201, 0.3059, 0.1549], crest: 0.7304, slope: 0.13, legs: 0.045, inside: { ratio: 16 / 9, focus: [0.4, 0.5] } };
@@ -32,7 +32,8 @@ function place(w: number, h: number): [number, number, number] {
   return [(w - width) / 2, h - plate * (tall ? 0.503 : 0.342) - 228 * k, k];
 }
 
-export default function Opening() {
+/** `wide` and `tall`: a glimpse of the two photographs, sent with the page itself (see lib/showcase/nomad/make.ts) */
+export default function Opening({ wide, tall }: { wide?: string; tall?: string }) {
   const sec = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const first = useRef<HTMLDivElement>(null);
@@ -54,14 +55,15 @@ export default function Opening() {
       const key = tall ? "desert-crest-tall" : "desert-crest";
       const geo = tall ? TALL : WIDE;
       const dpr = Math.min(devicePixelRatio || 1, tall ? 2.25 : 1.75);
-      const across = Math.max(w, h * geo.ratio) * dpr;
-      const inside = Math.max(w, (h * 16) / 9) * dpr;
+      const less = isThrifty() ? 0.55 : 1;
+      const across = Math.max(w, h * geo.ratio) * dpr * less;
+      const inside = Math.max(w, (h * 16) / 9) * dpr * less;
       try {
         const [land, walk, word, ins] = await Promise.all([
           load(layer(key, "land", pick(LAYERS[key].land, across))),
           load(layer(key, "walk", pick(LAYERS[key].walk, across * geo.walk[2]))),
           load(`${BASE}/brand/nomad-letters-field.png`),
-          load(pic("campaign-blue-hour", pick([1600, 2560, 3600], Math.min(inside, tall ? 2560 : 3600)))),
+          load(pic("campaign-blue-hour", pick([1600, 2560], inside))),
         ]);
         if (gone) return;
         const s = createOpening(el, { land, walk, word, inside: ins }, geo);
@@ -167,7 +169,7 @@ export default function Opening() {
 
   return (
     <section className="nm-open" ref={sec} data-live={live ? "1" : undefined} aria-label="NOMAD">
-      <div className="nm-open-pin">
+      <div className="nm-open-pin" style={{ "--wide": wide, "--tall": tall } as CSSProperties}>
         <picture className="nm-open-still">
           <source media="(max-aspect-ratio: 4/5)" srcSet={[840, 1600].map((w) => `${pic("desert-crest-tall", w)} ${w}w`).join(", ")} sizes="100vw" />
           <img src={pic("desert-crest", 1600)} srcSet={[1600, 2560].map((w) => `${pic("desert-crest", w)} ${w}w`).join(", ")} sizes="max(100vw, 178vh)" alt={SCENES["desert-crest"].alt} fetchPriority="high" decoding="async" />

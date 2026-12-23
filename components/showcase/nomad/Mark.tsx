@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CLOTHS, pic } from "@/lib/showcase/nomad/photos";
 import { createLamp, type Lamp } from "./mark-gl";
-import { BASE, Pic, isCalm, useStage } from "./ui";
+import { BASE, Pic, isCalm, isThrifty, useStage } from "./ui";
 
 export const WAYS = [
   { id: "cloth-fleece", name: "Stitched", on: "fleece, jersey, wool", text: "Ivory thread, laid across every shape so the camel stands a hair’s breadth above the cloth. The letters are run in one line and never touch.", slug: "ridge-hoodie", piece: "Ridge Hoodie", gloss: 0.1 },
@@ -51,7 +51,7 @@ export default function Mark({ page = false }: { page?: boolean }) {
       lamp.current.set(i, w.gloss);
       setLive(true);
     };
-    i.src = pic(w.id, innerWidth * devicePixelRatio > 1700 ? 2560 : 1600);
+    i.src = pic(w.id, innerWidth * devicePixelRatio > 1700 && !isThrifty() ? 2560 : 1600);
   }, [at, near]);
 
   useStage(

@@ -7,7 +7,7 @@ import { ALL_VIEWS, aspectOf, pic, picSet, widthsOf } from "@/lib/showcase/nomad
 export const BASE = "/showcase/nomad";
 
 /** A photograph from the list in photos.ts, in the sizes it was made in. `cut` = the piece without its ground. */
-export function Pic({ view, cut = false, sizes, className, eager = false, alt, style, draggable }: { view: string; cut?: boolean; sizes: string; className?: string; eager?: boolean; alt?: string; style?: CSSProperties; draggable?: boolean }) {
+export function Pic({ view, cut = false, sizes, className, eager = false, zoom = false, alt, style, draggable }: { view: string; cut?: boolean; sizes: string; className?: string; eager?: boolean; zoom?: boolean; alt?: string; style?: CSSProperties; draggable?: boolean }) {
   const ws = widthsOf(view, cut);
   const w = ws[Math.min(1, ws.length - 1)];
   const known = !cut && ALL_VIEWS[view]?.ground !== "green";
@@ -16,7 +16,7 @@ export function Pic({ view, cut = false, sizes, className, eager = false, alt, s
     <img
       className={className}
       src={pic(view, w, cut)}
-      srcSet={picSet(view, cut)}
+      srcSet={picSet(view, cut, zoom)}
       sizes={sizes}
       alt={alt ?? ALL_VIEWS[view]?.alt ?? ""}
       width={known ? w : undefined}
@@ -56,6 +56,12 @@ export function Icon({ name, fill = false }: { name: keyof typeof PATHS | string
       <path d={PATHS[name] ?? ""} />
     </svg>
   );
+}
+
+/** A slow line, or a visitor who asked their browser to save data: heavy extras come smaller. */
+export function isThrifty() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+  return !!c && (!!c.saveData || /2g|3g/.test(c.effectiveType ?? "") || (c.downlink ?? 10) < 1.6);
 }
 
 /** Calm: the visitor's system asks for less motion, or they switched it off in the footer. */

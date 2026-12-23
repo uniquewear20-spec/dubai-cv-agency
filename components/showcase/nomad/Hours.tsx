@@ -188,7 +188,7 @@ export default function Hours() {
         {PIECES.map((x, i) => (
           <li key={x.slug} data-slug={x.slug} style={{ "--tall": heightOf(x) } as React.CSSProperties}>
             <Link href={`${BASE}/product/${x.slug}/`} aria-label={`${x.name}, ${aed(x.price)}`} tabIndex={i === at ? 0 : -1} draggable={false} onFocus={() => i !== at && to(i)} onClick={(e) => i !== at && (e.preventDefault(), to(i))}>
-              <Pic view={x.stand} cut sizes="(max-width: 760px) 78vw, 40vw" alt="" draggable={false} eager={i < 2} />
+              <Pic view={x.stand} cut sizes="(max-width: 760px) 78vw, 40vw" alt="" draggable={false} />
             </Link>
           </li>
         ))}

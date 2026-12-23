@@ -100,12 +100,13 @@ void main(){
   {vec2 f=pl+vec2(uWalk,uWalk*uSlope);float line=uWalkBox.y;
    float hc=(uCrest+uSlope*(f.x-.5))-f.y;float leg=clamp(1.-hc/uLegs,0.,1.);float ph=uWalk*330.;
    f.x+=.0032*leg*leg*sin(ph+f.x*300.);f.y+=.0007*sin(ph*2.+f.x*24.);
-   vec2 v=(f-uWalkBox.xy)/uWalkBox.zw;
-   if(v.x>0.&&v.x<1.&&v.y>0.&&v.y<1.){vec4 c=texture(tWalk,v);vec3 b=lin(c.rgb/max(c.a,.01))*mix(1.,.16,uEcl);col=mix(col,b,c.a);}}
+   vec2 v=(f-uWalkBox.xy)/uWalkBox.zw;      // read outside the ifs: at the edge of an if the card picks a wrong, blurred size
+   vec4 c=texture(tWalk,clamp(v,.001,.999));
+   if(v.x>0.&&v.x<1.&&v.y>0.&&v.y<1.){vec3 b=lin(c.rgb/max(c.a,.01))*mix(1.,.16,uEcl);col=mix(col,b,c.a);}}
   // ------ the land
-  {vec2 v=(pl-uLandBox.xy)/uLandBox.zw;v.x=clamp(v.x,.001,.999);
-   if(v.y>0.){vec2 vv=vec2(v.x,min(v.y,.999));vec4 c=texture(tLand,vv);vec3 b=lin(c.rgb/max(c.a,.01));
-     float up=1.-texture(tLand,vv-vec2(0.,.010)).a;
+  {vec2 v=(pl-uLandBox.xy)/uLandBox.zw;vec2 vv=clamp(v,.001,.999);
+   vec4 c=texture(tLand,vv);float up=1.-texture(tLand,vv-vec2(0.,.010)).a;
+   if(v.y>0.){vec3 b=lin(c.rgb/max(c.a,.01));
      float gust=noise(vec2(pl.x*26.+uT*.55,pl.y*90.))*noise(vec2(pl.x*7.+uT*.32,2.));
      vec3 day=b*mix(1.,1.22,uDay)*(.86+.14*uGlow);
      vec3 nt=b*vec3(.10,.125,.20)+lin(vec3(.10,.12,.19))*.10+lin(vec3(.9,.5,.24))*up*.30;

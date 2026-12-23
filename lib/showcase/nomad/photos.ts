@@ -347,7 +347,12 @@ export const LAYERS: Record<string, { land: readonly number[]; walk: readonly nu
 export const layer = (key: string, part: "land" | "walk", w: number) => `/showcase/nomad/img/${key}-${part}-${w}.webp`;
 export const widthsOf = (key: string, cut = false): readonly number[] => (cut ? WIDTHS.cut : ALL_VIEWS[key]?.ground === "scene" ? WIDTHS.scene : WIDTHS.studio);
 export const pic = (key: string, w: number, cut = false) => `${BASE}${key}${cut ? "-cut" : ""}-${w}.webp`;
-export const picSet = (key: string, cut = false) => widthsOf(key, cut).map((w) => `${pic(key, w, cut)} ${w}w`).join(", ");
+/** for srcset; the largest scene files are three times as heavy and only worth it where somebody zooms in */
+export const picSet = (key: string, cut = false, zoom = false) =>
+  widthsOf(key, cut)
+    .filter((w) => zoom || w < 3000)
+    .map((w) => `${pic(key, w, cut)} ${w}w`)
+    .join(", ");
 /** width / height of a view, given the original's own shape */
 const SHAPE: Record<string, number> = { [S.legion]: 1, [S.wornRidge]: 9 / 16, [S.wornHerShell]: 9 / 16, [S.runnerSide]: 4 / 3, [S.runnerAir]: 4 / 3 };
 const SCENE_SHAPE: Record<string, number> = { "desert-slope": 9 / 16, "desert-camel": 3 / 2, "desert-rider": 3 / 4, "desert-her": 3 / 4, "desert-crest-tall": 9 / 16, "cloth-fleece": 1, "cloth-shell": 1, "cloth-twill": 1, "cloth-knit": 1, "cloth-leather": 1 };

@@ -1,13 +1,16 @@
 "use client";
 
 // A panel over the page: the menu, search, the bag, quick view, filters, the size guide. It keeps the keyboard inside while
-// it is open, closes on Escape or a tap outside, gives the focus back, and holds the page still behind it.
-import { useEffect, useRef, type ReactNode } from "react";
+// it is open, closes on Escape or a tap outside, gives the focus back, and holds the page still behind it. What is inside
+// (with its pictures) is only made the first time it opens, so a page never waits for a panel nobody asked for.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./ui";
 
 export function Sheet({ open, close, label, kind, children, title }: { open: boolean; close: () => void; label: string; kind: "side" | "top" | "centre"; children: ReactNode; title?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const shut = useRef(close);
+  const [made, setMade] = useState(open);
+  if (open && !made) setMade(true);
   useEffect(() => {
     shut.current = close;
   });
@@ -60,7 +63,7 @@ export function Sheet({ open, close, label, kind, children, title }: { open: boo
             <Icon name="close" />
           </button>
         </div>
-        {children}
+        {made && children}
       </div>
     </div>
   );

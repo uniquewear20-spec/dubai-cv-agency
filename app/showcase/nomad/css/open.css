@@ -11,7 +11,7 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: #d9c3ae;
+  background: #d9c3ae var(--wide, none) 50% 100% / cover no-repeat;
 }
 .nm-open-still img {
   position: absolute;
@@ -112,6 +112,9 @@
 @media (max-aspect-ratio: 4/5) {
   .nm-open {
     height: 400vh;
+  }
+  .nm-open-pin {
+    background-image: var(--tall, none);
   }
   .nm-open-word {
     width: 90vw;

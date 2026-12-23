@@ -278,7 +278,7 @@ function Zoom({ views, at, set, name }: { views: string[]; at: number | null; se
         <div className="nm-zoom-box" ref={box}>
           {at !== null && (
             <button type="button" onClick={flip} aria-label={near ? "Smaller" : "Larger"}>
-              <Pic key={views[i]} view={views[i]} sizes={near ? "240vw" : "100vw"} eager />
+              <Pic key={views[i]} view={views[i]} sizes={near ? "240vw" : "100vw"} zoom eager />
             </button>
           )}
         </div>

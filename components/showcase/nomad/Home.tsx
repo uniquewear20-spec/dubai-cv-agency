@@ -5,10 +5,10 @@ import Opening from "./Opening";
 import Runner from "./Runner";
 import Uniforms from "./Uniforms";
 
-export default function Home() {
+export default function Home({ wide, tall }: { wide?: string; tall?: string }) {
   return (
     <>
-      <Opening />
+      <Opening wide={wide} tall={tall} />
       <Hours />
       <Mark />
       <Film />
