@@ -24,6 +24,8 @@ export type CutOptions = {
    * first is the piece, the others are openings in it. Each is drawn onto the nearest real edge before it is used.
    */
   shape?: [number, number][][];
+  /** how many of the outlines are parts of the piece (a scarf's two ends); the rest are openings */
+  parts?: number;
   /** how far an outline may move to reach the edge, as a fraction of the crop's width */
   snap?: number;
   /** ignore ground darker by less than this (uneven studio floors), and look for the shadow only here */
@@ -419,7 +421,7 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
     // dark cloth on a dark ground: differences are measured the way the eye sees them
     if (o.dark) for (let i = 0; i < Yb.length; i++) Yb[i] = Math.sqrt(Math.max(0, Yb[i]));
     const M = new Float32Array(w * h);
-    o.shape.forEach((poly, i) => fill(M, w, h, settle(poly, Yb, w, h, o.snap ?? 0.011), i ? -1 : 1));
+    o.shape.forEach((poly, i) => fill(M, w, h, settle(poly, Yb, w, h, o.snap ?? 0.011), i < (o.parts ?? 1) ? 1 : -1));
     for (let i = 0; i < M.length; i++) M[i] = Math.min(1, Math.max(0, M[i]));
     M1 = box(M, w, h, 1);
     for (let i = 0; i < ground.length; i++) ground[i] = M1[i] > 0.5 ? 0 : 1;
@@ -556,6 +558,18 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
         if (y > y1) y1 = y;
       }
     }
+  // the picture is trimmed to the piece and a little air: the shadow has to fade out before that edge
+  if (ks > 0) {
+    const mx = W * 0.03;
+    const my = H * 0.03;
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const q = (y * W + x) * 4 + 3;
+        if (!out[q]) continue;
+        const d = Math.min((x - x0 + mx) / mx, (x1 + mx - x) / mx, (y - y0 + my) / my, (y1 + my - y) / my);
+        if (d < 1) out[q] *= d <= 0 ? 0 : d * d * (3 - 2 * d);
+      }
+  }
   return { data: out, w: W, h: H, ch: 4, box: [x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H] };
 }
 
@@ -594,13 +608,16 @@ export function cutGreen(img: Raster): Cut {
   }
   const r1 = box(R, w, h, 1);
   const g1 = box(G, w, h, 1);
+  const b1 = box(B, w, h, 1);
+  /** Ground under a warm lamp turns yellow-green: as much red as green, but hardly any blue. Suede and skin keep both. */
+  const lamp = (r: number, g: number, b: number) => Math.min(1, Math.max(0, Math.min(((g - b) / (g + 0.03) - 0.36) / 0.08, (1.1 - r / (g + 0.01)) / 0.07, (g - b - 0.035) / 0.03)));
   // how green a point is: green over red, against its own brightness; 0 = cloth or skin, 1 = ground
   const green = new Float32Array(w * h);
   for (let i = 0; i < green.length; i++) {
     // both in proportion (skin and sand always have more red) and in amount (black cloth only catches a little green light)
     const d = g1[i] - r1[i];
     const v = d / (g1[i] + 0.03);
-    green[i] = Math.min(1, Math.max(0, Math.min((v - 0.03) / 0.05, (d - 0.02) / 0.022)));
+    green[i] = Math.max(lamp(r1[i], g1[i], b1[i]), Math.min(1, Math.max(0, Math.min((v - 0.03) / 0.05, (d - 0.02) / 0.022))));
   }
   const Ys = box(Y, w, h, 1);
   const ground = new Uint8Array(w * h);
@@ -743,8 +760,11 @@ export function cutGreen(img: Raster): Cut {
         // at the edge the pixel's own green decides how much ground is in it
         if (m < 0.97) {
           const v = Math.min((g - r) / (g + 8) - 0.05, (g - r - 7) / 90);
-          a *= 1 - Math.min(1, Math.max(0, v / 0.12));
+          a *= (1 - Math.min(1, Math.max(0, v / 0.12))) * (1 - lamp(r / 255, g / 255, b / 255));
         }
+        // the yellow light of the floor on pale suede is taken back to its own beige (skin has far more red, so it is left alone)
+        const lack = Math.min(r, g) * 0.76 - b;
+        if (lack > 0 && Math.min(r, g) > 55 && r / (g + 1) < 1.2) b += lack * 0.85;
         // green light on dark cloth, hair and soles: green never leads
         const top = Math.max(r, b * 0.98);
         if (g > top) g = top + (g - top) * 0.06;
