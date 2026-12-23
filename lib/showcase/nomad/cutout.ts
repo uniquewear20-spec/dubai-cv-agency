@@ -17,9 +17,22 @@ export type CutOptions = {
   keep?: [number, number, number, number][];
   /** strength of the shadow that is kept (0 = none) */
   shadow?: number;
+  /** the ground also shows through closed openings: a handle, a strap, a pull loop */
+  holes?: boolean;
+  /**
+   * where cloth and ground are too close in tone to tell apart: outlines traced by eye, in fractions of the crop. The
+   * first is the piece, the others are openings in it. Each is drawn onto the nearest real edge before it is used.
+   */
+  shape?: [number, number][][];
+  /** how far an outline may move to reach the edge, as a fraction of the crop's width */
+  snap?: number;
+  /** ignore ground darker by less than this (uneven studio floors), and look for the shadow only here */
+  shadowFrom?: number;
+  shadowIn?: [number, number, number, number];
 };
 
 const WORK = 760;
+const WORK_SHAPE = 1200;
 
 type F = Float32Array;
 
@@ -101,11 +114,120 @@ function surface(v: F, on: Uint8Array, w: number, h: number): F {
   return out;
 }
 
+/** Pulls a traced outline onto the picture's own edge: the smoothest path of strongest contrast near it. */
+function settle(poly: [number, number][], Y: F, w: number, h: number, reach: number): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = [poly[i][0] * w, poly[i][1] * h];
+    const [bx, by] = [poly[(i + 1) % poly.length][0] * w, poly[(i + 1) % poly.length][1] * h];
+    const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 3));
+    for (let k = 0; k < n; k++) pts.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]);
+  }
+  const N = pts.length;
+  // corners of the traced line are rounded a little before normals are taken
+  const sm = pts.map((_, i) => {
+    let x = 0;
+    let y = 0;
+    for (let k = -3; k <= 3; k++) {
+      const q = pts[(i + k + N) % N];
+      x += q[0];
+      y += q[1];
+    }
+    return [x / 7, y / 7] as [number, number];
+  });
+  const nor = sm.map((_, i) => {
+    const a = sm[(i - 3 + N) % N];
+    const b = sm[(i + 3) % N];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy) || 1;
+    return [dy / l, -dx / l] as [number, number];
+  });
+  const at = (x: number, y: number) => {
+    const X = Math.min(w - 1, Math.max(0, Math.round(x)));
+    const Yy = Math.min(h - 1, Math.max(0, Math.round(y)));
+    return Y[Yy * w + X];
+  };
+  const R = Math.max(2, Math.round(reach * w));
+  const K = 2 * R + 1;
+  const g = new Float32Array(N * K);
+  for (let i = 0; i < N; i++) {
+    let top = 0.012;
+    for (let k = 0; k < K; k++) {
+      const o = k - R;
+      const x = sm[i][0] + nor[i][0] * o;
+      const y = sm[i][1] + nor[i][1] * o;
+      const v = Math.abs(at(x + nor[i][0] * 2, y + nor[i][1] * 2) - at(x - nor[i][0] * 2, y - nor[i][1] * 2));
+      g[i * K + k] = v;
+      if (v > top) top = v;
+    }
+    for (let k = 0; k < K; k++) g[i * K + k] = 1 - g[i * K + k] / top + 0.22 * ((k - R) / R) ** 2;
+  }
+  // twice round, so the end meets the start; the middle lap is kept
+  const L = N * 2;
+  const cost = new Float32Array(L * K);
+  const from = new Int8Array(L * K);
+  for (let k = 0; k < K; k++) cost[k] = g[k];
+  for (let i = 1; i < L; i++)
+    for (let k = 0; k < K; k++) {
+      let best = 1e9;
+      let d = 0;
+      for (let s = -2; s <= 2; s++) {
+        const j = k + s;
+        if (j < 0 || j >= K) continue;
+        const c = cost[(i - 1) * K + j] + 0.16 * s * s;
+        if (c < best) {
+          best = c;
+          d = s;
+        }
+      }
+      cost[i * K + k] = best + g[(i % N) * K + k];
+      from[i * K + k] = d;
+    }
+  let k = 0;
+  for (let j = 1; j < K; j++) if (cost[(L - 1) * K + j] < cost[(L - 1) * K + k]) k = j;
+  const off = new Float32Array(N);
+  for (let i = L - 1; i > 0; i--) {
+    if (i >= N / 2 && i < N / 2 + N) off[i % N] = k - R;
+    k += from[i * K + k];
+  }
+  return sm.map((q, i) => {
+    let o = 0;
+    for (let s = -2; s <= 2; s++) o += off[(i + s + N) % N];
+    o /= 5;
+    return [q[0] + nor[i][0] * o, q[1] + nor[i][1] * o] as [number, number];
+  });
+}
+
+/** fills an outline (in pixels) with smooth edges; `v` is added */
+function fill(M: F, w: number, h: number, poly: [number, number][], v: number) {
+  const SUB = 4;
+  for (let y = 0; y < h; y++)
+    for (let s = 0; s < SUB; s++) {
+      const yy = y + (s + 0.5) / SUB;
+      const xs: number[] = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        if (a[1] <= yy !== b[1] <= yy) xs.push(a[0] + ((yy - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+      }
+      xs.sort((p, q) => p - q);
+      for (let i = 0; i + 1 < xs.length; i += 2) {
+        const x0 = Math.max(0, xs[i]);
+        const x1 = Math.min(w, xs[i + 1]);
+        for (let x = Math.floor(x0); x < x1; x++) {
+          const c = Math.min(x + 1, x1) - Math.max(x, x0);
+          if (c > 0) M[y * w + x] += (c * v) / SUB;
+        }
+      }
+    }
+}
+
 export type Cut = { data: Uint8ClampedArray; w: number; h: number; ch: 4; /** the garment's box, in fractions */ box: [number, number, number, number] };
 
 export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   const { w: W, h: H, ch } = img;
-  const k = Math.min(1, WORK / W);
+  const k = Math.min(1, (o.shape ? WORK_SHAPE : WORK) / W);
   const w = Math.round(W * k);
   const h = Math.round(H * k);
   const R = new Float32Array(w * h);
@@ -218,13 +340,13 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
       if (y < h - 1) go(i + w);
     }
   };
-  spread();
+  if (!o.shape) spread();
   // openings seen through the piece (between a sleeve and the body, inside a handle) are ground too
   const seen = new Uint8Array(ground);
-  for (let s = 0; s < seen.length; s++) {
+  for (let s = 0; o.holes && s < seen.length; s++) {
     if (seen[s] || !like(s)) continue;
     const r = Ys[s] / Math.max(0.01, mY(s));
-    if (o.dark || r < 0.62) continue;
+    if (r < 0.62) continue;
     const comp: number[] = [s];
     seen[s] = 1;
     let sum = 0;
@@ -252,6 +374,8 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
     for (let x = 0; x < w; x++) {
       if (inside(o.out, x, y)) ground[y * w + x] = 1;
       if (inside(o.keep, x, y)) ground[y * w + x] = 0;
+      // the crop's own rim can carry a line of the sheet's white border
+      if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) ground[y * w + x] = 1;
     }
 
   /* one clean shape: specks go, pinholes close */
@@ -289,7 +413,17 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   for (let i = 0; i < lab.length; i++) if (lab[i] && sizes[lab[i]] < w * h * 0.0005) ground[i] = 0;
   const M0 = new Float32Array(w * h);
   for (let i = 0; i < M0.length; i++) M0[i] = ground[i] ? 0 : 1;
-  const M1 = box(box(M0, w, h, 1), w, h, 1);
+  let M1 = box(box(M0, w, h, 1), w, h, 1);
+  if (o.shape) {
+    const Yb = box(box(Y, w, h, 1), w, h, 1);
+    // dark cloth on a dark ground: differences are measured the way the eye sees them
+    if (o.dark) for (let i = 0; i < Yb.length; i++) Yb[i] = Math.sqrt(Math.max(0, Yb[i]));
+    const M = new Float32Array(w * h);
+    o.shape.forEach((poly, i) => fill(M, w, h, settle(poly, Yb, w, h, o.snap ?? 0.011), i ? -1 : 1));
+    for (let i = 0; i < M.length; i++) M[i] = Math.min(1, Math.max(0, M[i]));
+    M1 = box(M, w, h, 1);
+    for (let i = 0; i < ground.length; i++) ground[i] = M1[i] > 0.5 ? 0 : 1;
+  }
 
   /* the edge, at full size: how much of each pixel is cloth, from the cloth inside and the ground outside it */
   const solid = new Float32Array(w * h);
@@ -315,7 +449,22 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   const shade = new Float32Array(w * h);
   const ks = o.shadow ?? (o.dark ? 0 : 1);
   if (ks > 0) {
-    for (let i = 0; i < shade.length; i++) shade[i] = ground[i] ? Math.min(0.78, Math.max(0, (1 - Ys[i] / Math.max(0.05, mY(i)) - 0.012) * 1.02)) * ks : -1;
+    const t0 = o.shadowFrom ?? 0.012;
+    for (let i = 0; i < shade.length; i++) {
+      if (!ground[i]) {
+        shade[i] = -1;
+        continue;
+      }
+      let v = Math.min(0.78, Math.max(0, (1 - Ys[i] / Math.max(0.05, mY(i)) - t0) / (1 - t0)));
+      if (o.shadowIn) {
+        const [a, b, c, d] = o.shadowIn;
+        const X = (i % w) / w;
+        const Yy = ((i / w) | 0) / h;
+        const e = Math.min(X - a, a + c - X, (Yy - b) * 1.2, (b + d - Yy) * 1.2) / 0.05;
+        v *= Math.min(1, Math.max(0, e));
+      }
+      shade[i] = v * ks;
+    }
     // carry the shadow under the garment's edge so no light line shows there
     for (let pass = 0; pass < 5; pass++) {
       const cp = new Float32Array(shade);
@@ -378,7 +527,7 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
           const L = d0 * d0 + d1 * d1 + d2 * d2;
           const t = L > 260 ? Math.min(1, Math.max(0, ((r - B0) * d0 + (g - B1) * d1 + (b - B2) * d2) / L)) : m;
           // where cloth and ground are close in tone the drawn edge decides, elsewhere the colour does
-          const trust = Math.min(1, L / 2600);
+          const trust = o.shape && o.dark ? Math.min(0.55, L / 9000) : Math.min(1, L / 2600);
           const e = Math.min(1, Math.max(0, (m - 0.5) * 2.4 + 0.5));
           a = e * (1 - trust) + Math.min(1, Math.max(0, (t - 0.12) / 0.8)) * Math.min(1, Math.max(0, m * 2.4)) * trust;
           if (a > 0.02 && a < 0.995) {
@@ -390,7 +539,8 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
           }
         }
       }
-      const s = ks > 0 ? lerp(S, sx, sy) : 0;
+      const rim = Math.min(1, Math.max(0, (Math.min(x, y, W - 1 - x, H - 1 - y) - 3) / (W * 0.02)));
+      const s = ks > 0 ? lerp(S, sx, sy) * rim : 0;
       const A = a + (1 - a) * s;
       if (A > 0.004) {
         const f = a / A;
@@ -583,7 +733,7 @@ export function cutGreen(img: Raster): Cut {
       const m = lerp(M, sx, sy);
       const p = (y * W + x) * ch;
       const q = (y * W + x) * 4;
-      let r = img.data[p];
+      const r = img.data[p];
       let g = img.data[p + 1];
       let b = img.data[p + 2];
       let a = Math.min(1, Math.max(0, (m - 0.3) / 0.5));

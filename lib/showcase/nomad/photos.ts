@@ -81,21 +81,70 @@ const S = {
   scarf: "hf_20261212_205425_99847252-4d8e-44cd-8aad-f4312c66bbf1",
 };
 
+/**
+ * Outlines of the pieces that stand on a dark ground, read off a large view of each photograph: `frame` is where the crop
+ * lay in that view [left, top, width, height]. They only show the way: the cut itself follows the photograph's edge.
+ */
+const trace = (frame: Box, points: string): [number, number][] =>
+  points.split(" ").map((p) => {
+    const [x, y] = p.split(",").map(Number);
+    return [(x - frame[0]) / frame[2], (y - frame[1]) / frame[3]];
+  });
+/** the same for outlines noted in fractions of the whole original, brought into the crop */
+const traceIn = (box: Box, view: [number, number, number, number], points: string): [number, number][] =>
+  points.split(" ").map((p) => {
+    const [x, y] = p.split(",").map(Number);
+    // view = [x at pixel 0, 1 / pixels per unit, y at pixel 0, 1 / pixels per unit]
+    return [(view[0] + x * view[1] - box[0]) / box[2], (view[2] + y * view[3] - box[1]) / box[3]];
+  });
+const BIG: Box = [24, 3, 647, 862];
+const BIG2: Box = [719, 3, 646, 862];
+const RUNNER: Box = [0, 0.06, 0.4838, 0.36];
+const COURT: Box = [0.5023, 0, 0.4977, 0.4983];
+const RUN: [number, number, number, number] = [-3 / 2860, 1 / 2860, 0.18 - 14.6 / 3815, 1 / 3815];
+const CRT: [number, number, number, number] = [0.56 - 361 / 2085, 1 / 2085, 0.2 - 58 / 2780, 1 / 2780];
+const SHAPES = {
+  hoodie: [
+    trace(BIG, "348,84 405,88 438,93 448,105 458,125 470,152 479,180 520,196 545,220 560,245 568,266 580,320 592,370 601,430 607,480 606,540 598,590 585,625 575,655 566,685 550,700 541,731 505,722 482,705 487,694 345,703 200,694 200,705 160,719 147,720 137,690 124,660 110,600 90,530 88,515 95,450 100,400 110,350 125,300 133,265 150,238 175,215 217,190 219,175 232,145 243,110 256,96 300,90"),
+    trace(BIG, "200,472 204,500 200,530 197,600 200,650 197,600 194,540 196,500"),
+  ],
+  tee: [trace(BIG2, "977,92 985,88 1010,92 1045,94 1080,92 1103,87 1113,90 1128,100 1180,125 1220,145 1250,162 1268,185 1282,215 1293,260 1303,305 1311,345 1312,356 1290,365 1250,378 1210,387 1205,385 1198,370 1195,400 1190,460 1190,520 1196,580 1200,640 1205,700 1200,702 1045,710 890,702 885,698 892,640 897,580 903,520 902,460 897,400 893,370 884,387 860,383 820,373 785,360 773,354 775,345 785,300 800,250 815,210 830,180 845,162 870,148 920,125 960,105 973,98")],
+  shell: [trace(BIG, "277,180 276,165 280,140 292,120 315,110 346,106 380,110 402,120 413,135 417,155 423,180 428,186 450,200 490,220 525,235 545,245 560,262 575,285 587,315 593,345 603,400 612,450 618,520 620,570 617,620 610,680 606,720 600,745 599,795 590,800 530,787 526,780 528,752 524,730 520,690 516,650 511,690 510,730 509,755 500,757 345,760 200,755 198,750 197,700 192,680 185,700 180,730 173,752 172,790 160,796 110,795 107,785 105,750 97,700 97,650 100,600 105,550 112,500 118,440 125,390 132,330 140,310 150,280 165,258 190,243 230,222 262,205 275,195")],
+  cargo: [trace(BIG2, "922,120 1040,116 1153,118 1155,130 1156,145 1163,165 1170,200 1180,250 1184,300 1186,350 1190,370 1195,408 1187,412 1190,470 1192,515 1188,525 1192,560 1193,600 1200,640 1198,690 1196,720 1195,750 1198,785 1190,788 1138,787 1135,775 1135,760 1128,745 1120,700 1113,660 1107,620 1095,570 1085,510 1075,460 1060,400 1045,345 1040,338 1030,370 1018,430 1008,490 1000,540 997,580 997,640 995,690 995,730 985,750 983,782 975,786 925,787 921,780 923,755 915,740 912,690 908,640 908,590 905,530 901,520 900,470 898,410 890,411 889,400 896,355 897,300 903,250 910,200 917,165 922,150 920,135")],
+  cap: [trace([3, 36, 688, 797], "398,163 420,157 440,163 443,170 480,180 530,200 580,235 620,280 645,330 656,390 655,440 650,492 640,512 600,521 570,520 562,488 545,510 520,540 490,565 460,583 430,592 410,591 380,583 330,560 280,535 230,518 180,512 130,518 100,535 75,560 60,567 45,563 40,550 45,535 70,515 100,490 130,465 147,447 147,435 153,420 157,380 163,340 175,300 195,260 220,230 255,205 300,185 350,172 395,168")],
+  pack: [
+    trace(BIG2, "833,205 845,175 870,155 920,130 955,118 960,105 975,80 1000,62 1045,53 1085,60 1105,70 1160,70 1200,75 1240,82 1270,90 1295,110 1308,145 1312,190 1311,260 1310,330 1312,400 1318,470 1325,500 1329,535 1325,555 1315,565 1308,590 1300,620 1290,640 1265,665 1262,690 1240,710 1200,725 1150,735 1125,748 1095,742 1000,725 900,705 835,700 810,685 802,665 802,600 805,560 808,480 812,440 818,425 822,380 825,300 828,250"),
+    trace(BIG2, "1225,105 1240,125 1250,150 1256,200 1259,260 1263,340 1271,420 1281,495 1262,470 1255,420 1248,340 1243,270 1232,215 1215,175 1190,148 1205,122"),
+  ],
+  polo: [
+    ("0.3445,0.0697 0.366,0.062 0.461,0.062 0.5625,0.0588 0.58,0.0697 0.613,0.0915 0.647,0.114 0.679,0.124 0.78,0.16 0.875,0.198 0.908,0.233 0.933,0.282 0.955,0.347 0.977,0.413 0.988,0.456 0.994,0.4955 0.897,0.513 0.792,0.53 0.78,0.5 0.7776,0.46 0.767,0.514 0.763,0.569 0.757,0.623 0.754,0.6885 0.754,0.754 0.763,0.819 0.769,0.8845 0.773,0.917 0.789,0.961 0.773,0.955 0.773,0.968 0.557,0.976 0.295,0.976 0.142,0.968 0.135,0.961 0.15,0.917 0.157,0.841 0.164,0.776 0.174,0.694 0.173,0.612 0.167,0.547 0.161,0.509 0.154,0.476 0.141,0.4836 0.129,0.5217 0.054,0.505 0.002,0.489 0.004,0.474 0.039,0.462 0.013,0.391 0.004,0.347 0.003,0.29 0.01,0.244 0.032,0.217 0.0567,0.197 0.126,0.168 0.228,0.13 0.286,0.113 0.308,0.0915 0.337,0.073")
+      .split(" ").map((p) => p.split(",").map(Number) as [number, number]),
+  ],
+  beanie: [trace([697, 62, 689, 744], "1095,160 1130,163 1170,175 1210,200 1240,235 1262,280 1275,320 1277,360 1270,420 1262,465 1265,483 1255,510 1240,545 1225,575 1210,600 1185,614 1150,612 1100,595 1040,572 980,545 920,515 870,485 830,455 805,435 798,418 802,405 820,370 835,330 848,300 865,290 885,265 905,235 930,212 960,192 1000,175 1050,163")],
+  runner: [
+    traceIn(RUNNER, RUN, "140,140 110,155 102,180 104,205 115,235 135,258 148,275 148,296 140,300 133,340 125,400 118,440 117,468 102,490 95,520 80,545 68,565 63,595 70,610 100,640 140,665 180,675 215,688 260,690 310,692 380,694 440,692 520,690 535,680 620,676 710,680 720,695 760,697 850,698 940,697 1020,690 1090,675 1150,658 1210,640 1260,615 1290,580 1305,555 1318,510 1310,475 1290,455 1260,437 1230,428 1150,410 1075,392 1026,378 980,350 972,335 930,320 900,310 870,300 850,285 805,270 790,255 755,245 740,225 705,210 690,180 665,178 640,160 610,130 580,115 555,125 525,150 500,175 492,205 500,225 480,245 440,268 400,275 350,272 310,250 285,220 262,190 235,180 205,180 180,200 176,175 170,152 155,142"),
+    traceIn(RUNNER, RUN, "120,165 140,155 158,165 162,190 158,230 152,255 135,240 120,210 114,185"),
+  ],
+  court: [traceIn(COURT, CRT, "600,84 640,80 680,84 700,98 712,112 735,130 750,152 768,158 790,170 808,190 822,220 835,255 836,290 832,320 840,380 848,440 858,495 875,545 887,595 888,612 903,622 909,650 905,700 906,740 890,758 830,775 760,783 680,786 600,783 520,775 450,760 405,735 385,710 379,670 378,625 383,600 385,570 400,545 410,500 425,460 430,420 436,380 445,330 446,300 443,280 450,255 470,235 485,200 495,180 515,160 530,130 550,100 575,88")],
+};
+
 const hoodie: View = {
   id: S.hoodie, box: [0.12, 0.17, 0.76, 0.76], ground: "dark", alt: "The Ridge Hoodie in black, from the front, the camel and NOMAD stitched on the left chest",
   mends: [{ hole: [0.552, 0.408, 0.122, 0.07], from: [0.548, 0.484] }],
   marks: [mark("lockup", "stitch", 0.612, 0.436, 0.068, { expo: 0.66 })],
+  cut: { dark: true, shape: SHAPES.hoodie },
 };
-const tee: View = { id: S.tee, box: [0.06, 0.06, 0.88, 0.88], ground: "dark", alt: "The Caravan Tee in charcoal, from the front", marks: [mark("lockup", "stitch", 0.62, 0.3, 0.076, { expo: 0.66, mm: 85 })] };
-const polo: View = { id: S.polo, box: [0, 0.06, 1, 0.94], ground: "dark", alt: "The Oasis Polo in sand, from the front", marks: [mark("lockup", "stitch", 0.65, 0.325, 0.1, { ...dark, expo: 0.75, mm: 80 })] };
+const tee: View = { id: S.tee, box: [0.06, 0.06, 0.88, 0.88], ground: "dark", alt: "The Caravan Tee in charcoal, from the front", mends: [{ hole: [0.806, 0.4315, 0.034, 0.018], from: [0.806, 0.452] }], marks: [mark("lockup", "stitch", 0.62, 0.3, 0.076, { expo: 0.66, mm: 85 })], cut: { dark: true, shape: SHAPES.tee } };
+const polo: View = { id: S.polo, box: [0, 0, 1, 1], ground: "dark", alt: "The Oasis Polo in sand, from the front", marks: [mark("lockup", "stitch", 0.65, 0.325, 0.1, { ...dark, expo: 0.75, mm: 80 })], cut: { dark: true, shape: SHAPES.polo } };
 const shell: View = {
   id: S.shell, box: [0.03, 0.06, 0.94, 0.94], ground: "dark", alt: "The Sirocco Shell in black, from the front",
   marks: [mark("lockup", "transfer", 0.642, 0.4, 0.085, { expo: 0.66, mm: 85 })],
+  cut: { dark: true, shape: SHAPES.shell },
 };
-const cargo: View = { id: S.cargo, box: [0.1, 0.12, 0.8, 0.8], ground: "dark", alt: "The Wadi Cargo Pant in black, from the front, the camel stitched on the pocket flap", marks: [mark("camel", "stitch", 0.372, 0.473, 0.042, { rot: -2, expo: 0.6, mm: 45 })] };
-const cap: View = { id: S.cap, box: [0.04, 0.16, 0.92, 0.8], ground: "dark", alt: "The Nomad Cap in black", marks: [mark("lockup", "stitch", 0.437, 0.445, 0.16, { down: [107, 1], bow: -0.03, wrap: [0.5, -0.5], expo: 0.66, mm: 66 })] };
-const beanie: View = { id: S.beanie, box: [0.08, 0.28, 0.84, 0.68], ground: "dark", alt: "The Rib Beanie in sand", marks: [mark("lockup", "stitch", 0.505, 0.604, 0.105, { ...dark, rot: 30, down: [119, 1], expo: 0.8, mm: 70 })] };
-const pack: View = { id: S.pack, box: [0.06, 0.16, 0.84, 0.84], ground: "dark", alt: "The Caravan Pack in black leather, the signature in foil on its front", marks: [mark("lockup", "foil", 0.395, 0.45, 0.12, { ...foil, rot: 3, down: [91, 1], expo: 0.75, mm: 80 })] };
+const cargo: View = { id: S.cargo, box: [0.1, 0.12, 0.8, 0.8], ground: "dark", alt: "The Wadi Cargo Pant in black, from the front, the camel stitched on the pocket flap", marks: [mark("camel", "stitch", 0.372, 0.473, 0.042, { rot: -2, expo: 0.6, mm: 45 })], cut: { dark: true, shape: SHAPES.cargo } };
+const cap: View = { id: S.cap, box: [0.04, 0.16, 0.92, 0.8], ground: "dark", alt: "The Nomad Cap in black", marks: [mark("lockup", "stitch", 0.437, 0.445, 0.16, { down: [107, 1], bow: -0.03, wrap: [0.5, -0.5], expo: 0.66, mm: 66 })], cut: { dark: true, shape: SHAPES.cap } };
+const beanie: View = { id: S.beanie, box: [0.08, 0.28, 0.84, 0.68], ground: "dark", alt: "The Rib Beanie in sand", marks: [mark("lockup", "stitch", 0.505, 0.604, 0.105, { ...dark, rot: 30, down: [119, 1], expo: 0.8, mm: 70 })], cut: { dark: true, shape: SHAPES.beanie } };
+const pack: View = { id: S.pack, box: [0.06, 0.16, 0.84, 0.84], ground: "dark", alt: "The Caravan Pack in black leather, the signature in foil on its front", marks: [mark("lockup", "foil", 0.395, 0.45, 0.12, { ...foil, rot: 3, down: [91, 1], expo: 0.75, mm: 80 })], cut: { dark: true, shape: SHAPES.pack } };
 const legion: View = { id: S.legion, box: [0, 0, 1, 1], ground: "light", alt: "The Legion Cap in sand with its neck flap", marks: [mark("lockup", "stitch", 0.36, 0.405, 0.13, { ...dark, rot: 17, down: [103, 1], wrap: [0.4, -0.4], expo: 0.75, mm: 60 })], cut: {} };
 const anorak: View = { id: S.anorak, box: [0, 0, 1, 1], ground: "light", alt: "The Shamal Anorak in black, worn by the ambassador", name: "Worn", marks: [mark("lockup", "transfer", 0.605, 0.432, 0.088, { expo: 0.7, mm: 85 })], cut: {} };
 const wornHoodie: View = { id: S.wornHoodie, box: [0, 0, 1, 1], ground: "light", alt: "The Ridge Hoodie worn by the ambassador", name: "Worn", marks: [mark("lockup", "stitch", 0.665, 0.655, 0.085, { expo: 0.62 })] };
@@ -166,32 +215,32 @@ export const VIEWS: Record<string, View> = {
   "watch-cap-cuff": { id: S.watch, box: [0.5023, 0.5052, 0.4977, 0.4948], ground: "light", alt: "The folded cuff with its woven label, close up", name: "Label", marks: [mark("lockup", "label", 0.665, 0.79, 0.085, { ...woven, rot: 24, down: [108, 0.75], expo: 0.8, mm: 36 })] },
   "watch-cap-back": { id: S.watch, box: [0.5023, 0, 0.4977, 0.4965], ground: "light", alt: "The Merino Watch Cap from the back", name: "Back" },
   "falcon-crossbody-front": { id: S.falcon, box: [0, 0, 0.4907, 0.513], ground: "light", alt: "The Falcon Crossbody in sand canvas, hanging from its strap", marks: [mark("lockup", "stitch", 0.215, 0.392, 0.055, { ...dark, rot: 19, down: [106, 1], mm: 60 })] },
-  "falcon-crossbody-flat": { id: S.falcon, box: [0, 0.5304, 0.4907, 0.4696], ground: "light", alt: "The Falcon Crossbody in sand canvas, from the front", name: "Front", marks: [mark("lockup", "stitch", 0.24, 0.886, 0.06, { ...dark, mm: 60 })], cut: {} },
+  "falcon-crossbody-flat": { id: S.falcon, box: [0, 0.5304, 0.4907, 0.4696], ground: "light", alt: "The Falcon Crossbody in sand canvas, from the front", name: "Front", marks: [mark("lockup", "stitch", 0.24, 0.886, 0.06, { ...dark, mm: 60 })], cut: { holes: true } },
   "falcon-crossbody-zip": { id: S.falcon, box: [0.5116, 0.5295, 0.4884, 0.4705], ground: "light", alt: "The zips and stitched signature of the Falcon Crossbody, close up", name: "Zips", marks: [mark("lockup", "stitch", 0.86, 0.862, 0.165, { ...dark, rot: -20, down: [76, 1], mm: 60 })] },
   "falcon-crossbody-back": { id: S.falcon, box: [0.5116, 0, 0.4884, 0.513], ground: "light", alt: "The Falcon Crossbody from the back", name: "Back" },
-  "erg-rolltop-front": { id: S.rolltop, box: [0.0949, 0.1389, 0.4213, 0.4297], ground: "light", alt: "The Erg Roll-Top Pack in black, from the front", marks: [mark("lockup", "transfer", 0.247, 0.405, 0.072, { rot: 1.5, down: [90, 1] })], cut: {} },
+  "erg-rolltop-front": { id: S.rolltop, box: [0.0949, 0.1389, 0.4213, 0.4297], ground: "light", alt: "The Erg Roll-Top Pack in black, from the front", marks: [mark("lockup", "transfer", 0.247, 0.405, 0.072, { rot: 1.5, down: [90, 1] })], cut: { holes: true } },
   "erg-rolltop-side": { id: S.rolltop, box: [0.0949, 0.5911, 0.4213, 0.4089], ground: "light", alt: "The Erg Roll-Top Pack with a bottle in its side pocket", name: "Side", marks: [mark("lockup", "transfer", 0.243, 0.835, 0.062, { rot: 1.5, down: [90, 1] })] },
   "erg-rolltop-back": { id: S.rolltop, box: [0.5463, 0.1389, 0.4213, 0.4288], ground: "light", alt: "The padded straps and back panel of the Erg Roll-Top", name: "Back" },
   "erg-rolltop-buckle": { id: S.rolltop, box: [0.5463, 0.5911, 0.4213, 0.4089], ground: "light", alt: "The roll-top and its buckle, close up", name: "Buckle" },
-  "liwa-duffel-front": { id: S.duffel, box: [0, 0, 0.4965, 0.335], ground: "light", alt: "The Liwa Duffel in black with brown leather, from the front", marks: [mark("lockup", "stitch", 0.246, 0.2345, 0.055, { mm: 85 })], cut: {} },
+  "liwa-duffel-front": { id: S.duffel, box: [0, 0, 0.4965, 0.335], ground: "light", alt: "The Liwa Duffel in black with brown leather, from the front", marks: [mark("lockup", "stitch", 0.246, 0.2345, 0.055, { mm: 85 })], cut: { holes: true } },
   "liwa-duffel-strap": { id: S.duffel, box: [0.5046, 0.345, 0.4954, 0.6507], ground: "light", alt: "The leather shoulder pad of the Liwa Duffel with the camel in foil", name: "Strap", marks: [mark("camel", "foil", 0.752, 0.468, 0.04, { ...foil, expo: 0.85, mm: 32 })] },
   "liwa-duffel-back": { id: S.duffel, box: [0.5035, 0, 0.4965, 0.335], ground: "light", alt: "The Liwa Duffel from the back, NOMAD in foil on the leather base", name: "Back", marks: [mark("word", "foil", 0.7565, 0.2885, 0.07, { ...foil, expo: 0.85, mm: 110 })] },
   "liwa-duffel-open": { id: S.duffel, box: [0, 0.345, 0.4965, 0.6507], ground: "light", alt: "The Liwa Duffel from above, open", name: "Open" },
-  "atlas-weekender-front": { id: S.atlas, box: [0, 0.2465, 1, 0.3707], ground: "light", alt: "The Atlas Weekender in espresso leather", marks: [mark("lockup", "foil", 0.492, 0.508, 0.085, { ...foil, rot: -7, down: [94, 1], expo: 0.9, mm: 85 })], cut: {} },
+  "atlas-weekender-front": { id: S.atlas, box: [0, 0.2465, 1, 0.3707], ground: "light", alt: "The Atlas Weekender in espresso leather", marks: [mark("lockup", "foil", 0.492, 0.508, 0.085, { ...foil, rot: -7, down: [94, 1], expo: 0.9, mm: 85 })], cut: { holes: true } },
   "atlas-weekender-end": { id: S.atlas, box: [0, 0.6311, 0.4907, 0.3689], ground: "light", alt: "The end pocket of the Atlas Weekender with the signature in foil", name: "End pocket", marks: [mark("lockup", "foil", 0.246, 0.905, 0.07, { ...foil, expo: 0.9, mm: 85 })] },
   "atlas-weekender-strap": { id: S.atlas, box: [0, 0, 0.4907, 0.2326], ground: "light", alt: "The Atlas Weekender with its shoulder strap", name: "With strap", marks: [mark("lockup", "foil", 0.243, 0.153, 0.05, { ...foil, expo: 0.9, mm: 85 })] },
   "atlas-weekender-handles": { id: S.atlas, box: [0.5093, 0.6311, 0.4907, 0.3689], ground: "light", alt: "The rolled leather handles, close up", name: "Handles" },
-  "dune-runner-side": { id: S.runner, box: [0, 0.06, 0.4838, 0.36], ground: "light", alt: "The Dune Runner in sand suede and cream mesh, in profile", marks: [mark("camel", "stitch", 0.09, 0.284, 0.045, { expo: 0.75, mm: 32 })], cut: {} },
+  "dune-runner-side": { id: S.runner, box: RUNNER, ground: "light", alt: "The Dune Runner in sand suede and cream mesh, in profile", mends: [{ hole: [0.204, 0.2095, 0.02, 0.0125], from: [0.182, 0.2165] }], marks: [mark("camel", "stitch", 0.09, 0.284, 0.045, { expo: 0.75, mm: 32 })], cut: { shape: SHAPES.runner, snap: 0.007, shadowFrom: 0.12, shadowIn: [0.02, 0.76, 0.96, 0.18] } },
   "dune-runner-light": { id: S.runnerSide, box: [0, 0, 1, 1], ground: "light", alt: "The Dune Runner under a shaft of light", name: "Profile", marks: [mark("camel", "stitch", 0.785, 0.655, 0.075, { expo: 0.75, mm: 32 })] },
   "dune-runner-heel": { id: S.runner, box: [0, 0.5113, 0.4838, 0.4887], ground: "light", alt: "The heel of the Dune Runner", name: "Heel", marks: [mark("camel", "stitch", 0.18, 0.752, 0.04, { expo: 0.75, mm: 32 })] },
   "dune-runner-inner": { id: S.runner, box: [0.5162, 0.06, 0.4838, 0.36], ground: "light", alt: "The inner side of the Dune Runner", name: "Inner side", marks: [mark("camel", "stitch", 0.905, 0.284, 0.045, { expo: 0.75, mm: 32 })] },
   "dune-runner-sole": { id: S.runner, box: [0.5162, 0.5104, 0.4838, 0.4896], ground: "light", alt: "The mesh and the dune line along the sole, close up", name: "Sole" },
   "dune-runner-air": { id: S.runnerAir, box: [0, 0, 1, 1], ground: "scene", alt: "The Dune Runner floating in a shaft of light", name: "In the air" },
-  "erg-mid-side": { id: S.mid, box: [0, 0, 0.4942, 0.3932], ground: "light", alt: "The Erg Mid in olive nubuck, in profile", marks: [mark("camel", "transfer", 0.402, 0.247, 0.05, { mm: 42 })], cut: {} },
+  "erg-mid-side": { id: S.mid, box: [0, 0, 0.4942, 0.3932], ground: "light", alt: "The Erg Mid in olive nubuck, in profile", marks: [mark("camel", "transfer", 0.402, 0.247, 0.05, { mm: 42 })], cut: { holes: true } },
   "erg-mid-heel": { id: S.mid, box: [0, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The heel of the Erg Mid with the signature on its counter", name: "Heel", marks: [mark("lockup", "transfer", 0.243, 0.755, 0.105, { bow: 0.01, mm: 50 })] },
   "erg-mid-close": { id: S.mid, box: [0.5058, 0.4054, 0.4942, 0.5946], ground: "light", alt: "The collar, laces and heel of the Erg Mid, close up", name: "Close", marks: [mark("camel", "transfer", 0.9, 0.775, 0.095, { mm: 42 })] },
   "erg-mid-pair": { id: S.mid, box: [0.5058, 0, 0.326, 0.3932], ground: "light", alt: "A pair of Erg Mids from the front", name: "Pair" },
-  "medina-court-front": { id: S.court, box: [0.5023, 0, 0.4977, 0.4983], ground: "light", alt: "The Medina Court in bone leather, from the front", marks: [mark("camel", "foil", 0.703, 0.226, 0.034, { ...foil, expo: 0.75, mm: 28 })], cut: {} },
+  "medina-court-front": { id: S.court, box: COURT, ground: "light", alt: "The Medina Court in bone leather, from the front", marks: [mark("camel", "foil", 0.703, 0.226, 0.034, { ...foil, expo: 0.75, mm: 28 })], cut: { shape: SHAPES.court, snap: 0.008, shadowFrom: 0.14, shadowIn: [0.06, 0.74, 0.94, 0.26] } },
   "medina-court-heel": { id: S.court, box: [0, 0.5026, 0.4977, 0.4974], ground: "light", alt: "The suede heel of the Medina Court with the signature stitched on it", name: "Heel", marks: [mark("lockup", "stitch", 0.238, 0.667, 0.085, { ink: "#5b3d26", bow: 0.02, expo: 0.75, mm: 40 })] },
   "medina-court-side": { id: S.court, box: [0, 0.1, 0.4977, 0.3983], ground: "light", alt: "The Medina Court from the side, NOMAD in foil on the leather", name: "Side", marks: [mark("word", "foil", 0.1, 0.376, 0.09, { ...foil, rot: 3.5, expo: 0.75, mm: 45 })] },
   "medina-court-toe": { id: S.court, box: [0.5023, 0.5026, 0.4977, 0.4974], ground: "light", alt: "The perforated toe and stitched sole, close up", name: "Toe" },
