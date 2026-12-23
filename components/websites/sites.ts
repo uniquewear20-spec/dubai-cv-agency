@@ -4,12 +4,12 @@
 import { CATEGORIES, CONCEPTS, type CategoryId, type Concept } from "@/lib/showcase/catalog";
 import type { L10n, Lang } from "@/lib/site";
 
-/** Not shown yet. NOMAD joins when it is finished: take it off this list, then add it to ORDER and to a goal. */
-const ON_HOLD = ["nomad"];
+/** Websites that are not shown yet. */
+const ON_HOLD: string[] = [];
 
 /** Along the strip, so that neighbours differ in colour and trade. */
 const ORDER = [
-  "tifawt", "cloudline", "ophrys", "muskana", "villa-eclat", "house-of-sadu", "kai-8", "seven-knots", "khayyal", "salon-hala",
+  "tifawt", "cloudline", "nomad", "villa-eclat", "ophrys", "kai-8", "muskana", "seven-knots", "house-of-sadu", "khayyal", "salon-hala",
   "thahab", "align", "mawqid", "halo-ridge", "luma-gold", "oriel-88", "terrazzo-teak", "hayrat", "mirage-optics",
   "lantern-capital", "mabsam", "sahra-stables", "the-tide-table", "zill", "mews-22", "shoreline-9", "albora",
 ];
@@ -46,7 +46,7 @@ export const GOALS: { id: string; name: L10n; what: L10n; sites: Concept[] }[] =
     id: "sell",
     name: L("Sell online", "Vendre en ligne", "البيع عبر الإنترنت"),
     what: L("Collections, options, a bag and a checkout.", "Collections, options, panier et commande.", "مجموعات وخيارات وسلة وإتمام للطلب."),
-    sites: ["tifawt", "ophrys", "luma-gold", "house-of-sadu", "mirage-optics", "muskana"].map(bySlug).filter(known),
+    sites: ["tifawt", "nomad", "ophrys", "luma-gold", "house-of-sadu", "mirage-optics", "muskana"].map(bySlug).filter(known),
   },
   {
     id: "book",

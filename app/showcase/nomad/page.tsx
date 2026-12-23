@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import NomadHome from "@/components/showcase/nomad/Home";
+import Home from "@/components/showcase/nomad/Home";
 
 export const metadata: Metadata = {
   title: { absolute: "NOMAD, a concept website by Zenith Dubai" },
-  description: "More than clothing, it’s a mindset. NOMAD is a fictional performance-luxury label from the desert, designed and built as a concept by Zenith Dubai.",
+  description: "Clothes for one whole day in the desert: twenty-six pieces, from the cold at first light to the wind after dark. NOMAD is a fictional label, designed and built as a concept by Zenith Dubai.",
 };
 
 export default function Page() {
-  return <NomadHome />;
+  return <Home />;
 }

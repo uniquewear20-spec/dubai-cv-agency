@@ -54,6 +54,7 @@ function once(name: string, make: () => Promise<Buffer | null>): Promise<Buffer 
 }
 
 async function download(id: string): Promise<Buffer | null> {
+  if (process.env.NOMAD_PICTURES === "off") return null; // a workshop build without the network
   for (let i = 1; i <= 4; i++) {
     try {
       const r = await fetch(`${CDN}${id}_min.webp`, { signal: AbortSignal.timeout(40_000), cache: "no-store" });

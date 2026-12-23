@@ -47,17 +47,17 @@ type Props = {
 type View = { active: number; slots: number[] };
 const RING = 2 * Math.PI * 15; // the ring's circumference: radius 15 in a 36 box
 const QUERY = "(prefers-reduced-motion: reduce)";
-// the system setting, or a site's own switch marking <html data-reduce-motion> (announced with a "nomad:motion" event)
+// the system setting, or a site's own switch marking <html data-nm-calm="1"> (announced with a "nomad:calm" event)
 const subscribe = (cb: () => void) => {
   const m = matchMedia(QUERY);
   m.addEventListener("change", cb);
-  addEventListener("nomad:motion", cb);
+  addEventListener("nomad:calm", cb);
   return () => {
     m.removeEventListener("change", cb);
-    removeEventListener("nomad:motion", cb);
+    removeEventListener("nomad:calm", cb);
   };
 };
-const lessMotion = () => matchMedia(QUERY).matches || document.documentElement.hasAttribute("data-reduce-motion");
+const lessMotion = () => matchMedia(QUERY).matches || document.documentElement.dataset.nmCalm === "1";
 const framesOf = (root: HTMLElement) => gsap.utils.toArray<HTMLElement>("[data-frame]", root);
 const placeOf = (root: HTMLElement, i: number, v: View) => root.querySelector<HTMLElement>(i === v.active ? "[data-viewer]" : `[data-slot="${v.slots.indexOf(i)}"]`);
 
@@ -320,7 +320,7 @@ export function FlipGallery({ items, interval = 5, duration = 0.9, className = "
           </div>
         ))}
       </div>
-      <p className="du-sr" aria-live="polite">
+      <p className="nm-vh" aria-live="polite">
         {items[active].title}, {active + 1} of {count}.
       </p>
     </section>

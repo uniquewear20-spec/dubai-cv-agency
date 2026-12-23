@@ -1,0 +1,158 @@
+/* the opening: a still picture with the wordmark in its sky; the same scene drawn live on top where that is possible */
+.nm-open {
+  position: relative;
+  height: 460vh;
+  background: #111824;
+  color: var(--bone);
+}
+.nm-open-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #d9c3ae;
+}
+.nm-open-still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.nm-open-word {
+  position: absolute;
+  left: 50%;
+  width: min(86vw, 162vh);
+  bottom: calc(34.5% - 0.6vh);
+  transform: translateX(-50%);
+  color: #342218;
+  animation: nm-late 0.9s 2.6s both;
+}
+.nm-open[data-live] .nm-open-word {
+  visibility: hidden;
+}
+@keyframes nm-late {
+  from {
+    opacity: 0;
+  }
+}
+.nm-open canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.nm-open[data-live] canvas {
+  opacity: 1;
+}
+.nm-open-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(0deg, rgb(20 14 10 / 0.62), rgb(20 14 10 / 0.28) 46%, transparent);
+  pointer-events: none;
+}
+.nm-open-first,
+.nm-open-second {
+  position: absolute;
+  left: var(--pad);
+  bottom: clamp(24px, 3.9vh, 48px);
+  max-width: min(32rem, calc(100% - 2 * var(--pad)));
+  display: grid;
+  gap: 16px;
+}
+.nm-open h1,
+.nm-open h2 {
+  font-size: clamp(1.7rem, 2.7vw, 2.7rem);
+  line-height: 1.06;
+}
+.nm-open p {
+  max-width: 30em;
+  color: rgb(243 237 226 / 0.88);
+}
+.nm-open .nm-row {
+  margin-top: 6px;
+}
+.nm-open .nm-btn {
+  background: var(--bone);
+  color: #17191d;
+}
+.nm-open .nm-btn-line {
+  background: rgb(23 18 14 / 0.28);
+  color: var(--bone);
+}
+.nm-open-second {
+  left: auto;
+  right: var(--pad);
+  max-width: min(33rem, calc(100% - 2 * var(--pad)));
+}
+.nm-open-second h2 {
+  font-size: clamp(1.9rem, 3.7vw, 3.7rem);
+}
+.nm-open-night {
+  display: none;
+}
+@media (max-aspect-ratio: 4/5) {
+  .nm-open {
+    height: 400vh;
+  }
+  .nm-open-word {
+    width: 90vw;
+    bottom: auto;
+    top: 41.5%;
+  }
+  .nm-open-first,
+  .nm-open-second {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .nm-open-shade {
+    height: 58%;
+    background: linear-gradient(0deg, rgb(20 14 10 / 0.86), rgb(20 14 10 / 0.5) 52%, transparent);
+  }
+  .nm-open .nm-btn {
+    flex: 1 1 auto;
+    padding: 0 18px;
+  }
+}
+/* calm: the still opening, then the night as its own picture */
+html[data-nm-calm="1"] .nm-open {
+  height: auto;
+}
+html[data-nm-calm="1"] .nm-open-pin {
+  position: relative;
+}
+html[data-nm-calm="1"] .nm-open-night {
+  display: block;
+}
+html[data-nm-calm="1"] .nm-open-night img {
+  width: 100%;
+  height: 100svh;
+  object-fit: cover;
+  object-position: 40% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-open {
+    height: auto;
+  }
+  .nm-open-pin {
+    position: relative;
+  }
+  .nm-open-word {
+    animation: none;
+  }
+  .nm-open-night {
+    display: block;
+  }
+  .nm-open-night img {
+    width: 100%;
+    height: 100svh;
+    object-fit: cover;
+    object-position: 40% 50%;
+  }
+}

@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { CollectionPage } from "@/components/showcase/nomad/Collections";
+import { Suspense } from "react";
+import Shop from "@/components/showcase/nomad/Shop";
 
-export const metadata: Metadata = { title: "Unisex", description: "The NOMAD pieces cut for everyone, from XS to XXL. A concept by Zenith Dubai." };
+export const metadata: Metadata = { title: "Unisex", description: "The NOMAD pieces cut for everyone, XS to XXL. A concept store by Zenith Dubai." };
 
 export default function Page() {
-  return <CollectionPage id="unisex" />;
+  return (
+    <Suspense>
+      <Shop
+        preset={{ title: "Unisex", line: "Cut for everyone, XS to XXL.", wearer: "unisex", picture: "campaign-road", focus: "50% 36%" }}
+      />
+    </Suspense>
+  );
 }

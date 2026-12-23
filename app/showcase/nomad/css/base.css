@@ -1,0 +1,262 @@
+/* NOMAD: one day of light. The ground of a page is a sky: haze by day, dusk blue by night; the only colour is the sun. */
+.nm {
+  --sun: #f0b368;
+  --sun-deep: #c9762f;
+  --bone: #f3ede2;
+  --night: #111824;
+  --ground: #e4e5e1;
+  --raise: #f0f0ec;
+  --sunk: #d6d8d4;
+  --ink: #17191d;
+  --soft: #4b4f56;
+  --line: rgb(23 25 29 / 0.16);
+  --pad: clamp(20px, 4.2vw, 72px);
+  --bar: 72px;
+  --face: var(--nm-face), "Helvetica Neue", Arial, sans-serif;
+  --go: cubic-bezier(0.2, 0.75, 0.15, 1);
+  position: relative;
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--face);
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.7s, color 0.7s;
+}
+html[data-nm-light="night"] .nm {
+  --ground: #111824;
+  --raise: #1a2331;
+  --sunk: #0b1019;
+  --ink: #f0eadf;
+  --soft: #b4b8be;
+  --line: rgb(240 234 223 / 0.17);
+  color-scheme: dark;
+}
+:where(.nm) *,
+:where(.nm) *::before,
+:where(.nm) *::after {
+  box-sizing: border-box;
+}
+:where(.nm) h1,
+:where(.nm) h2,
+:where(.nm) h3,
+:where(.nm) p,
+:where(.nm) ul,
+:where(.nm) ol,
+:where(.nm) dl,
+:where(.nm) dd,
+:where(.nm) figure,
+:where(.nm) fieldset {
+  margin: 0;
+  padding: 0;
+}
+:where(.nm) ul,
+:where(.nm) ol {
+  list-style: none;
+}
+:where(.nm) fieldset {
+  border: 0;
+  min-width: 0;
+}
+:where(.nm) img,
+:where(.nm) canvas,
+:where(.nm) svg {
+  display: block;
+}
+:where(.nm) img {
+  max-width: 100%;
+  height: auto;
+}
+:where(.nm) a {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.nm) button,
+:where(.nm) input,
+:where(.nm) select,
+:where(.nm) textarea {
+  font: inherit;
+  color: inherit;
+}
+:where(.nm) button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.nm :focus-visible {
+  outline: 2px solid var(--sun-deep);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+:where(.nm) h1,
+:where(.nm) h2,
+:where(.nm) h3 {
+  font-weight: 500;
+  font-stretch: 118%;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+:where(.nm) p {
+  text-wrap: pretty;
+}
+.nm ::selection {
+  background: var(--sun);
+  color: #17191d;
+}
+.nm-big {
+  font-size: clamp(2.3rem, 5.6vw, 5.6rem);
+}
+.nm-mid {
+  font-size: clamp(1.7rem, 3.1vw, 3rem);
+}
+.nm-small {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.nm-lead {
+  font-size: clamp(1.0625rem, 1.35vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 34em;
+}
+.nm-num {
+  font-variant-numeric: tabular-nums;
+}
+.nm-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.nm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.nm a.nm-link,
+.nm button.nm-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+.nm .nm-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* buttons: a plain slab; the light passes over it once when you point at it */
+.nm-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 560;
+  font-stretch: 106%;
+  font-size: 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background-color 0.3s, color 0.3s, opacity 0.3s;
+}
+.nm-btn::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -30%;
+  width: 26%;
+  transform: translateX(-160%) rotate(14deg);
+  background: linear-gradient(90deg, transparent, rgb(255 214 150 / 0.55), transparent);
+  pointer-events: none;
+}
+.nm-btn:hover::after {
+  transform: translateX(760%) rotate(14deg);
+  transition: transform 0.9s var(--go);
+}
+.nm-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.nm-btn-line {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.nm-btn-sun {
+  background: var(--sun);
+  color: #17191d;
+}
+.nm-btn-full {
+  width: 100%;
+}
+.nm-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: background-color 0.25s;
+}
+.nm-icon-btn:hover {
+  background: rgb(127 127 127 / 0.18);
+}
+
+/* the marks */
+.nm-word {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.nm-word-glow {
+  fill: var(--sun);
+  opacity: 0.55;
+  filter: blur(14px);
+}
+.nm-word-streak {
+  fill: #ffdca4;
+  opacity: 0.9;
+}
+.nm-word-disc {
+  fill: #120d0a;
+}
+.nm-camel {
+  display: inline-block;
+  aspect-ratio: 480 / 382;
+  background: currentColor;
+  -webkit-mask: url(/showcase/nomad/brand/nomad-camel-mask.webp) center / contain no-repeat;
+  mask: url(/showcase/nomad/brand/nomad-camel-mask.webp) center / contain no-repeat;
+}
+.nm-signature {
+  display: grid;
+  justify-items: center;
+  row-gap: 13%;
+}
+.nm-signature .nm-camel {
+  width: 66%;
+}
+
+/* a page's own opening line */
+.nm-head {
+  padding: calc(var(--bar) + clamp(36px, 7vw, 104px)) var(--pad) clamp(28px, 4vw, 56px);
+  display: grid;
+  gap: 18px;
+}
+.nm-sec {
+  padding: clamp(56px, 9vw, 150px) var(--pad);
+}
+
+@media (max-width: 760px) {
+  .nm {
+    --bar: 60px;
+    font-size: 1rem;
+  }
+}

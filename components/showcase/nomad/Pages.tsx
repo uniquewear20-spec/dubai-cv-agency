@@ -1,337 +1,317 @@
 "use client";
 
-// NOMAD's other pages: lookbook, craft and heritage, about, wishlist, account, help, contact, checkout and
-// the order confirmation. The store works in the browser only: no account, payment or order leaves it.
-
+// The mark, about, saved pieces, account, help, contact and the demo checkout.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { DELIVERY, DESIGN_LANGUAGE, FAQ, FREE_SHIPPING, PHOTO, PRODUCTS, SIZE_GUIDE, SPEC_NOTE, aed, bySlug } from "@/lib/showcase/nomad";
+import { useState, type ReactNode } from "react";
 import { EnquiryForm } from "../kit/EnquiryForm";
-import { useReveal } from "../kit/hooks";
-import { Img } from "../kit/Img";
-import { Camel, LogoVertical } from "./Brand";
-import { BASE, BagLines, ProductCard } from "./Chrome";
-import { NomadRunway } from "./Runway";
-import { ShopTheLook } from "./ShopTheLook";
+import { DELIVERY, FAQ, FREE_SHIPPING, ONE, PIECES, aed, bySlug } from "@/lib/showcase/nomad/pieces";
+import { Camel, Signature, Word } from "./brand";
+import { BagLines, Card } from "./Chrome";
+import Mark from "./Mark";
+import { ShoeTable, SizeTable } from "./Product";
 import { useNomad } from "./store";
+import { BASE, Pic } from "./ui";
 
-function PageHead({ label, title, lead }: { label: string; title: React.ReactNode; lead?: string }) {
+function Head({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header className="du-page-head">
-      <p className="du-label">{label}</p>
-      <h1 className="du-h2">{title}</h1>
-      {lead && <p className="du-lead">{lead}</p>}
+    <header className="nm-head">
+      <h1 className="nm-big">{title}</h1>
+      {children && <div className="nm-lead">{children}</div>}
     </header>
   );
 }
 
-/* ───────── lookbook: the caravan ───────── */
+/* ------------------------------------------------------------------ the mark */
 
-export function Lookbook() {
+const PLACES = [
+  { view: "ridge-hoodie-mark", title: "Over the heart", text: "On the wearer’s left chest, about nine centimetres wide, whatever the size of the piece. On the Erg hoodie, whose left chest is a pocket, it moves to the right.", slug: "ridge-hoodie" },
+  { view: "wadi-cargo-mark", title: "On the flap of a pocket", text: "Trousers carry the camel alone, without the name, on the right thigh pocket.", slug: "wadi-cargo" },
+  { view: "sirocco-shell-back", title: "Under the collar", text: "A second, smaller camel at the back of the neck, for whoever walks behind you.", slug: "sirocco-shell" },
+  { view: "haboob-windbreaker-back", title: "Across the shoulders", text: "Once, on the lightest shell: NOMAD on the black yoke, where the wind hits it.", slug: "haboob-windbreaker" },
+  { view: "medina-court-heel", title: "At the heel", text: "Shoes are marked low and at the back, in thread on suede.", slug: "medina-court" },
+  { view: "liwa-duffel-strap", title: "On the strap", text: "Bags carry it in brass foil on the leather, small enough to be missed.", slug: "liwa-duffel" },
+];
+
+export function Craft() {
   return (
     <>
-      <NomadRunway />
-      <ShopTheLook />
-      <section className="du-sec du-look-grid" aria-label="Campaign">
-        <figure className="du-look-a">
-          <Img src={PHOTO.wornShellEditorial} alt="The ambassador in the Sirocco Shell, the Rib Beanie and the pack, in a pale haze" sizes="(min-width: 900px) 66vw, 100vw" widths={[960, 1440, 1600]} />
-        </figure>
-        <figure className="du-look-b">
-          <Img src={PHOTO.lookNight} alt="The NOMAD box: the camel and wordmark on the lid, and a card that reads More than clothing, it\u2019s a mindset" sizes="(min-width: 900px) 33vw, 100vw" widths={[800, 1200]} />
-          <figcaption>The box it arrives in.</figcaption>
-        </figure>
+      <Mark page />
+      <section className="nm-sec nm-official">
+        <div>
+          <h2 className="nm-mid">The camel and the name</h2>
+          <p>A camel walking on the line of a dune, and five letters with the sun in the second one. Together they are the signature. Apart, the camel does the quiet work.</p>
+          <p className="nm-small">The drawing and the lettering are used exactly as they were drawn, at every size.</p>
+        </div>
+        <Signature />
+        <div className="nm-official-one">
+          <Camel title="The camel on its own" />
+          <Word title="The name on its own" sun />
+        </div>
+      </section>
+      <section className="nm-sec nm-places">
+        <h2 className="nm-mid">Where it goes</h2>
+        <ul>
+          {PLACES.map((x) => (
+            <li key={x.view}>
+              <Link href={`${BASE}/product/${x.slug}/`}>
+                <Pic view={x.view} sizes="(max-width: 760px) 100vw, 32vw" />
+              </Link>
+              <h3>{x.title}</h3>
+              <p>{x.text}</p>
+              <Link href={`${BASE}/product/${x.slug}/`} className="nm-link">
+                {bySlug(x.slug)!.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="nm-sec nm-stuff">
+        <h2 className="nm-mid">Six materials, five colours</h2>
+        <table className="nm-table">
+          <thead>
+            <tr>
+              <th scope="col">Cloth</th>
+              <th scope="col">Used for</th>
+              <th scope="col">Marked with</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ["Brushed cotton fleece, about 480 gsm", "Ridge and Liwa hoodies", "Stitching"],
+              ["Cotton jersey, piqué and twill", "Tee, polo, overshirt, trousers, caps", "Stitching"],
+              ["Matte shells and coated nylon", "Sirocco, Shamal, Haboob, Erg pack", "Heat transfer"],
+              ["Lambswool and merino", "Dune Knit, scarf, beanies", "Stitching or a woven label"],
+              ["Leather and suede", "Packs, weekender, shoes", "Brass foil or stitching"],
+              ["Dense canvas", "Duffel, crossbody", "Stitching"],
+            ].map((r) => (
+              <tr key={r[0]}>
+                <th scope="row">{r[0]}</th>
+                <td>{r[1]}</td>
+                <td>{r[2]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="nm-small">Design proposals for a concept brand: nothing has been produced or tested.</p>
       </section>
     </>
   );
 }
 
-/* ───────── craft and heritage ───────── */
-
-export function Craft() {
-  const ref = useReveal<HTMLElement>();
-  return (
-    <div className="du-craft-page">
-      <PageHead label="Craft and heritage" title={<>One camel, <em>made the same way every time</em></>} lead="The emblem was first stitched as a single patch. Every NOMAD piece now carries that same camel, traced line for line into one master file." />
-      <section className="du-sec du-emblem" ref={ref}>
-        <div className="du-emblem-art">
-          <Camel size="100%" draw className="du-emblem-camel" title="The NOMAD camel" />
-        </div>
-        <div className="du-emblem-rules">
-          <h2 className="du-label">The embroidery standard</h2>
-          <table className="du-table">
-            <tbody>
-              <tr>
-                <th scope="row">Hoodie, tee, polo, jacket</th>
-                <td>Left chest, 7 cm wide</td>
-              </tr>
-              <tr>
-                <th scope="row">Back panels</th>
-                <td>22 cm wide, 9 cm below the collar</td>
-              </tr>
-              <tr>
-                <th scope="row">Cap and pack</th>
-                <td>Front, 6 cm wide</td>
-              </tr>
-              <tr>
-                <th scope="row">Beanie</th>
-                <td>On the cuff, 8 cm with the wordmark</td>
-              </tr>
-              <tr>
-                <th scope="row">Pants</th>
-                <td>Left thigh, 5 cm</td>
-              </tr>
-              <tr>
-                <th scope="row">Thread</th>
-                <td>Cream satin stitch on black and charcoal, black on sand</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="du-sec du-language" aria-labelledby="du-lang-h">
-        <h2 id="du-lang-h" className="du-h2">
-          What every piece <em>shares</em>
-        </h2>
-        <div className="du-lang-grid">
-          {DESIGN_LANGUAGE.map((d) => (
-            <div key={d.name}>
-              <h3>{d.name}</h3>
-              <p>{d.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="du-sec du-materials" aria-labelledby="du-mat-h">
-        <h2 id="du-mat-h" className="du-h2">
-          Materials, <em>piece by piece</em>
-        </h2>
-        <div className="du-mat-list">
-          {PRODUCTS.map((p) => (
-            <details key={p.slug}>
-              <summary>
-                <span>{p.name}</span>
-                <em>{p.spec[0]?.items[0]}</em>
-              </summary>
-              {p.spec.map((g) => (
-                <div key={g.title} className="du-spec-group">
-                  <h3>{g.title}</h3>
-                  <ul>
-                    {g.items.map((it) => (
-                      <li key={it}>{it}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </details>
-          ))}
-        </div>
-        <p className="du-small du-spec-note">{SPEC_NOTE}</p>
-      </section>
-    </div>
-  );
-}
-
-/* ───────── about ───────── */
+/* ------------------------------------------------------------------ about */
 
 export function About() {
   return (
-    <div className="du-about">
-      <PageHead label="About" title={<>More than clothing. <em>It’s a mindset.</em></>} />
-      <section className="du-sec du-about-body">
-        <div className="du-about-copy">
-          <p className="du-serif du-about-big">NOMAD makes clothes for people who would rather be outside, a long way from where they started.</p>
-          <p className="du-lead">The label takes its name and its emblem from the desert: the camel that crosses it, patient and built for distance, and the ground line it walks along. Each piece is heavyweight, finished properly and cut to move, in the browns of the dunes at the end of the day.</p>
-          <p className="du-lead">Performance, luxury and heritage are not a slogan here; they are the three checks every piece has to pass.</p>
+    <>
+      <header className="nm-about-top">
+        <Pic view="desert-slope" sizes="100vw" eager style={{ objectPosition: "50% 70%" }} />
+        <h1 className="nm-big">The desert has five climates, and they all happen today</h1>
+      </header>
+      <section className="nm-sec nm-about">
+        <p className="nm-mid">Before sunrise you can see your breath. By noon the sand is too hot to sit on. At four the wind gets up, at six the colour goes, and by nine you want wool.</p>
+        <div>
+          <p>NOMAD starts from that day instead of a season. The range is twenty-six pieces and no more, sorted by the hour you would reach for them. A piece earns its place by working with the one before it and the one after.</p>
+          <p>The colours are the ones already out there: sand, bone, olive, umber, charcoal and black. The mark is small, because the people who should know it will.</p>
+          <p>Nothing is made to be new for long. When a piece can be better, it is changed; when it cannot, it stays.</p>
         </div>
-        <LogoVertical width="min(320px, 70vw)" className="du-about-logo" />
       </section>
-      <section className="du-sec du-concept-note" aria-labelledby="du-cn-h">
-        <h2 id="du-cn-h" className="du-label">About this website</h2>
-        <p>NOMAD is a fictional brand. This is a concept website designed and built by Zenith Dubai to show what a premium fashion store can do: a scroll-driven WebGL film, a working bag, wishlist, search, filters and checkout flow, and pages for every part of the brand.</p>
-        <p>The camel is traced from the client’s own embroidered patch; products, prices, stock and specifications are invented, and the photographs are AI-generated. No orders, payments or accounts are processed.</p>
-        <Link href="/showcase/" className="du-cta">
-          <span>See all Zenith Dubai concepts</span>
-          <i aria-hidden />
+      <section className="nm-about-pair" aria-label="From the campaign">
+        <Pic view="desert-camel" sizes="(max-width: 760px) 100vw, 60vw" />
+        <Pic view="desert-her" sizes="(max-width: 760px) 100vw, 40vw" />
+      </section>
+      <section className="nm-sec nm-about-note" id="concept">
+        <h2 className="nm-mid">About this website</h2>
+        <p>NOMAD is a fictional brand. This is a concept website designed and built by Zenith Dubai to show what a fashion store can be: an opening that plays a whole day as you scroll, a range you walk through by the hour, cloth you can light yourself, and a complete shop behind it with search, filters, saved pieces, a bag and a checkout.</p>
+        <p>The products, prices, stock and specifications are invented and the photographs are AI-generated. No order, payment or account is processed.</p>
+        <Link href="/websites/" className="nm-btn">
+          See the other concept websites
         </Link>
       </section>
-    </div>
+    </>
   );
 }
 
-/* ───────── wishlist ───────── */
+/* ------------------------------------------------------------------ saved */
 
-export function Wishlist() {
-  const { wish } = useNomad();
-  const items = PRODUCTS.filter((p) => wish.includes(p.slug));
+export function Saved() {
+  const { saved } = useNomad();
+  const list = PIECES.filter((p) => saved.includes(p.slug));
   return (
-    <div className="du-sec">
-      <PageHead label="Wishlist" title={items.length ? <>Saved for <em>later</em></> : <>Nothing saved <em>yet</em></>} lead={items.length ? `${items.length} ${items.length === 1 ? "piece" : "pieces"}, kept in this browser.` : "Tap the heart on any piece to keep it here."} />
-      {items.length ? (
-        <div className="du-grid-4">
-          {items.map((p) => (
-            <ProductCard key={p.slug} p={p} />
-          ))}
-        </div>
-      ) : (
-        <Link href={`${BASE}/shop`} className="du-btn">
-          Shop the collection
-        </Link>
-      )}
-    </div>
+    <>
+      <Head title={list.length ? "Saved" : "Nothing saved yet"}>{list.length ? `${list.length} ${list.length === 1 ? "piece" : "pieces"}, kept in this browser.` : "Tap the heart on a piece and it waits for you here."}</Head>
+      <div className="nm-shop-flat">
+        {list.length ? (
+          <ul className="nm-grid">
+            {list.map((p) => (
+              <li key={p.slug}>
+                <Card p={p} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Link href={`${BASE}/shop/`} className="nm-btn">
+            Shop the range
+          </Link>
+        )}
+      </div>
+    </>
   );
 }
 
-/* ───────── account (demo) ───────── */
+/* ------------------------------------------------------------------ account (demonstration) */
 
 export function Account() {
-  const { orders, wish } = useNomad();
-  const [note, setNote] = useState(false);
+  const { orders, saved } = useNomad();
+  const [told, setTold] = useState(false);
   return (
-    <div className="du-sec du-account">
-      <PageHead label="Account" title={<>Your <em>NOMAD</em></>} lead="Accounts are not connected in this concept. Your bag, wishlist and demo orders are kept in this browser." />
-      <div className="du-account-grid">
+    <>
+      <Head title="Your NOMAD">Accounts are not connected in this concept. Your bag, saved pieces and demo orders are kept in this browser only.</Head>
+      <div className="nm-two">
         <form
-          className="du-form du-signin"
+          className="nm-form"
           onSubmit={(e) => {
             e.preventDefault();
-            setNote(true);
+            setTold(true);
           }}
         >
-          <h2 className="du-label">Sign in</h2>
+          <h2>Sign in</h2>
           <label>
             <span>Email</span>
-            <input type="email" autoComplete="email" required />
+            <input type="email" autoComplete="off" required />
           </label>
           <label>
             <span>Password</span>
-            <input type="password" autoComplete="current-password" required />
+            <input type="password" autoComplete="off" required />
           </label>
-          <button type="submit" className="du-btn">
+          <p className="nm-small">A demonstration: please don’t use a real password.</p>
+          <button type="submit" className="nm-btn">
             Sign in
           </button>
-          {note && (
-            <p className="du-sent" role="status">
-              Sign-in isn’t connected in this concept, so nothing was checked or stored.
+          {told && (
+            <p role="status" className="nm-told">
+              Sign-in isn’t connected in this concept. Nothing was checked, sent or stored.
             </p>
           )}
         </form>
-        <div className="du-orders">
-          <h2 className="du-label">Demo orders</h2>
+        <section aria-labelledby="nm-orders">
+          <h2 id="nm-orders">Demo orders</h2>
           {orders.length ? (
-            <ul>
+            <ul className="nm-orders">
               {orders.map((o) => (
                 <li key={o.id}>
-                  <strong>{o.id}</strong>
-                  <span>{new Date(o.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
-                  <span>
+                  <Link href={`${BASE}/checkout/confirmation/?order=${o.id}`} className="nm-link nm-num">
+                    {o.id}
+                  </Link>
+                  <span>{new Date(o.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
+                  <span className="nm-num">
                     {o.lines.reduce((a, l) => a + l.qty, 0)} items, {aed(o.total)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="du-small">No demo orders yet.</p>
+            <p className="nm-small">None yet. The checkout will make one.</p>
           )}
-          <p className="du-small">
-            {wish.length} saved in your <Link href={`${BASE}/wishlist`}>wishlist</Link>.
+          <p>
+            <Link href={`${BASE}/wishlist/`} className="nm-link">
+              Saved pieces ({saved.length})
+            </Link>
           </p>
-        </div>
+        </section>
       </div>
-    </div>
+    </>
   );
 }
 
-/* ───────── help ───────── */
+/* ------------------------------------------------------------------ help */
 
 export function Help() {
+  const [inch, setInch] = useState(false);
   return (
-    <div className="du-sec du-help">
-      <PageHead label="Help" title={<>Delivery, returns <em>and sizing</em></>} />
-      <section id="delivery" className="du-help-block">
-        <h2 className="du-label">Delivery</h2>
-        <table className="du-table">
-          <tbody>
-            {DELIVERY.map((d) => (
-              <tr key={d.id}>
-                <th scope="row">{d.name}</th>
-                <td>{d.note}</td>
-                <td>{d.price ? aed(d.price) : "Free"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="du-small">GCC delivery would be free over {aed(FREE_SHIPPING)}. Returns within 30 days, unworn with tags, collected free in the UAE.</p>
-      </section>
-      <section id="sizes" className="du-help-block">
-        <h2 className="du-label">Size guide, in centimetres</h2>
-        <table className="du-table">
-          <thead>
-            <tr>
-              <th scope="col">Size</th>
-              <th scope="col">Chest</th>
-              <th scope="col">Length</th>
-              <th scope="col">Sleeve</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SIZE_GUIDE.map((r) => (
-              <tr key={r.size}>
-                <th scope="row">{r.size}</th>
-                <td>{r.chest}</td>
-                <td>{r.length}</td>
-                <td>{r.sleeve}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <section id="faq" className="du-help-block du-faq">
-        <h2 className="du-label">Questions</h2>
-        {FAQ.map((f) => (
-          <details key={f.q}>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </section>
-    </div>
+    <>
+      <Head title="Delivery, sizes, questions" />
+      <div className="nm-help">
+        <section id="delivery">
+          <h2 className="nm-mid">Delivery and returns</h2>
+          <table className="nm-table">
+            <tbody>
+              {DELIVERY.map((d) => (
+                <tr key={d.id}>
+                  <th scope="row">{d.name}</th>
+                  <td>{d.note}</td>
+                  <td className="nm-num">{d.price ? aed(d.price) : "Free"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>GCC delivery would be free over {aed(FREE_SHIPPING)}. Returns within 30 days, unworn and with the tags, collected free in the UAE.</p>
+          <p className="nm-small">These are the terms of a concept store. Nothing is sold or sent.</p>
+        </section>
+        <section id="sizes">
+          <h2 className="nm-mid">Sizes</h2>
+          <div className="nm-picks" role="group" aria-label="Units">
+            <button type="button" className="nm-pick" aria-pressed={!inch} onClick={() => setInch(false)}>
+              Centimetres
+            </button>
+            <button type="button" className="nm-pick" aria-pressed={inch} onClick={() => setInch(true)}>
+              Inches
+            </button>
+          </div>
+          <h3>Clothing, measured on the garment</h3>
+          <SizeTable inch={inch} />
+          <h3>Footwear</h3>
+          <ShoeTable inch={inch} />
+        </section>
+        <section id="faq">
+          <h2 className="nm-mid">Questions</h2>
+          {FAQ.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+          <Link href={`${BASE}/contact/`} className="nm-btn nm-btn-line">
+            Ask something else
+          </Link>
+        </section>
+      </div>
+    </>
   );
 }
 
-/* ───────── contact ───────── */
+/* ------------------------------------------------------------------ contact */
 
 export function Contact() {
   return (
-    <div className="du-sec du-contact">
-      <PageHead label="Contact" title={<>Write to <em>us</em></>} lead="Orders, sizing, press or wholesale. Messages from this concept reach Zenith Dubai, who designed it; NOMAD itself is fictional." />
-      <EnquiryForm
-        site="nomad"
-        lang="en"
-        prefix="du"
-        interestOptions={["An order", "Sizing and fit", "Press", "Wholesale", "This website"]}
-        labels={{
-          name: "Your name",
-          email: "Email",
-          interest: "About",
-          message: "Message",
-          send: "Send message",
-          sending: "Sending",
-          sent: "Thank you. Your message reached Zenith Dubai, who built this concept; you’ll hear back by email.",
-          errs: { missing: "Please fill in your name, email and message.", email: "Please check the email address.", rate: "Too many messages from this connection. Please try again later.", invalid: "Something in the form isn’t valid.", unavailable: "Messages can’t be sent right now. Please try again later." },
-        }}
-      />
-    </div>
+    <>
+      <Head title="Write to us">NOMAD is fictional; messages from this page reach Zenith Dubai, who designed it.</Head>
+      <div className="nm-two">
+        <EnquiryForm
+          site="nomad"
+          lang="en"
+          prefix="nm"
+          interestOptions={["This website", "A website like this", "Sizing and fit", "Press"]}
+          labels={{
+            name: "Your name",
+            email: "Email",
+            interest: "About",
+            message: "Message",
+            send: "Send message",
+            sending: "Sending",
+            sent: "Thank you. Your message reached Zenith Dubai, who built this concept. You will hear back by email.",
+            errs: { missing: "Please fill in your name, email and message.", email: "Please check the email address.", rate: "Too many messages from this connection. Please try again later.", invalid: "Something in the form isn’t valid.", unavailable: "Messages can’t be sent right now. Please try again later." },
+          }}
+        />
+        <Pic view="desert-camel" sizes="(max-width: 1020px) 100vw, 45vw" className="nm-two-pic" />
+      </div>
+    </>
   );
 }
 
-/* ───────── checkout (demo) ───────── */
+/* ------------------------------------------------------------------ checkout (demonstration) */
 
-/** A short demo order number: base-36 time, so two orders never share one. */
-function orderId() {
-  return "DN-" + Date.now().toString(36).slice(-6).toUpperCase();
-}
-
+const orderId = () => `NM-${Date.now().toString(36).slice(-6).toUpperCase()}`;
 const PAY = [
   { id: "card", name: "Card", note: "Visa, Mastercard, Amex" },
   { id: "wallet", name: "Apple Pay or Google Pay", note: "On supported devices" },
@@ -345,59 +325,43 @@ export function Checkout() {
   const [pay, setPay] = useState("card");
   const [busy, setBusy] = useState(false);
   const d = DELIVERY.find((x) => x.id === del)!;
-  const deliveryPrice = d.id === "gcc" && subtotal >= FREE_SHIPPING ? 0 : d.price;
-  const total = subtotal + deliveryPrice;
-
-  if (!lines.length)
+  const free = d.id === "gcc" && subtotal >= FREE_SHIPPING;
+  const fee = free ? 0 : d.price;
+  if (!lines.length && !busy)
     return (
-      <div className="du-sec du-checkout-empty">
-        <PageHead label="Checkout" title={<>Your bag is <em>empty</em></>} />
-        <Link href={`${BASE}/shop`} className="du-btn">
-          Shop the collection
-        </Link>
-      </div>
+      <>
+        <Head title="Your bag is empty">There is nothing to check out yet.</Head>
+        <div className="nm-shop-flat">
+          <Link href={`${BASE}/shop/`} className="nm-btn">
+            Shop the range
+          </Link>
+        </div>
+      </>
     );
-
   return (
-    <div className="du-sec du-checkout">
-      <PageHead label="Checkout" title={<>Almost <em>there</em></>} />
-      <p className="du-demo-note" role="note">
-        Demo checkout. No payment is taken, no card details are asked for, and no order is sent anywhere. The order is saved in this browser only.
-      </p>
+    <>
+      <Head title="Demo checkout">
+        <p role="note">No payment is taken, no card details are asked for and no order is sent anywhere. What you type stays in this browser.</p>
+      </Head>
       <form
-        className="du-checkout-grid"
+        className="nm-two nm-checkout"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
           setBusy(true);
           const id = orderId();
-          saveOrder({
-            id,
-            at: new Date().toISOString(),
-            lines: lines.map((l) => {
-              const p = bySlug(l.slug)!;
-              return { ...l, name: p.name, price: p.price, colourName: p.colours.find((c) => c.id === l.colour)?.name ?? l.colour };
-            }),
-            delivery: d.name,
-            deliveryPrice,
-            total,
-            name: String(f.get("name") || ""),
-            city: String(f.get("city") || ""),
-          });
+          saveOrder({ id, at: new Date().toISOString(), lines: lines.map((l) => ({ ...l, name: bySlug(l.slug)!.name, price: bySlug(l.slug)!.price, colourName: bySlug(l.slug)!.colour.name })), delivery: d.name, deliveryPrice: fee, total: subtotal + fee, name: String(f.get("name") || ""), city: String(f.get("city") || "") });
           clear();
-          router.push(`${BASE}/checkout/confirmation?order=${id}`);
+          router.push(`${BASE}/checkout/confirmation/?order=${id}`);
         }}
       >
-        <div className="du-form">
+        <div className="nm-form">
           <fieldset>
-            <legend className="du-label">Contact</legend>
+            <legend>Where it would go</legend>
             <label>
               <span>Email</span>
               <input name="email" type="email" autoComplete="email" required />
             </label>
-          </fieldset>
-          <fieldset>
-            <legend className="du-label">Delivery address</legend>
             <label>
               <span>Full name</span>
               <input name="name" autoComplete="name" required />
@@ -406,7 +370,7 @@ export function Checkout() {
               <span>Address</span>
               <input name="address" autoComplete="street-address" required />
             </label>
-            <div className="du-form-row">
+            <div className="nm-form-row">
               <label>
                 <span>City</span>
                 <input name="city" autoComplete="address-level2" required />
@@ -426,100 +390,103 @@ export function Checkout() {
             </label>
           </fieldset>
           <fieldset>
-            <legend className="du-label">Delivery</legend>
-            <div className="du-tiles">
-              {DELIVERY.map((x) => (
-                <label key={x.id} className="du-tile">
-                  <input type="radio" name="delivery" value={x.id} checked={del === x.id} onChange={() => setDel(x.id)} />
-                  <span>
-                    <strong>{x.name}</strong>
-                    <em>{x.note}</em>
-                  </span>
-                  <b>{(x.id === "gcc" && subtotal >= FREE_SHIPPING) || !x.price ? "Free" : aed(x.price)}</b>
-                </label>
-              ))}
-            </div>
+            <legend>Delivery</legend>
+            {DELIVERY.map((x) => (
+              <label key={x.id} className="nm-choice">
+                <input type="radio" name="delivery" value={x.id} checked={del === x.id} onChange={() => setDel(x.id)} />
+                <span>
+                  <b>{x.name}</b>
+                  {x.note}
+                </span>
+                <span className="nm-num">{!x.price || (x.id === "gcc" && subtotal >= FREE_SHIPPING) ? "Free" : aed(x.price)}</span>
+              </label>
+            ))}
           </fieldset>
           <fieldset>
-            <legend className="du-label">Payment</legend>
-            <div className="du-tiles">
-              {PAY.map((x) => (
-                <label key={x.id} className="du-tile">
-                  <input type="radio" name="pay" value={x.id} checked={pay === x.id} onChange={() => setPay(x.id)} />
-                  <span>
-                    <strong>{x.name}</strong>
-                    <em>{x.note}</em>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <p className="du-small">A live store would hand payment to a payment provider here. This concept is not connected to one.</p>
+            <legend>Payment</legend>
+            {PAY.map((x) => (
+              <label key={x.id} className="nm-choice">
+                <input type="radio" name="pay" value={x.id} checked={pay === x.id} onChange={() => setPay(x.id)} />
+                <span>
+                  <b>{x.name}</b>
+                  {x.note}
+                </span>
+              </label>
+            ))}
+            <p className="nm-small">A live store would hand over to a payment provider here. This concept is not connected to one.</p>
           </fieldset>
         </div>
-        <aside className="du-summary" aria-label="Order summary">
-          <h2 className="du-label">Your order</h2>
-          <BagLines />
+        <aside className="nm-sum" aria-label="Order summary">
+          <h2>Your order</h2>
+          <BagLines still />
           <dl>
             <div>
               <dt>Subtotal</dt>
-              <dd>{aed(subtotal)}</dd>
+              <dd className="nm-num">{aed(subtotal)}</dd>
             </div>
             <div>
               <dt>Delivery</dt>
-              <dd>{deliveryPrice ? aed(deliveryPrice) : "Free"}</dd>
+              <dd className="nm-num">{fee ? aed(fee) : "Free"}</dd>
             </div>
-            <div className="du-total">
+            <div>
               <dt>Total, VAT included</dt>
-              <dd>{aed(total)}</dd>
+              <dd className="nm-num">{aed(subtotal + fee)}</dd>
             </div>
           </dl>
-          <button type="submit" className="du-btn du-btn-full" disabled={busy}>
+          <button type="submit" className="nm-btn nm-btn-full" disabled={busy}>
             Place demo order
           </button>
         </aside>
       </form>
-    </div>
+    </>
   );
 }
 
 export function Confirmation() {
-  const q = useSearchParams();
+  const id = useSearchParams().get("order");
   const { orders } = useNomad();
-  const o = orders.find((x) => x.id === q.get("order"));
+  const o = orders.find((x) => x.id === id);
   return (
-    <div className="du-sec du-confirm">
-      <Camel size={110} draw className="du-confirm-camel" />
-      <PageHead label="Demo order" title={o ? <>Thank you{o.name ? `, ${o.name.split(" ")[0]}` : ""}. <em>{o.id}</em></> : <>Order <em>not found</em></>} lead={o ? "This order exists only in your browser. Nothing was charged and nothing will be delivered: NOMAD is a concept store." : "Demo orders are kept in the browser they were placed in."} />
-      {o && (
-        <div className="du-confirm-box">
-          <ul>
+    <>
+      <Head title={o ? `Thank you${o.name ? `, ${o.name.split(" ")[0]}` : ""}` : "No order here"}>
+        {o ? (
+          <>
+            Demo order <b className="nm-num">{o.id}</b> is saved in this browser only. Nothing was charged and nothing will be delivered: NOMAD is a concept store.
+          </>
+        ) : (
+          "Demo orders are kept in the browser they were placed in."
+        )}
+      </Head>
+      <div className="nm-shop-flat nm-confirm">
+        {o && (
+          <dl className="nm-sum">
             {o.lines.map((l) => (
-              <li key={l.key}>
-                <span>
+              <div key={l.key}>
+                <dt>
                   {l.qty} × {l.name}
-                  <em>
+                  <span className="nm-small">
                     {l.colourName}
-                    {l.size !== "One size" ? `, ${l.size}` : ""}
-                  </em>
-                  {l.note && <span className="du-line-note">{l.note}</span>}
-                </span>
-                <span>{aed(l.price * l.qty)}</span>
-              </li>
+                    {l.size === ONE ? "" : `, ${l.size}`}
+                  </span>
+                </dt>
+                <dd className="nm-num">{aed(l.price * l.qty)}</dd>
+              </div>
             ))}
-          </ul>
-          <p>
-            <span>{o.delivery}</span>
-            <span>{o.deliveryPrice ? aed(o.deliveryPrice) : "Free"}</span>
-          </p>
-          <p className="du-total">
-            <span>Total</span>
-            <span>{aed(o.total)}</span>
-          </p>
-        </div>
-      )}
-      <Link href={`${BASE}/shop`} className="du-btn">
-        Back to the shop
-      </Link>
-    </div>
+            <div>
+              <dt>{o.delivery}</dt>
+              <dd className="nm-num">{o.deliveryPrice ? aed(o.deliveryPrice) : "Free"}</dd>
+            </div>
+            <div>
+              <dt>Total</dt>
+              <dd className="nm-num">{aed(o.total)}</dd>
+            </div>
+          </dl>
+        )}
+        <Link href={`${BASE}/shop/`} className="nm-btn">
+          Back to the shop
+        </Link>
+      </div>
+    </>
   );
 }
+

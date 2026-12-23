@@ -1,4 +1,4 @@
-// Every NOMAD page enters with the same short curtain: a horizon line sweeps across and the page rises.
+// Kept so every page mounts afresh; the way in is drawn by the frame (Iris in Chrome.tsx).
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="du-page">{children}</div>;
+  return <>{children}</>;
 }

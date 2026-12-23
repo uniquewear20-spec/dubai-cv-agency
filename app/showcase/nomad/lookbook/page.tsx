@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Lookbook } from "@/components/showcase/nomad/Pages";
+import Walk from "@/components/showcase/nomad/Walk";
 
-export const metadata: Metadata = { title: "Lookbook", description: "Six NOMAD looks walking a dune ridge like a caravan, with every piece they wear. A concept by Zenith Dubai." };
+export const metadata: Metadata = { title: "Uniforms and campaign", description: "Six NOMAD uniforms, head to foot, and the campaign from the road at dawn to the fire. A concept by Zenith Dubai." };
 
 export default function Page() {
-  return <Lookbook />;
+  return <Walk />;
 }

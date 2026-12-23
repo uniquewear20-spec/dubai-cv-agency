@@ -20,12 +20,12 @@ export const CATEGORIES: { id: Category; name: string; line: string }[] = [
 ];
 
 /** The hours of the day, with the sky each one is shown against: top, middle and horizon. */
-export const HOURS: { id: HourId; name: string; clock: string; line: string; sky: [string, string, string] }[] = [
-  { id: "first-light", name: "First light", clock: "05:40", line: "Cool air, long shadows. Layers that come off as the sun climbs.", sky: ["#7e90a4", "#c9b9ad", "#efcfa9"] },
-  { id: "noon", name: "Noon", clock: "12:20", line: "Shade and air. The lightest pieces and a cap with a neck flap.", sky: ["#a9bccb", "#d9dfe0", "#efe7d9"] },
-  { id: "afternoon", name: "Late afternoon", clock: "16:30", line: "Heat leaving the sand. Twill, cargo and a bag for the road.", sky: ["#a8b0b3", "#dcc7a8", "#dba770"] },
-  { id: "dusk", name: "Dusk", clock: "18:10", line: "The hour the temperature drops. Fleece and wool.", sky: ["#6d7f98", "#b99a91", "#e39a63"] },
-  { id: "night", name: "Night", clock: "21:30", line: "Wind and cold. Shells, insulation, a scarf that wraps twice.", sky: ["#3c536e", "#6f879f", "#a9b8c4"] },
+export const HOURS: { id: HourId; name: string; clock: string; line: string; sky: [string, string, string]; /** the piece shown large in the shop */ lead: string }[] = [
+  { id: "first-light", name: "First light", clock: "05:40", line: "Cool air, long shadows. Layers that come off as the sun climbs.", sky: ["#7e90a4", "#c9b9ad", "#efcfa9"], lead: "haboob-windbreaker" },
+  { id: "noon", name: "Noon", clock: "12:20", line: "Shade and air. The lightest pieces and a cap with a neck flap.", sky: ["#a9bccb", "#d9dfe0", "#efe7d9"], lead: "oasis-polo" },
+  { id: "afternoon", name: "Late afternoon", clock: "16:30", line: "Heat leaving the sand. Twill, cargo and a bag for the road.", sky: ["#a8b0b3", "#dcc7a8", "#dba770"], lead: "wadi-cargo" },
+  { id: "dusk", name: "Dusk", clock: "18:10", line: "The hour the temperature drops. Fleece and wool.", sky: ["#6d7f98", "#b99a91", "#e39a63"], lead: "ridge-hoodie" },
+  { id: "night", name: "Night", clock: "21:30", line: "Wind and cold. Shells, insulation, a scarf that wraps twice.", sky: ["#3c536e", "#6f879f", "#a9b8c4"], lead: "sirocco-shell" },
 ];
 
 export const COLLECTIONS: { id: CollectionId; name: string; line: string }[] = [
