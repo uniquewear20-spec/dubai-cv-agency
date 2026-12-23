@@ -1,0 +1,10 @@
+---
+import { mark, markSmall, wordmark, wordmarkSmall } from '../lib/brand';
+interface Props { type?: 'wordmark' | 'mark'; small?: boolean; label?: string; class?: string }
+const { type = 'wordmark', small = false, label, class: className } = Astro.props;
+const word = small ? wordmarkSmall : wordmark;
+const cameo = small ? markSmall : mark;
+---
+<svg viewBox={type === 'wordmark' ? word.viewBox : cameo.viewBox} class={className} fill="currentColor" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {type === 'wordmark' ? <path d={word.d} /> : <><path fill-rule="evenodd" d={cameo.o} data-o /><path d={cameo.figure} data-figure /></>}
+</svg>

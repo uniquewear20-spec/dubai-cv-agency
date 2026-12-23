@@ -1,0 +1,144 @@
+@font-face { font-family: 'Ophrys Display'; src: url('/fonts/display.woff2') format('woff2'); font-weight: 200 450; font-display: swap; }
+@font-face { font-family: 'Ophrys Display'; src: url('/fonts/display-italic.woff2') format('woff2'); font-weight: 200 450; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Ophrys Text'; src: url('/fonts/text.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
+@font-face { font-family: 'Ophrys Text'; src: url('/fonts/text-italic.woff2') format('woff2'); font-weight: 300 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Ophrys UI'; src: url('/fonts/ui.woff2') format('woff2'); font-weight: 380 620; font-display: swap; }
+
+/* The palette is taken from the orchid itself: the velvet lip, the sepal, the mirror, the pollen. */
+:root {
+  --night: #140b0e; --velvet: #26121a; --petal: #f0e4e7; --sepal: #d3abba; --mirror: #93abca; --pollen: #d6a84f;
+  --paper: var(--night); --ink: var(--petal); --tone: var(--sepal);
+  --display: 'Ophrys Display', 'Didot', 'Bodoni 72', 'Times New Roman', serif;
+  --text: 'Ophrys Text', Georgia, 'Times New Roman', serif;
+  --ui: 'Ophrys UI', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --edge: clamp(20px, 4.4vw, 76px);
+  --bar: 78px;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  color-scheme: dark;
+}
+/* Mixed from the two colours in force, so every place that changes them is listed here */
+:root, .sheet, .menu, .viewer, .world, .world-next, .path, .creed-list {
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --hair: color-mix(in srgb, var(--ink) 20%, transparent);
+  --raised: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+/* The desk: bag, checkout, forms and policies are set on a light sheet so they are easy to read and fill in. */
+:root[data-desk] { --paper: #f1ecee; --ink: #2a1115; --tone: #8d3d57; --mirror: #3f5c86; color-scheme: light; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--ui);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
+  transition: background-color .9s var(--ease), color .9s var(--ease);
+}
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+h1, h2, h3, h4 { font-weight: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+em, i { font-style: italic; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--mirror); outline-offset: 4px; border-radius: 1px; }
+::selection { background: var(--tone); color: var(--paper); }
+
+.skip { position: fixed; left: var(--edge); top: -80px; z-index: 100; padding: 12px 20px; background: var(--ink); color: var(--paper); }
+.skip:focus { top: 12px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Type */
+.d1, .d2, .d3, .d4 { font-family: var(--display); font-weight: 250; letter-spacing: -.012em; }
+.d1 { font-size: clamp(3.1rem, 9.4vw, 9.6rem); line-height: .92; }
+.d2 { font-size: clamp(2.5rem, 5.8vw, 6rem); line-height: .97; }
+.d3 { font-size: clamp(1.9rem, 3.2vw, 3.2rem); line-height: 1.06; font-weight: 280; }
+.d4 { font-size: clamp(1.35rem, 1.8vw, 1.7rem); line-height: 1.16; font-weight: 330; letter-spacing: 0; }
+.lead { font-family: var(--text); font-weight: 340; font-size: clamp(1.16rem, 1.5vw, 1.46rem); line-height: 1.5; }
+.prose { font-family: var(--text); font-weight: 380; font-size: clamp(1.06rem, 1.15vw, 1.16rem); line-height: 1.66; max-width: 62ch; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2, .prose h3 { font-family: var(--display); font-weight: 320; line-height: 1.1; margin-top: 2em; margin-bottom: .5em; }
+.prose h2 { font-size: 2rem; } .prose h3 { font-size: 1.45rem; }
+.prose a:not(.btn) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.small { font-size: .9rem; line-height: 1.5; }
+.soft { color: var(--soft); }
+
+.wrap { padding-inline: var(--edge); }
+.space { padding-block: clamp(88px, 13vw, 208px); }
+
+/* A quiet text link: the line redraws itself */
+.link { display: inline-block; padding-block: .35em; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .2em) / 100% 1px no-repeat; transition: background-size .5s var(--ease); }
+.link:hover { background-size: 0 1px; background-position: 100% calc(100% - .2em); }
+
+/* The house button is an oval, the shape of the mirror */
+.btn {
+  position: relative; isolation: isolate; display: inline-grid; place-items: center; min-height: 62px; padding: 0 3.4em; border-radius: 50%;
+  overflow: hidden; font-family: var(--ui); font-size: 1rem; font-weight: 460; line-height: 1.1; text-align: center; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); transition: color .4s var(--ease), opacity .3s;
+}
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink); clip-path: ellipse(0% 0% at 50% 50%); transition: clip-path .65s var(--ease); }
+.btn--full { color: var(--paper); }
+.btn--full::before { clip-path: ellipse(50% 50% at 50% 50%); }
+.btn--wide { width: 100%; }
+@media (hover: hover) {
+  .btn:hover { color: var(--paper); } .btn:hover::before { clip-path: ellipse(50% 50% at 50% 50%); }
+  .btn--full:hover { color: var(--ink); } .btn--full:hover::before { clip-path: ellipse(0% 0% at 50% 50%); }
+}
+.btn:active { transform: scale(.985); }
+.btn[disabled], .btn[aria-disabled='true'] { opacity: .45; pointer-events: none; }
+.round { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; transition: background-color .3s, opacity .3s; }
+@media (hover: hover) { .round:hover { background: var(--hair); } }
+
+/* Pictures: gowns are shown in frames, the living thing they came from in an oval mirror */
+.pic { display: block; position: relative; overflow: hidden; aspect-ratio: var(--ratio); background: var(--c); }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
+.oval { border-radius: 50%; }
+
+/* Forms */
+.field { display: grid; gap: 6px; }
+.field > span, .field > label { font-size: .92rem; font-weight: 460; }
+.field small { color: var(--soft); font-size: .84rem; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 54px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--ink) 42%, transparent); border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 3%, transparent); font-size: 1rem; appearance: none; transition: border-color .25s;
+}
+.field textarea { min-height: 148px; resize: vertical; line-height: 1.55; }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23967985' stroke-width='1.4'%3E%3Cpath d='m6 9.500 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 20px; padding-right: 44px; }
+.field select option { color: #2a1115; background: #fff; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--mirror); outline-offset: 0; border-color: transparent; }
+.field [aria-invalid='true'] { border-color: #c2413b; }
+.field .wrong { color: #ab302b; font-size: .88rem; }
+:root:not([data-desk]) .field .wrong { color: #ff9d95; }
+.choice { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--hair); cursor: pointer; transition: border-color .25s; }
+.choice:has(:checked) { border-color: var(--ink); }
+.choice input { appearance: none; flex: none; width: 15px; height: 20px; margin: 3px 0 0; border: 1px solid var(--ink); border-radius: 50%; }
+.choice input:checked { box-shadow: inset 0 0 0 3px var(--paper); background: var(--ink); }
+.trap { position: absolute; left: -9999px; }
+.note { padding: 16px 20px; border: 1px solid var(--hair); font-size: .95rem; }
+.note--bad { border-color: #c2413b; }
+
+@media (max-width: 899px) { :root { --bar: 64px; } .btn { min-height: 58px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Moving between pages: the next page opens through the mirror; a chosen gown travels with you */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 420ms var(--ease) both page-out; }
+::view-transition-new(root) { animation: 950ms var(--ease) both page-in; }
+@keyframes page-out { to { opacity: .35; } }
+@keyframes page-in { from { clip-path: ellipse(0% 0% at 50% 58%); } to { clip-path: ellipse(112% 112% at 50% 50%); } }
+::view-transition-group(chosen) { animation-duration: 800ms; animation-timing-function: var(--ease); z-index: 2; }
+::view-transition-old(chosen), ::view-transition-new(chosen) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* A picture that hasn't been made yet shows the house mark instead */
+.pic--none { display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, var(--paper)); color: color-mix(in srgb, var(--ink) 34%, var(--paper)); }
+.pic--none svg { width: min(34%, 120px); height: auto; }
+/* While the shop re-sorts, only the cards move */
+:root[data-sorting]::view-transition-old(root), :root[data-sorting]::view-transition-new(root) { animation: none; }
+/* Lines that rise into place keep room for the tails of letters */
+.ln-mask { padding: .1em 0 .24em; margin: -.1em 0 -.24em; }

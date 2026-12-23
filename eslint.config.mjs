@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Static files served as they are: vendored minified libraries (GSAP, pdf.js worker) and the
     // standalone sample portfolio sites. They are not part of the app's TypeScript source.
     "public/**",
+    // Ophrys is an Astro site with its own packages and its own checks (npm run check in sites/ophrys).
+    "sites/**",
   ]),
 ]);
 

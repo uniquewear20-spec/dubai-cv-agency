@@ -1,0 +1,113 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BuyBox from '../../components/BuyBox.tsx';
+import GownCard from '../../components/GownCard.astro';
+import Icon from '../../components/Icon.astro';
+import Pic from '../../components/Pic.astro';
+import '../../styles/gown.css';
+import { allGowns, related, type Gown } from '../../lib/gowns';
+import { collectionById } from '../../data/collections';
+import { house } from '../../data/house';
+import { concept } from '../../lib/concept';
+import { fallback, hasShot, src } from '../../lib/media';
+import { to } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const all = await allGowns();
+  return all.map((gown, i) => ({ params: { slug: gown.id }, props: { gown, all, next: all[(i + 1) % all.length] } }));
+}
+interface Props { gown: Gown; all: Gown[]; next: Gown }
+const { gown, all, next } = Astro.props;
+const g = gown.data, id = gown.id, world = collectionById[g.collection];
+const { Content } = await render(gown);
+const url = new URL(to(`/gowns/${id}`), Astro.site).href;
+const views = [
+  { shot: 'front', alt: `${g.name}, seen from the front` },
+  { shot: 'back', alt: `${g.name}, seen from behind` },
+  { shot: 'bodice', alt: `The bodice of ${g.name}, close` },
+  { shot: 'cloth', alt: `The cloth and handwork of ${g.name}, close` },
+  { shot: 'hem', alt: `The hem and train of ${g.name}` },
+].map((v) => ({ ...v, id: `${id}/${v.shot}` })).filter((v) => hasShot(v.id));
+const [main, ...others] = views;
+const list = (words: string[]) => words.join(', ').replace(/, ([^,]*)$/, ' and $1');
+const details = g.details.filter((d) => hasShot(`${id}/${d.shot}`));
+const stock: Record<string, string> = { 'Made to order': 'MadeToOrder', 'Ready to ship': 'InStock', 'Waiting list': 'BackOrder', Sold: 'SoldOut' };
+const data = [
+  { '@context': 'https://schema.org', '@type': 'Product', name: g.name, description: g.line, sku: `OPH-${String(g.order).padStart(3, '0')}`, category: 'Evening gowns', color: g.colours.join(', '),
+    brand: { '@type': 'Brand', name: house.name }, image: views.map((v) => new URL(fallback(v.id), Astro.site).href), url,
+    ...(g.price !== null && { offers: { '@type': 'Offer', price: g.price, priceCurrency: house.currency, availability: `https://schema.org/${stock[g.availability]}`, url } }) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Gowns', '/gowns'], [world.name, `/collections/${world.id}`], [g.name, `/gowns/${id}`]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(to(path), Astro.site).href })) },
+];
+---
+<Base title={g.name} description={`${g.line} Drawn from the ${g.common.toLowerCase()}. Made to order by Ophrys.`} image={`${id}/front`} theme={g.theme} type="product" data={data}>
+  <article class={`gown gown--${g.composition}`} data-gallery>
+    <div class="gown__top">
+      <header class="gown__name">
+        <nav class="small soft" aria-label="You are here"><a class="link" href={to('/gowns')}>Gowns</a> / <a class="link" href={to(`/collections/${world.id}`)}>{world.name}</a></nav>
+        <h1 class="d1">{g.name}</h1>
+        <p class="lead">{g.line}</p>
+      </header>
+      <div class="gown__pictures">
+        <button class="gown__main" data-gown-main={id} data-shot data-lens data-full={src(main.id, 2400)} data-alt={main.alt} aria-label={`Look closer: ${main.alt}`}>
+          <Pic id={main.id} alt={`${g.name}. ${g.line}`} eager ratio="3/4" sizes="(max-width: 899px) 100vw, 56vw" />
+        </button>
+        {others.map((v) => (
+          <button class="gown__other" data-shot data-lens data-full={src(v.id, 2400)} data-alt={v.alt} aria-label={`Look closer: ${v.alt}`}>
+            <Pic id={v.id} alt={v.alt} ratio={v.shot === 'hem' ? '16/10' : '1/1'} sizes={v.shot === 'hem' ? '(max-width: 899px) 88vw, 56vw' : '(max-width: 899px) 88vw, 28vw'} />
+          </button>
+        ))}
+      </div>
+      <div class="gown__buy">
+        <BuyBox client:load slug={id} name={g.name} price={g.price} availability={g.availability} sizes={g.sizes ?? house.sizes} madeToMeasure={g.madeToMeasure} />
+        <div class="gown__more">
+          <details><summary>Making and delivery <Icon name="down" size={20} /></summary>
+            <p>{g.availability === 'Ready to ship' ? 'This gown is finished and can travel now.' : `Made after you order it. ${g.leadTime ? `Allow ${g.leadTime}.` : 'We give you a delivery date in writing before you pay.'}`} It travels by insured courier, or we hand it over at a fitting.</p></details>
+          <details><summary>Cloth <Icon name="down" size={20} /></summary>
+            <p>Drawn for {list(g.cloth)}. The exact cloth is confirmed with you, sample in hand, before anything is cut.</p></details>
+          <details><summary>Colour and changes <Icon name="down" size={20} /></summary>
+            <p>Shown in {list(g.colours).toLowerCase()}. Another colour, a sleeve, a higher neck or a shorter train can be drawn for you. <a class="link" href={to(`/bespoke?gown=${id}#enquire`)}>Ask for a change</a></p></details>
+          {g.unrepeatable && <details open><summary>Never made twice <Icon name="down" size={20} /></summary><p>{g.unrepeatable}</p></details>}
+        </div>
+        <p class="small soft gown__honest">{concept ? 'Ophrys is a concept house. This gown was drawn for this website, and its pictures are AI-generated.' : 'The pictures are the house’s design renderings. Your gown is cut and sewn after them, for you.'}</p>
+      </div>
+    </div>
+
+    <section class="gown__story wrap" id="story" aria-label="Its story">
+      {hasShot(`nature/${id}`) && (
+        <figure class="specimen">
+          <div data-mirror><Pic id={`nature/${id}`} alt={`${g.common}, the living thing this gown was drawn from`} class="oval" ratio="4/5" sizes="(max-width: 899px) 70vw, 34vw" /></div>
+          <figcaption><span class="d4">{g.common}</span>{g.latin && <i>{g.latin}</i>}</figcaption>
+        </figure>
+      )}
+      <div class="gown__words"><div class="prose"><Content /></div></div>
+    </section>
+
+    {details.length > 0 && (
+      <section class="gown__details" aria-labelledby="closer">
+        <div class="wrap gown__details-head"><h2 class="d2" id="closer" data-rise>Up close</h2>
+          <div class="rail__keys"><button class="round" data-rail="details" data-rail-key="-1" aria-label="Back"><Icon name="back" /></button><button class="round" data-rail="details" data-rail-key="1" aria-label="Forward"><Icon name="next" /></button></div></div>
+        <ul class="rail" id="details" tabindex="0" aria-label="Details of the gown">
+          {details.map((d) => <li><Pic id={`${id}/${d.shot}`} alt="" ratio="1/1" sizes="(max-width: 719px) 80vw, 38vw" /><h3 class="d4">{d.title}</h3><p class="soft">{d.text}</p></li>)}
+        </ul>
+      </section>
+    )}
+
+    <a class="gown__next" href={to(`/gowns/${next.id}`)} data-card={next.id}>
+      <Pic id={`${next.id}/front`} alt="" sizes="100vw" data-drift="7" ratio="auto" focus="50% 32%" />
+      <span><span class="lead">Next</span><span class="d1">{next.data.name}</span></span>
+    </a>
+
+    <section class="wrap space gown__related" aria-labelledby="near">
+      <h2 class="d3" id="near">Near to {g.name}</h2>
+      <div class="grid">{related(gown, all).map((r) => <GownCard gown={r} />)}</div>
+    </section>
+  </article>
+
+  <dialog class="viewer" data-viewer aria-label="Look closer" data-lenis-prevent>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" draggable="false" />
+    <p data-viewer-words></p>
+    <button class="round" data-viewer-do="close" aria-label="Close"><Icon name="close" /></button>
+    <div class="viewer__keys"><button class="round" data-viewer-do="back" aria-label="Previous picture"><Icon name="back" /></button><button class="round" data-viewer-do="out" aria-label="Zoom out"><Icon name="minus" /></button><button class="round" data-viewer-do="in" aria-label="Zoom in"><Icon name="plus" /></button><button class="round" data-viewer-do="next" aria-label="Next picture"><Icon name="next" /></button></div>
+  </dialog>
+</Base>

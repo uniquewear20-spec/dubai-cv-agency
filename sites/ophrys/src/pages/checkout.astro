@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Checkout from '../components/Checkout.tsx';
+import '../styles/desk.css';
+---
+<Base title="Checkout" description="Order your gown." desk={true} hidden>
+  <section class="page wrap"><h1 class="d1">Checkout</h1><Checkout client:only="preact" /></section>
+</Base>

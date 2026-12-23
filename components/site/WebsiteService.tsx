@@ -1,5 +1,6 @@
 // components/site/WebsiteService.tsx — business websites (from AED 1,000), next to the portfolio
-// websites (from AED 300): the kinds of site we build, and a way to send the project's details.
+// websites (from AED 300): the kinds of site we build, a way to send the project's details, and one icon that
+// leads to the websites' own landing page (/websites/).
 "use client";
 import React, { useState } from "react";
 import WebsiteBrief, { STYLES, optLabel } from "./WebsiteBrief";
@@ -20,6 +21,8 @@ const T: Record<string, L10n> = {
   send: { en: "Send your website details", fr: "Envoyer les détails de votre site", ar: "أرسل تفاصيل موقعك" },
   wa: { en: "Discuss on WhatsApp", fr: "En parler sur WhatsApp", ar: "تحدّث معنا عبر واتساب" },
   from: { en: "From {a}", fr: "Dès {a}", ar: "ابتداءً من {a}" },
+  need: { en: "Need a website?", fr: "Besoin d'un site web ?", ar: "تحتاج إلى موقع؟" },
+  needSub: { en: "Step into complete, working websites", fr: "Entrez dans des sites complets", ar: "ادخل إلى مواقع متكاملة تعمل فعلاً" },
   adv: { en: "Advanced styles: 3D, motion and more", fr: "Styles avancés : 3D, animation et plus", ar: "أساليب متقدمة: ثلاثي الأبعاد والحركة والمزيد" },
 };
 const KINDS: L10n[] = [
@@ -54,9 +57,21 @@ export default function WebsiteService({ lang, currency = "AED", rates }: { lang
               <h2 id="ws-title" className="z-h3 z-serif ws-h">{t("h", lang)}</h2>
               <p className="z-small ws-body">{t("body", lang)}</p>
             </div>
+            <div className="ws-side">
+              <a className="ws-need" href="/websites/">
+                <span className="ws-need-i" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M27 14.5V8.6A2.6 2.6 0 0 0 24.4 6H6.6A2.6 2.6 0 0 0 4 8.6v14.8A2.6 2.6 0 0 0 6.6 26h7.9" />
+                    <path d="M4 11.6h23M7.6 8.9h.01M10.3 8.9h.01M13 8.9h.01" />
+                    <path d="m17.6 16.6 10.2 3.9-4.5 1.9-1.9 4.5z" />
+                  </svg>
+                </span>
+                <span><b className="z-serif">{t("need", lang)}</b><small>{t("needSub", lang)}</small></span>
+              </a>
             <div className="ws-ctas">
               <button type="button" className="z-btn z-btn-primary" onClick={() => setBrief("Other")}><Mail size={16} aria-hidden="true" /> {t("send", lang)}</button>
               <a className="z-btn z-btn-quiet" href={waLink("Hello Zenith Dubai CV, I'd like a website for my business.")} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> {t("wa", lang)}</a>
+            </div>
             </div>
           </div>
           <p className="z-micro ws-pick">{t("pick", lang)}</p>
@@ -88,6 +103,13 @@ const CSS = `
 .ws-price{font-size:14px;font-weight:600;color:var(--z-gold-text)}
 .ws-h{margin-top:6px;font-size:clamp(24px,2.6vw,34px);line-height:1.15}
 .ws-body{margin-top:10px;max-width:64ch}
+.ws-side{display:grid;gap:26px;justify-items:start}
+.ws-need{display:flex;align-items:center;gap:18px;color:var(--z-fg);text-decoration:none}
+.ws-need-i{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;border:1.5px solid var(--z-gold);color:var(--z-gold-text);transition:background-color .3s,color .3s,transform .5s cubic-bezier(.2,.75,.15,1)}
+.ws-need:hover .ws-need-i,.ws-need:focus-visible .ws-need-i{background:var(--z-gold);color:var(--z-on-gold);transform:scale(1.06)}
+.ws-need:focus-visible{outline:2px solid var(--z-focus);outline-offset:6px;border-radius:8px}
+.ws-need b{display:block;font-size:clamp(23px,1.9vw,27px);line-height:1.15;font-weight:400}
+.ws-need small{display:block;margin-top:5px;font-size:14.5px;color:var(--z-fg-2);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--z-gold) 60%,transparent);text-underline-offset:4px}
 .ws-ctas{display:flex;flex-wrap:wrap;gap:10px}
 .ws-ctas .z-btn{gap:8px}
 .ws-pick{margin-top:22px}

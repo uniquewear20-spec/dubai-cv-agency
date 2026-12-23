@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.tsx';
+import Icon from '../components/Icon.astro';
+import '../styles/desk.css';
+import '../styles/pages.css';
+import { allGowns } from '../lib/gowns';
+import { house } from '../data/house';
+import { to } from '../lib/paths';
+const gowns = (await allGowns()).map((g) => ({ slug: g.id, name: g.data.name }));
+const digits = house.whatsapp.replace(/\D/g, '');
+const direct = [
+  house.email && { icon: 'mail' as const, label: house.email, href: `mailto:${house.email}` },
+  house.phone && { icon: 'phone' as const, label: house.phone, href: `tel:${house.phone.replace(/[^\d+]/g, '')}` },
+  digits && { icon: 'phone' as const, label: 'WhatsApp', href: `https://wa.me/${digits}` },
+].filter((d) => !!d);
+---
+<Base title="Contact" description="Ask about a gown, a fitting or an order. We read every letter ourselves." desk>
+  <section class="page wrap ask">
+    <div class="ask__side">
+      <h1 class="d1">Write to us</h1>
+      <p class="lead">About a gown, a fitting, an order, or a flower we ought to know about. A person will answer.</p>
+      {(direct.length > 0 || house.address) && (
+        <address>{direct.map((d) => <a href={d.href}><Icon name={d.icon} />{d.label}</a>)}{house.address && <p>{house.address}</p>}</address>
+      )}
+      {house.social.length > 0 && <p class="ask__social">{house.social.map((s) => <a class="link" href={s.url} rel="me noopener">{s.label}</a>)}</p>}
+      <p class="ask__more"><a class="link" href={to('/bespoke#enquire')}>Ask for a bespoke gown</a><a class="link" href={to('/services')}>Sizes, delivery and care</a></p>
+    </div>
+    <EnquiryForm client:load kind="contact" gowns={gowns} />
+  </section>
+</Base>

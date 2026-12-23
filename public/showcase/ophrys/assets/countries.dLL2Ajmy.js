@@ -1,0 +1,1 @@
+var e=`AE SA QA KW BH OM MA EG JO LB TN DZ TR FR GB IE ES PT IT DE AT CH BE NL LU DK SE NO FI IS PL CZ SK HU RO BG GR CY MT HR SI EE LV LT MC US CA MX BR AR CL CO AU NZ JP KR CN HK SG MY TH ID PH VN IN PK LK ZA KE NG GH SN CI`.split(` `),t=new Intl.DisplayNames([`en`],{type:`region`}),n=e.map(e=>t.of(e)).sort((e,t)=>e.localeCompare(t));export{n as t};

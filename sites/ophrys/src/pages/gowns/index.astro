@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import GownCard from '../../components/GownCard.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/shop.css';
+import { allGowns, money, type Gown } from '../../lib/gowns';
+import { to } from '../../lib/paths';
+import { collections } from '../../data/collections';
+
+const gowns = await allGowns();
+const tally = (pick: (g: Gown['data']) => string[]) => {
+  const map = new Map<string, number>();
+  for (const g of gowns) for (const v of pick(g.data)) map.set(v, (map.get(v) ?? 0) + 1);
+  return [...map];
+};
+const swatch: Record<string, string> = {
+  White: '#f3efe8', Black: '#17120f', Grey: '#8d8f90', Brown: '#6b4028', Red: '#b3261e', Pink: '#d79aa6', Purple: '#5e3a74', Blue: '#23457e', Green: '#3f6b4c', Gold: '#c99a3a',
+};
+
+// Price bands follow the prices in the catalogue, so they stay right as gowns are priced.
+const prices = gowns.map((g) => g.data.price).filter((p): p is number => p !== null).sort((a, b) => a - b);
+const round = (n: number) => { const step = 10 ** Math.max(2, Math.floor(Math.log10(n)) - 0); return Math.ceil(n / (step / 2)) * (step / 2); };
+const cuts = prices.length > 3 ? [...new Set([round(prices[Math.floor(prices.length / 3)]), round(prices[Math.floor((prices.length * 2) / 3)])])] : [];
+const bands = prices.length ? [
+  ...(cuts.length ? [{ value: `0-${cuts[0]}`, label: `Up to ${money(cuts[0])}` }] : [{ value: '0-', label: 'Priced gowns' }]),
+  ...cuts.slice(0, -1).map((c, i) => ({ value: `${c}-${cuts[i + 1]}`, label: `${money(c)} to ${money(cuts[i + 1])}` })),
+  ...(cuts.length ? [{ value: `${cuts.at(-1)}-`, label: `Over ${money(cuts.at(-1)!)}` }] : []),
+] : [];
+if (prices.length < gowns.length) bands.push({ value: 'request', label: 'Price on request' });
+
+const groups = [
+  { id: 'inspiration', label: 'Nature inspiration', options: tally((g) => [g.kind]).map(([v, n]) => ({ value: v, label: v, n })) },
+  { id: 'collection', label: 'Collection', options: collections.map((c) => ({ value: c.id, label: c.name, n: gowns.filter((g) => g.data.collection === c.id).length })) },
+  { id: 'colour', label: 'Colour', options: tally((g) => g.colours).map(([v, n]) => ({ value: v, label: v, n, swatch: swatch[v] })) },
+  { id: 'silhouette', label: 'Silhouette', options: tally((g) => [g.silhouette]).map(([v, n]) => ({ value: v, label: v, n })) },
+  { id: 'sleeves', label: 'Sleeves', options: tally((g) => [g.sleeves]).map(([v, n]) => ({ value: v, label: v, n })) },
+  { id: 'occasion', label: 'Occasion', options: tally((g) => g.occasions).map(([v, n]) => ({ value: v, label: v, n })) },
+  { id: 'price', label: 'Price', options: bands.map((b) => ({ ...b, n: 0 })) },
+  { id: 'availability', label: 'Availability', options: tally((g) => [g.availability]).map(([v, n]) => ({ value: v, label: v, n })) },
+];
+---
+<Base title="All gowns" description={`All ${gowns.length} gowns by Ophrys. Filter by the living thing each was drawn from, by colour, silhouette, occasion and more.`}
+  data={[{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: gowns.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.data.name, url: new URL(to(`/gowns/${g.id}`), Astro.site).href })) }]}>
+  <section class="shop" data-shop>
+    <header class="shop__head wrap">
+      <h1 class="d1">All gowns</h1>
+      <p class="lead">Twenty-seven, each drawn from something living, or from the stone and water it lives on.</p>
+    </header>
+
+    <div class="shop__bar wrap" data-shop-bar>
+      <button class="shop__open" data-filters-open aria-controls="filters" aria-expanded="false"><Icon name="filter" /> Filter <span data-active hidden></span></button>
+      <p role="status" class="soft" data-result>{gowns.length} gowns</p>
+      <div class="shop__tools">
+        <label class="shop__sort"><span class="visually-hidden">Sort by</span>
+          <select data-sort>
+            <option value="house">House order</option><option value="new">Newest first</option><option value="name">Name, A to Z</option>
+            <option value="low">Price, low to high</option><option value="high">Price, high to low</option>
+          </select></label>
+        <span class="shop__view" role="group" aria-label="Size of pictures">
+          <button class="round" data-view-mode="wide" aria-pressed="false" aria-label="Large pictures"><Icon name="wide" size={22} /></button>
+          <button class="round" data-view-mode="dense" aria-pressed="true" aria-label="Small pictures"><Icon name="dense" size={22} /></button>
+        </span>
+      </div>
+    </div>
+    <div class="shop__chips wrap" data-chips hidden></div>
+
+    <div class="wrap"><div class="grid" data-grid>
+      {gowns.map((g, i) => <GownCard gown={g} level="h2" filterable eager={i < 4} />)}
+    </div></div>
+    <div class="wrap shop__none" data-none hidden>
+      <p class="d3">No gown fits all of that.</p>
+      <p class="soft">Remove one filter, or start again.</p>
+      <button class="btn" data-clear>Clear every filter</button>
+    </div>
+  </section>
+
+  <dialog class="sheet sheet--left" id="filters" aria-label="Filter the gowns" data-lenis-prevent>
+    <form class="sheet__in" method="dialog">
+      <div class="sheet__top"><h2 class="d3">Filter</h2><button class="round" type="button" data-filters-close aria-label="Close"><Icon name="close" /></button></div>
+      <div class="sheet__scroll">
+        {groups.map((group, i) => (
+          <details class="facet" open={i < 3}>
+            <summary><span>{group.label}</span><Icon name="down" size={20} /></summary>
+            <div class:list={['facet__options', { 'facet__options--colour': group.id === 'colour' }]}>
+              {group.options.map((o) => (
+                <label>
+                  <input type="checkbox" name={group.id} value={o.value} data-label={o.label} />
+                  <span class="facet__mark" style={'swatch' in o && o.swatch ? `--swatch:${o.swatch}` : undefined}></span>
+                  <span>{o.label}</span><small data-n>{o.n || ''}</small>
+                </label>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <div class="sheet__foot">
+        <button class="btn btn--full btn--wide" type="button" data-filters-close data-show>Show {gowns.length} gowns</button>
+        <button class="link small" type="button" data-clear style="justify-self:center">Clear every filter</button>
+      </div>
+    </form>
+  </dialog>
+</Base>

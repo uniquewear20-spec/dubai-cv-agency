@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Account from '../components/Account.tsx';
+import '../styles/desk.css';
+---
+<Base title="Your account" description="Your measurements, orders and wishlist." desk={true} hidden>
+  <section class="page wrap"><h1 class="d1">Your account</h1><Account client:only="preact" /></section>
+</Base>

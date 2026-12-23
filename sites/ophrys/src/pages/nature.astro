@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import '../styles/nature.css';
+import { allGowns, type Gown } from '../lib/gowns';
+import { numberWord, NumberWord } from '../lib/words';
+import { to } from '../lib/paths';
+
+const gowns = await allGowns();
+const chapters: { kind: Gown['data']['kind']; title: string; line: string; theme: { paper: string; ink: string; tone: string } }[] = [
+  { kind: 'Flower', title: 'Flowers', line: 'A flower is a dress worn for somebody else.', theme: { paper: '#1b0d12', ink: '#f0e2e6', tone: '#d39aab' } },
+  { kind: 'Fern and tree', title: 'Ferns and trees', line: 'What a leaf does with water, and what bark does with time.', theme: { paper: '#10160f', ink: '#e5eadd', tone: '#a9bd8a' } },
+  { kind: 'Fungus and lichen', title: 'Fungi and lichens', line: 'Neither plant nor animal, and better pleated than either.', theme: { paper: '#17120c', ink: '#eee6d8', tone: '#d7a768' } },
+  { kind: 'Sea life', title: 'Life in the sea', line: 'Everything here is dressed by the current.', theme: { paper: '#08131c', ink: '#dbe6ea', tone: '#8fc3c9' } },
+  { kind: 'Water', title: 'Water', line: 'One river lying on another, without mixing.', theme: { paper: '#061419', ink: '#d9ebea', tone: '#7fc4c0' } },
+  { kind: 'Insect', title: 'Insects', line: 'Colour made without paint, and wings made for a week.', theme: { paper: '#0f131b', ink: '#e4e7ee', tone: '#9db4dc' } },
+  { kind: 'Bird', title: 'Birds', line: 'Silence, and how it is sewn.', theme: { paper: '#15130f', ink: '#eeeae0', tone: '#cdb78a' } },
+  { kind: 'Stone and salt', title: 'Stone and salt', line: 'Slow work, in layers.', theme: { paper: '#13130f', ink: '#e8e6dc', tone: '#9cb8a5' } },
+];
+const present = chapters.map((c) => ({ ...c, id: c.kind.toLowerCase().replace(/\s+/g, '-'), gowns: gowns.filter((g) => g.data.kind === c.kind) })).filter((c) => c.gowns.length);
+---
+<Base title="Nature" description={`The ${numberWord(gowns.length)} living things, waters and stones behind the gowns, and one true thing about each.`} image="world/opening" theme={present[0].theme}>
+  <header class="nature-top wrap">
+    <h1 class="d1">{NumberWord(gowns.length)} things we looked at for a long time</h1>
+    <p class="lead">Each gown was drawn from one of them. Here they are, sorted the way a naturalist would, with the one fact we couldn’t stop thinking about.</p>
+    <nav aria-label="Chapters">{present.map((c) => <a class="link d4" href={`#${c.id}`}>{c.title}</a>)}</nav>
+  </header>
+  {present.map((c, n) => (
+    <section class="chapter" id={c.id} data-chapter={JSON.stringify(c.theme)} data-first={n === 0 ? '' : undefined} aria-labelledby={`${c.id}-title`}>
+      <header class="wrap"><h2 class="d1" id={`${c.id}-title`} data-rise>{c.title}</h2><p class="lead">{c.line}</p></header>
+      <ul class="plates wrap">
+        {c.gowns.map((g) => (
+          <li class="plate" id={g.id}>
+            <a href={to(`/gowns/${g.id}`)} class="plate__pics" aria-label={`${g.data.common}, and the gown ${g.data.name}`}>
+              <span data-mirror><Pic id={`nature/${g.id}`} alt="" class="oval plate__thing" ratio="4/5" sizes="(max-width: 899px) 66vw, 26vw" /></span>
+              <Pic id={`${g.id}/front`} alt="" class="plate__gown" ratio="4/5" focus="50% 30%" sizes="(max-width: 899px) 66vw, 26vw" />
+            </a>
+            <h3 class="d3">{g.data.common}</h3>
+            {g.data.latin && <p class="plate__latin"><i>{g.data.latin}</i></p>}
+            <p class="plate__fact">{g.data.fact}</p>
+            <a class="link" href={to(`/gowns/${g.id}`)}>The gown: {g.data.name}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

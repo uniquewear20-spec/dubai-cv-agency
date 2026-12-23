@@ -1,0 +1,58 @@
+---
+import Brand from './Brand.astro';
+import Newsletter from './Newsletter.tsx';
+import { collections } from '../data/collections';
+import { house } from '../data/house';
+import { concept, maker } from '../lib/concept';
+import { to } from '../lib/paths';
+---
+<footer class="foot">
+  <div class="foot__top">
+    <div>
+      {concept ? <>
+        <h2 class="d3">A house we invented</h2>
+        <p class="soft foot__say">Ophrys is a concept by {maker.name}. We drew the name, the logo, the twenty-seven gowns and this shop. The photographs are AI-generated, and nothing here can be bought.</p>
+        <p class="foot__do"><a class="btn btn--full" href={maker.start} data-astro-reload>I’d like a website like this</a><a class="link" href={maker.home} data-astro-reload>See the other concept websites</a></p>
+      </> : <>
+        <h2 class="d3">Letters from the house</h2>
+        <p class="soft foot__say">A note when a new gown is finished, and the living thing it came from. A few times a year.</p>
+        <Newsletter client:visible />
+      </>}
+    </div>
+    <nav class="foot__cols" aria-label="Footer">
+      <div>
+        <h3>Gowns</h3>
+        <ul>
+          <li><a href={to('/gowns')}>All gowns</a></li>
+          {collections.map((c) => <li><a href={to(`/collections/${c.id}`)}>{c.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>The house</h3>
+        <ul>
+          <li><a href={to('/maison')}>Maison</a></li>
+          <li><a href={to('/nature')}>Nature</a></li>
+          <li><a href={to('/bespoke')}>Bespoke</a></li>
+          <li><a href={to('/contact')}>Contact</a></li>
+          {house.social.map((s) => <li><a href={s.url} rel="me noopener">{s.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>For clients</h3>
+        <ul>
+          <li><a href={to('/services#ordering')}>Ordering</a></li>
+          <li><a href={to('/services#sizes')}>Sizes and measuring</a></li>
+          <li><a href={to('/services#delivery')}>Delivery</a></li>
+          <li><a href={to('/services#care')}>Care and alterations</a></li>
+          <li><a href={to('/services#privacy')}>Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="foot__mark"><Brand /></div>
+  <div class="foot__end">
+    {concept ? <a class="link" href={maker.home} data-astro-reload>Concept, design and build by {maker.name}</a> : <span>© {new Date().getFullYear()} {house.full}</span>}
+    <span>{house.line}</span>
+  </div>
+  {concept && <a class="concept small" href={to('/services#concept')}>Concept website<span class="concept__rest">. Ophrys is fictional.</span></a>}
+</footer>

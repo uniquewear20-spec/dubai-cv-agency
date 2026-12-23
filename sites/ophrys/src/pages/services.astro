@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/desk.css';
+import '../styles/pages.css';
+import { house, measurements } from '../data/house';
+import { concept, maker } from '../lib/concept';
+import { to } from '../lib/paths';
+const parts = [...(concept ? [['concept', 'About this website']] : []), ['ordering', 'Ordering'], ['sizes', 'Sizes and measuring'], ['delivery', 'Delivery'], ['changes', 'Changes and returns'], ['care', 'Care and alterations'], ['privacy', 'Privacy']];
+// Standard conversions between national size labels. Body measurements differ from house to house, so we measure.
+const sizes = [['34', '6', '2', '38', '32'], ['36', '8', '4', '40', '34'], ['38', '10', '6', '42', '36'], ['40', '12', '8', '44', '38'], ['42', '14', '10', '46', '40'], ['44', '16', '12', '48', '42'], ['46', '18', '14', '50', '44']];
+---
+<Base title="For clients" description="How to order a gown from Ophrys, how to measure yourself, delivery, care and privacy." desk>
+  <section class="page wrap services">
+    <h1 class="d1">For clients</h1>
+    <nav aria-label="On this page">{parts.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+    <div class="services__text">
+      {concept && <section id="concept"><h2 class="d2">About this website</h2><div class="prose">
+        <p>Ophrys is a concept by {maker.name}. The house is invented, and so are its twenty-seven gowns. We drew the name, the logo and the collection, and the photographs are AI-generated.</p>
+        <p>The website itself is real. Search the gowns, save some, choose a size, type in your measurements and go all the way through the checkout. Nothing will be charged, ordered or sent. If you write to us from one of the forms, your message goes to {maker.name}.</p>
+        <p><a class="btn btn--full" href={maker.start} data-astro-reload>I’d like a website like this</a></p></div></section>}
+      <section id="ordering"><h2 class="d2">Ordering</h2><div class="prose">
+        <p>Choose a gown and a size, or “Made to measure”, and add it to your bag. At checkout we ask who you are and where the gown should go.</p>
+        <p>If a gown shows a price, you can pay for it straight away on PayPal’s own page, with a card or a PayPal account. If it says “Price on request”, you pay nothing: your order comes to us, and we answer with a price and a delivery date. We begin once you’ve agreed.</p>
+        <p>You’ll get a letter by email with everything you ordered. If it doesn’t come, look in your spam folder, then <a href={to('/contact')}>write to us</a>.</p></div></section>
+      <section id="sizes"><h2 class="d2">Sizes and measuring</h2><div class="prose">
+        <p>Our sizes are French. This table shows the matching labels elsewhere.</p></div>
+        <div class="table" tabindex="0" role="region" aria-label="Size conversion"><table><thead><tr><th scope="col">France</th><th scope="col">UK</th><th scope="col">US</th><th scope="col">Italy</th><th scope="col">Germany</th></tr></thead><tbody>{sizes.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody></table></div>
+        <div class="prose"><p>Labels are only a start, and a gown that fits is worth ten minutes with a tape. Wear something light, stand easily, and ask a friend to hold the other end.</p></div>
+        <dl class="tape">{measurements.map((m) => <div><dt>{m.label}</dt><dd>{m.help}.</dd></div>)}</dl>
+        <p><a class="btn" href={to('/account')}>Save your measurements</a></p></section>
+      <section id="delivery"><h2 class="d2">Delivery</h2><div class="prose">
+        <p>{house.delivery.map((d) => `${d.label}: ${d.note.toLowerCase().replace(/\.$/, '')}`).join('. ')}.</p>
+        <p>Every gown is made after it’s ordered, so the date depends on the gown and on the season. We give it to you in writing before you pay. If you need it by a certain day, tell us at checkout and we’ll say honestly whether we can do it.</p>
+        <p>For deliveries abroad, your country may charge import duty. We’ll tell you what we know before you order.</p></div></section>
+      <section id="changes"><h2 class="d2">Changes and returns</h2><div class="prose">
+        <p>Until the silk is cut you can change your mind about anything: the size, the length, the colour, the order itself. After that the gown is being made for you alone. We send you the terms for changes, cancellation and returns together with your price, so you can read them before you agree.</p></div></section>
+      <section id="care"><h2 class="d2">Care and alterations</h2><div class="prose">
+        <p>Hang velvet and never fold it. Let creases drop in a steamy bathroom, and if you use a steamer, work from the inside of the cloth. Store beaded and crystal gowns lying flat, so their own weight doesn’t pull the threads.</p>
+        <p>Don’t wash a gown at home. Take it to a cleaner who works with silk, and show them the label and any marks. If a hem or a seam gives way, <a href={to('/contact')}>write to us</a> before anyone else touches it.</p></div></section>
+      <section id="privacy"><h2 class="d2">Privacy</h2>{concept ? <div class="prose">
+        <p>Your bag, wishlist, saved measurements and list of past orders stay in your own browser, and what you type at the checkout never leaves it.</p>
+        <p>If you send a message, {maker.name} receives your name, your email and what you wrote, and uses them to answer you. This website has no advertising cookies.</p></div> : <div class="prose">
+        <p>When you order or write to us, we receive what you typed: your name, how to reach you, your address, your measurements if you gave them, and your message. We use it to answer you and to make and deliver your gown.</p>
+        <p>Your letters reach us through Resend, our email service. Orders are kept in our own order book online. Payments are handled by PayPal, and we never see your card number.</p>
+        <p>Your bag, wishlist, saved measurements and list of past orders stay in your own browser. We don’t use advertising cookies, and we don’t track you around the web.</p>
+        <p>To see, correct or delete what we hold about you, <a href={to('/contact')}>write to us</a>.</p></div>}</section>
+    </div>
+  </section>
+</Base>

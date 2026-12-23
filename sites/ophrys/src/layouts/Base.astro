@@ -1,0 +1,61 @@
+---
+import '../styles/base.css';
+import '../styles/shell.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Panels from '../components/Panels.tsx';
+import { house } from '../data/house';
+import { concept, maker } from '../lib/concept';
+import { fallback, hasShot } from '../lib/media';
+import { file } from '../lib/paths';
+
+interface Props {
+  title: string; description?: string; image?: string; theme?: { paper: string; ink: string; tone: string };
+  desk?: boolean; hidden?: boolean; data?: object[]; type?: string;
+}
+const { title, description = house.description, image, theme, desk = false, hidden = false, data = [], type = 'website' } = Astro.props;
+const home = title === house.name;
+const full = concept ? (home ? `${house.name}, a concept website by ${maker.name}` : `${title}, ${house.name}. A concept by ${maker.name}`) : home ? `${house.name}. ${house.line}` : `${title}, ${house.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const picture = new URL(image && hasShot(image) ? fallback(image) : file('/stage/social.jpg'), Astro.site).href;
+// The site stays out of search engines until PUBLIC_LAUNCHED=true is set.
+const quiet = hidden || import.meta.env.PUBLIC_LAUNCHED !== 'true';
+const organisation = { '@context': 'https://schema.org', '@type': 'ClothingStore', name: house.full, url: Astro.site?.href, logo: new URL(file('/icon-512.png'), Astro.site).href, description: house.description };
+---
+<!doctype html>
+<html lang="en" data-desk={desk ? '' : undefined} style={theme ? `--paper:${theme.paper};--ink:${theme.ink};--tone:${theme.tone}` : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {concept ? <meta name="robots" content="noindex, follow" /> : quiet && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={theme?.paper ?? (desk ? '#f1ecee' : '#140b0e')} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:site_name" content={house.full} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={file('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={file('/favicon-32.png')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={file('/apple-touch-icon.png')} />
+    <link rel="preload" href={file('/fonts/display.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={file('/fonts/ui.woff2')} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {!concept && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {!concept && [organisation, ...data].map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <Panels client:only="preact" transition:persist="panels" />
+    <script>import '../scripts/site';</script>
+  </body>
+</html>

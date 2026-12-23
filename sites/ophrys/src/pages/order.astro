@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Placed from '../components/Placed.tsx';
+import '../styles/desk.css';
+---
+<Base title="Your order" description="Your order with Ophrys." desk hidden>
+  <section class="page wrap"><Placed client:only="preact" /></section>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import '../styles/desk.css';
+import { to } from '../lib/paths';
+---
+<Base title="Page not found" description="This page isn’t here." hidden>
+  <section class="page wrap lost">
+    <Pic id="nature/actias" alt="A luna moth resting on bark" class="oval" ratio="4/5" sizes="(max-width: 899px) 60vw, 28vw" eager />
+    <div class="empty"><h1 class="d1">This one flew off.</h1><p class="lead">The page you asked for isn’t here. It may have moved, or the address may have a slip in it.</p><a class="btn btn--full" href={to('/gowns')}>See all the gowns</a><button class="link" data-panel="search">Search for one by name</button></div>
+  </section>
+</Base>
+<style>
+  .lost { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(30px, 7vw, 120px); align-items: center; }
+  @media (max-width: 899px) { .lost { grid-template-columns: 1fr; } .lost :global(.pic) { width: 60vw; } }
+</style>

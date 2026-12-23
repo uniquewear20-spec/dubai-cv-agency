@@ -42,15 +42,18 @@ function LangSwitch({ lang, setLang, idSuffix }: { lang: Lang; setLang: (l: Lang
 }
 
 export default function SiteHeader({
-  lang, setLang, dark, toggleTheme, onHome = true, current,
+  lang, setLang, dark, toggleTheme, onHome = true, current, cta,
 }: {
   lang: Lang; setLang: (l: Lang) => void; dark: boolean; toggleTheme: () => void;
   /** False on pages other than the homepage: section links then point back to the homepage. */
   onHome?: boolean;
   /** The path of the page being shown, marked as the current page in the navigation. */
   current?: string;
+  /** The page's own main action; "See packages" when left out. */
+  cta?: { href: string; label: string };
 }) {
   const to = (href: string) => (href.startsWith("#") && !onHome ? `/${href}` : href);
+  const main = cta ?? { href: to("#packages"), label: t("cta", lang) };
   const [open, setOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -91,7 +94,7 @@ export default function SiteHeader({
           <button type="button" className="hd-icon" onClick={toggleTheme} aria-label={dark ? t("toLight", lang) : t("toDark", lang)}>
             {dark ? <Sun size={17} strokeWidth={1.75} /> : <Moon size={17} strokeWidth={1.75} />}
           </button>
-          <a href={to("#packages")} className="z-btn z-btn-primary z-btn-small hd-cta">{t("cta", lang)}</a>
+          <a href={main.href} className="z-btn z-btn-primary z-btn-small hd-cta">{main.label}</a>
           <button
             ref={buttonRef}
             type="button"
@@ -115,7 +118,7 @@ export default function SiteHeader({
           </nav>
           <div className="hd-sheet-tools">
             <LangSwitch lang={lang} setLang={setLang} idSuffix="sheet" />
-            <a href={to("#packages")} className="z-btn z-btn-primary z-btn-block" onClick={() => setOpen(false)}>{t("cta", lang)}</a>
+            <a href={main.href} className="z-btn z-btn-primary z-btn-block" onClick={() => setOpen(false)}>{main.label}</a>
             <a href={waLink("Hello Zenith Dubai CV. I have a question.")} target="_blank" rel="noopener noreferrer" className="z-btn z-btn-quiet z-btn-block">{t("whatsapp", lang)}</a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="z-link hd-mail" dir="ltr">{CONTACT_EMAIL}</a>
           </div>

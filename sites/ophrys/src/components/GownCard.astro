@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import Pic from './Pic.astro';
+import { priceLabel, type Gown } from '../lib/gowns';
+import { hasShot } from '../lib/media';
+import { to } from '../lib/paths';
+interface Props { gown: Gown; sizes?: string; eager?: boolean; level?: 'h2' | 'h3'; filterable?: boolean }
+const { gown, sizes = '(max-width: 719px) 50vw, (max-width: 1099px) 33vw, 24vw', eager = false, level: Heading = 'h3', filterable = false } = Astro.props;
+const g = gown.data;
+const second = [`${gown.id}/bodice`, `${gown.id}/cloth`].find(hasShot);
+const facts = filterable ? {
+  'data-inspiration': g.kind, 'data-collection': g.collection, 'data-silhouette': g.silhouette, 'data-sleeves': g.sleeves,
+  'data-colour': g.colours.join('|'), 'data-occasion': g.occasions.join('|'), 'data-availability': g.availability,
+  'data-price': g.price ?? '', 'data-order': g.order, 'data-name': g.name, 'data-added': g.added.getTime(),
+  'data-words': [g.name, g.common, g.latin, g.line, g.kind, g.silhouette, ...g.colours].join(' ').toLowerCase(),
+} : {};
+---
+<article class="card" data-card={gown.id} {...facts}>
+  <a href={to(`/gowns/${gown.id}`)}>
+    <div class="card__frame" data-gown-picture>
+      <Pic id={`${gown.id}/front`} alt={`${g.name}. ${g.line}`} sizes={sizes} eager={eager} ratio="3/4" />
+      {second && <Pic id={second} alt="" class="card__alt" sizes={sizes} />}
+    </div>
+    <div class="card__text">
+      <Heading>{g.name}</Heading>
+      <p>{g.common}</p>
+      <p class="price">{g.availability === 'Sold' ? 'Sold' : priceLabel(g.price)}</p>
+    </div>
+  </a>
+  <button class="round card__wish" data-wish={gown.id} aria-pressed="false" aria-label={`Save ${g.name} to your wishlist`}><Icon name="wish" /></button>
+  <button class="card__look" data-look={gown.id}>Quick look</button>
+</article>

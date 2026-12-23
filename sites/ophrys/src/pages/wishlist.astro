@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Wishlist from '../components/Wishlist.tsx';
+import '../styles/desk.css';
+---
+<Base title="Your wishlist" description="The gowns you’ve saved." desk={false} hidden>
+  <section class="page wrap"><h1 class="d1">Your wishlist</h1><Wishlist client:only="preact" /></section>
+</Base>

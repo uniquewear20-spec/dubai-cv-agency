@@ -5,7 +5,7 @@
 import { FALLBACK_RATES, priceText, type Currency, type Rates } from "@/lib/currency";
 import React, { useEffect, useId, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, X } from "lucide-react";
-import { CONTACT_EMAIL, pick, type L10n, type Lang } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_URL, pick, waLink, type L10n, type Lang } from "@/lib/site";
 import { ENQUIRY_CSS } from "./EnquiryModal";
 
 const L = (en: string, fr: string, ar: string): L10n => ({ en, fr, ar });
@@ -36,8 +36,10 @@ const T = {
   close: L("Close", "Fermer", "إغلاق"),
   needEmail: L("Enter a valid email address.", "Saisissez une adresse e-mail valide.", "أدخل بريداً إلكترونياً صحيحاً."),
   failed: L("The brief could not be sent. Try again, or email us.", "Le brief n'a pas pu être envoyé. Réessayez ou écrivez-nous.", "تعذّر إرسال الملخص. أعد المحاولة أو راسلنا بالبريد."),
+  insp: L("Inspired by {name}", "Inspiré par {name}", "مستوحى من {name}"),
+  inspWa: L("Prefer WhatsApp? Message us about it", "Vous préférez WhatsApp ? Écrivez-nous", "تفضّل واتساب؟ راسلنا بشأنه"),
 };
-const TYPES = ["Real estate", "Beauty & salon", "Restaurant & café", "Hotel & travel", "Clinic & healthcare", "Online store", "Law & consulting", "Fitness & wellness", "Construction & interiors", "Events & weddings", "Landing page", "Booking website", "Other"];
+export const TYPES = ["Real estate", "Beauty & salon", "Restaurant & café", "Hotel & travel", "Clinic & healthcare", "Online store", "Law & consulting", "Fitness & wellness", "Construction & interiors", "Events & weddings", "Landing page", "Booking website", "Other"];
 const PAGES = ["Home", "About", "Services", "Gallery / portfolio", "Prices", "Booking", "Shop", "Blog / news", "FAQ", "Contact"];
 const FEATURES = ["Online booking", "Online payments", "WhatsApp button", "Contact form", "Google Maps", "Property or product listings", "Customer accounts", "Newsletter sign-up", "Reviews"];
 const LANGS = ["English", "Arabic", "French", "Other"];
@@ -68,7 +70,7 @@ const BUDGETS = ["AED 1,000 – 2,000", "AED 2,000 – 5,000", "AED 5,000 – 10
 const WHEN = ["Within 2 weeks", "Within a month", "In 1 – 3 months", "Flexible"];
 const DOMAINS = ["I have a domain", "I need a domain", "Not sure"];
 
-export default function WebsiteBrief({ open, onClose, lang, preset, style, currency = "AED", rates = FALLBACK_RATES }: { open: boolean; onClose: () => void; lang: Lang; preset?: string; style?: string; currency?: Currency; rates?: Rates }) {
+export default function WebsiteBrief({ open, onClose, lang, preset, style, languages, inspired, currency = "AED", rates = FALLBACK_RATES }: { open: boolean; onClose: () => void; lang: Lang; preset?: string; style?: string; languages?: string[]; inspired?: { name: string; slug: string }; currency?: Currency; rates?: Rates }) {
   const approx = lang === "fr" ? "env." : lang === "ar" ? "تقريباً" : "approx.";
   const budgetLabel = (x: string, i: number) => {
     const r = RANGES[i];
@@ -77,11 +79,12 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, curre
     return r[1] ? `${priceText(r[0], currency, rates, approx)} – ${priceText(r[1], currency, rates, "").trim()}` : `${priceText(r[0], currency, rates, approx)} +`;
   };
   const uid = useId();
+  const inspUrl = inspired ? `${SITE_URL}/showcase/${inspired.slug}/` : "";
   const t = (k: keyof typeof T) => pick(T[k], lang);
-  const [f, setF] = useState({ email: "", business: "", phone: "", type: preset ?? TYPES[0], current: "", likes: "", budget: BUDGETS[0], when: WHEN[3], domain: DOMAINS[2], about: "" });
+  const [f, setF] = useState({ email: "", business: "", phone: "", type: preset ?? TYPES[0], current: "", likes: inspired ? `${inspired.name}, ${inspUrl}, ` : "", budget: BUDGETS[0], when: WHEN[3], domain: DOMAINS[2], about: "" });
   const [pages, setPages] = useState<string[]>(["Home", "About", "Services", "Contact"]);
   const [features, setFeatures] = useState<string[]>(["WhatsApp button", "Contact form"]);
-  const [langs, setLangs] = useState<string[]>(["English"]);
+  const [langs, setLangs] = useState<string[]>(languages ?? ["English"]);
   const [styles, setStyles] = useState<string[]>(style ? [style] : []);
   const [logo, setLogo] = useState<File | null>(null);
   const [doc, setDoc] = useState<File | null>(null);
@@ -107,13 +110,14 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, curre
     setError(null);
     setState("sending");
     const message = [
+      ...(inspired ? [`Inspired by: ${inspired.name} (${inspUrl})`] : []),
       `Business: ${f.business || "-"}`, `WhatsApp: ${f.phone || "-"}`, `Type of website: ${f.type}`, `Current website: ${f.current || "-"}`,
       `Pages: ${pages.join(", ") || "-"}`, `Features: ${features.join(", ") || "-"}`, `Style and effects: ${styles.join(", ") || "-"}`, `Languages: ${langs.join(", ") || "-"}`,
       `Websites they like: ${f.likes || "-"}`, `Budget: ${f.budget}`, `Timing: ${f.when}`, `Domain: ${f.domain}`, "", `About the project:`, f.about || "-",
     ].join("\n").slice(0, 4900);
     const fd = new FormData();
     fd.append("senderEmail", f.email.trim());
-    fd.append("subject", `Website project: ${f.type}${f.business ? ` for ${f.business}` : ""}`.slice(0, 150));
+    fd.append("subject", `Website project: ${f.type}${f.business ? ` for ${f.business}` : ""}${inspired ? ` (inspired by ${inspired.name})` : ""}`.slice(0, 150));
     fd.append("message", message);
     fd.append("website", "");
     if (doc) fd.append("cv", doc);
@@ -148,6 +152,12 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, curre
           </div>
           <button type="button" className="hd-icon" onClick={onClose} aria-label={t("close")}><X size={18} /></button>
         </div>
+        {inspired && state !== "sent" && (
+          <p className="wb-insp">
+            <b>{t("insp").replace("{name}", inspired.name)}</b>
+            <a href={waLink(`Hello Zenith Dubai CV, I'd like a website like ${inspired.name} (${inspUrl}) for my business.`)} target="_blank" rel="noopener noreferrer">{t("inspWa")}</a>
+          </p>
+        )}
         {state === "sent" ? (
           <div className="eq-done" role="status">
             <CheckCircle size={28} aria-hidden="true" />
@@ -199,6 +209,9 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, curre
 }
 
 const CSS = `
+.wb-insp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:2px 0 4px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--z-gold) 45%,transparent);border-radius:10px;background:var(--z-gold-wash);font-size:14px;color:var(--z-fg)}
+.wb-insp b{color:var(--z-gold-text);font-weight:600}
+.wb-insp a{color:var(--z-fg-2);text-decoration:underline;text-underline-offset:3px}
 .wb-l{margin-top:14px;font-size:14px;font-weight:600;color:var(--z-fg)}
 .wb-checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .wb-check{display:inline-flex!important;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--z-rule-strong);border-radius:999px;font-size:13.5px!important;font-weight:400!important;cursor:pointer;margin:0!important}
