@@ -447,126 +447,7 @@
   color: #17191d;
 }
 
-/* ---------- uniforms ---------- */
-.nm-uni {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 27vw);
-  background: var(--ground);
-}
-.nm-uni.is-page {
-  padding-top: var(--bar);
-}
-.nm-uni-stage {
-  position: relative;
-  height: min(100svh, 1020px);
-  min-height: 600px;
-  overflow: hidden;
-  background: radial-gradient(60% 34% at 50% 86%, #f6cf9c, transparent), linear-gradient(#66788f, #a99a99 46%, #dca577 74%, #b06f42 74.2%, #6e4024);
-}
-.nm-uni-row {
-  position: absolute;
-  inset: 0;
-}
-.nm-uni-fig {
-  --a: max(var(--d), -1 * var(--d));
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  height: 78%;
-  transform-origin: 50% 100%;
-  transform: translateX(calc(-50% + var(--d) * 13.5vw)) translateY(calc(var(--a) * -2.4%)) scale(calc(1 - min(var(--a), 3) * 0.13));
-  z-index: calc(10 - var(--a));
-  transition: transform 0.9s var(--go);
-}
-.nm-uni-fig[data-on] {
-  z-index: 12;
-}
-.nm-uni-fig > button {
-  display: block;
-  height: 100%;
-}
-.nm-uni-fig img {
-  width: auto;
-  height: 100%;
-  max-width: none;
-  filter: brightness(calc(1 - min(var(--a), 1) * 0.42)) saturate(0.95);
-  transition: filter 0.7s;
-}
-.nm-uni-fig:not([data-on]) > button:hover img {
-  filter: brightness(0.86);
-}
-.nm-dot {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  display: grid;
-  place-items: center;
-  animation: nm-dot 0.5s 0.45s both;
-}
-.nm-dot i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--sun);
-  box-shadow: 0 0 0 5px rgb(243 237 226 / 0.28), 0 0 18px 3px rgb(240 179 104 / 0.6);
-  transition: transform 0.35s var(--go), box-shadow 0.35s;
-}
-.nm-dot:hover i,
-.nm-dot[data-on] i {
-  transform: scale(1.35);
-  box-shadow: 0 0 0 9px rgb(243 237 226 / 0.34), 0 0 26px 8px rgb(240 179 104 / 0.7);
-}
-@keyframes nm-dot {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-.nm-uni-side {
-  display: grid;
-  align-content: center;
-  gap: 24px;
-  padding: calc(var(--bar) + 12px) clamp(24px, 3vw, 56px) 48px;
-}
-.nm-uni-side h3 {
-  font-size: 1.35rem;
-  padding-bottom: 6px;
-}
-.nm-uni-side ul {
-  border-top: 1px solid var(--line);
-}
-.nm-uni-side li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 16px;
-  align-items: baseline;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
-  transition: padding 0.4s var(--go);
-}
-.nm-uni-side li[data-on] {
-  padding-left: 12px;
-}
-.nm-uni-side li a {
-  font-weight: 540;
-}
-.nm-uni-buy {
-  display: flex;
-  gap: 12px;
-  align-items: end;
-}
-.nm-uni-buy label {
-  display: grid;
-  gap: 5px;
-  font-size: 0.875rem;
-  color: var(--soft);
-}
-.nm-uni-buy .nm-btn {
-  flex: 1;
-  padding: 0 14px;
-}
+/* ---------- choices ---------- */
 .nm select {
   height: 52px;
   min-width: 78px;
@@ -581,21 +462,16 @@
 .nm select option {
   color: #17191d;
 }
-.nm-uni-pick {
-  display: none;
-}
 
 @media (max-width: 1020px) {
-  .nm-mark,
-  .nm-uni {
+  .nm-mark {
     grid-template-columns: 1fr;
   }
   .nm-mark-stage {
     height: 74svh;
     min-height: 0;
   }
-  .nm-mark-text,
-  .nm-uni-side {
+  .nm-mark-text {
     padding: 34px var(--pad) 56px;
   }
   .nm-line {
@@ -603,9 +479,6 @@
   }
   .nm-line a {
     height: calc(min(50vh, 600px) * var(--tall));
-  }
-  .nm-uni-fig {
-    transform: translateX(calc(-50% + var(--d) * 25vw)) translateY(calc(var(--a) * -2.4%)) scale(calc(1 - min(var(--a), 3) * 0.14));
   }
   .nm-hours-foot {
     flex-direction: column;
@@ -705,37 +578,6 @@
   .nm-run-text {
     padding: 26px var(--pad) 56px;
   }
-  .nm-uni-stage {
-    height: 82svh;
-    min-height: 0;
-  }
-  .nm-uni-fig {
-    height: 74%;
-    bottom: 9%;
-    transform: translateX(calc(-50% + var(--d) * 47vw)) translateY(calc(var(--a) * -2.4%)) scale(calc(1 - min(var(--a), 3) * 0.16));
-  }
-  .nm-uni-pick {
-    order: -1;
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 calc(var(--pad) * -1);
-    padding: 0 var(--pad);
-  }
-  .nm-uni-pick button {
-    flex: none;
-    padding: 10px 0;
-    color: var(--soft);
-    border-bottom: 2px solid transparent;
-  }
-  .nm-uni-pick button[aria-pressed="true"] {
-    color: var(--ink);
-    border-color: var(--sun-deep);
-  }
-  .nm-uni-side {
-    padding-bottom: 72px;
-  }
 }
 /* calm: every scene stands on its own */
 html[data-nm-calm="1"] .nm-film {
@@ -777,7 +619,6 @@ html[data-nm-calm="1"] .nm-film-say {
   .nm-film-say {
     --say: 1;
   }
-  .nm-uni-fig,
   .nm-run-pics img {
     transition-duration: 0.01s;
   }

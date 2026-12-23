@@ -3,7 +3,7 @@ import Hours from "./Hours";
 import Mark from "./Mark";
 import Opening from "./Opening";
 import Runner from "./Runner";
-import Uniforms from "./Uniforms";
+import Runway from "./Runway";
 
 export default function Home({ wide, tall }: { wide?: string; tall?: string }) {
   return (
@@ -13,7 +13,7 @@ export default function Home({ wide, tall }: { wide?: string; tall?: string }) {
       <Mark />
       <Film />
       <Runner />
-      <Uniforms />
+      <Runway title="Dressed, head to foot" />
     </>
   );
 }

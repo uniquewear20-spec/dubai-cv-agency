@@ -252,7 +252,8 @@
 .mo-scene {
   position: absolute;
   top: -6%;
-  right: 0;
+  /* a little past the edge: the photograph leans with the pointer and must never show where it ends */
+  right: -14px;
   height: 128%;
   aspect-ratio: 1760 / 2352;
   transform-origin: 44.97% 32.57%;

@@ -12,7 +12,7 @@ import { ALL_VIEWS, LOOK_VIEWS } from "./photos";
 import { pressMark, readArt, repair, toPixels, type Art, type Raster } from "./press";
 
 const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3MQDgHvQJDdXT6IO2Dd583p7SEq/";
-const TMP = join(tmpdir(), "nomad-pictures-7");
+const TMP = join(tmpdir(), "nomad-pictures-8");
 
 /** One value per name, shared by every size of a picture, and kept on disk so parallel build workers can reuse it. */
 const memory = new Map<string, Promise<Buffer | null>>();

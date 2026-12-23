@@ -31,12 +31,45 @@ export type CutOptions = {
   /** ignore ground darker by less than this (uneven studio floors), and look for the shadow only here */
   shadowFrom?: number;
   shadowIn?: [number, number, number, number];
+  /**
+   * leftovers that are neither piece nor open ground: inside an outline (fractions of the crop) everything goes, or only what
+   * is as pale and colourless as the studio floor (`light`: from .. to, in brightness), or only skin that shows at a brim
+   */
+  clear?: { area: [number, number][]; light?: [number, number]; skin?: boolean }[];
 };
 
 const WORK = 760;
 const WORK_SHAPE = 1200;
 
 type F = Float32Array;
+
+const soft = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** How much of each point of a grid lies inside an outline given in fractions of it (0..1, soft at the line). */
+function covered(area: [number, number][], w: number, h: number): F {
+  const o = new Float32Array(w * h);
+  const SUB = 3;
+  for (let y = 0; y < h; y++)
+    for (let k = 0; k < SUB; k++) {
+      const Y = (y + (k + 0.5) / SUB) / h;
+      const xs: number[] = [];
+      for (let a = 0, b = area.length - 1; a < area.length; b = a++) {
+        const [xa, ya] = area[a];
+        const [xb, yb] = area[b];
+        if (ya > Y !== yb > Y) xs.push((((xb - xa) * (Y - ya)) / (yb - ya) + xa) * w);
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) {
+        const from = Math.max(0, xs[i]);
+        const to = Math.min(w, xs[i + 1]);
+        for (let x = Math.floor(from); x < to; x++) o[y * w + x] += Math.max(0, Math.min(to, x + 1) - Math.max(from, x)) / SUB;
+      }
+    }
+  return o;
+}
 
 function box(src: F, w: number, h: number, r: number): F {
   if (r < 1) return src;
@@ -503,6 +536,7 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   let y0 = H;
   let x1 = 0;
   let y1 = 0;
+  const zones = (o.clear ?? []).map((z) => ({ ...z, on: covered(z.area, w, h) }));
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const sx = (x + 0.5) * k - 0.5;
@@ -541,8 +575,35 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
           }
         }
       }
+      let kept = 1;
+      for (const z of zones) {
+        const on = lerp(z.on, sx, sy);
+        if (on < 0.004) continue;
+        const top = Math.max(img.data[p], img.data[p + 1], img.data[p + 2]);
+        const low = Math.min(img.data[p], img.data[p + 1], img.data[p + 2]);
+        if (z.skin) {
+          const warm = soft(0.12, 0.3, (img.data[p] - img.data[p + 2]) / (img.data[p] + 14)) * on;
+          const grey = 0.3 * r + 0.59 * g + 0.11 * b;
+          const t = Math.min(1, warm * 3);
+          r += (grey - r) * t;
+          g += (grey - g) * t;
+          b += (grey - b) * t;
+          a *= 1 - warm;
+        } else if (z.light) {
+          const pale = soft(z.light[0], z.light[1], (0.3 * img.data[p] + 0.59 * img.data[p + 1] + 0.11 * img.data[p + 2]) / 255) * (1 - soft(0.15, 0.24, (top - low) / (top + 8))) * on;
+          // what is half floor, half cloth keeps the cloth's part of the colour
+          const t = 1 - pale * 0.75;
+          r *= t;
+          g *= t;
+          b *= t;
+          a *= 1 - pale;
+        } else {
+          a *= 1 - on;
+          kept = 1 - on;
+        }
+      }
       const rim = Math.min(1, Math.max(0, (Math.min(x, y, W - 1 - x, H - 1 - y) - 3) / (W * 0.02)));
-      const s = ks > 0 ? lerp(S, sx, sy) * rim : 0;
+      const s = ks > 0 ? lerp(S, sx, sy) * rim * kept : 0;
       const A = a + (1 - a) * s;
       if (A > 0.004) {
         const f = a / A;
@@ -718,6 +779,36 @@ export function cutGreen(img: Raster): Cut {
         if (x > x1) x1 = x;
       }
   const tall = y1 - y0;
+
+  /*
+   * Black trousers in green light have a ragged edge in the photograph: cloth and ground meet in patches. There the outline is
+   * drawn smooth, like a leg's, and the points along it take the colour of the cloth next to them. Only on dark cloth below the
+   * hips: hands, laces, soles and hair keep every detail.
+   */
+  const twice = (p: F, r: number) => box(box(p, w, h, r), w, h, r);
+  const only = (p: F) => {
+    const c = new Float32Array(w * h);
+    for (let i = 0; i < c.length; i++) c[i] = p[i] * M0[i];
+    return c;
+  };
+  const S = twice(M0, 7);
+  const near6 = twice(M0, 6);
+  const lit = twice(only(Y), 6);
+  const by = twice(M0, 3);
+  const cR = twice(only(R), 3);
+  const cG = twice(only(G), 3);
+  const cB = twice(only(B), 3);
+  const leg = new Float32Array(w * h);
+  for (let i = 0; i < leg.length; i++) {
+    const down = (((i / w) | 0) - y0) / tall;
+    leg[i] = (1 - soft(0.13, 0.2, lit[i] / Math.max(0.02, near6[i]))) * soft(0.44, 0.5, down) * (1 - soft(0.9, 0.95, down));
+    S[i] = Math.min(1, Math.max(0, (S[i] - 0.5) * 5.2 + 0.55));
+    const n = Math.max(0.02, by[i]);
+    cR[i] /= n;
+    cG[i] /= n;
+    cB[i] /= n;
+  }
+
   const cast = new Float32Array(w * h);
   // each column's lowest point, if it is a sole, throws a flat soft shadow at its own height
   for (let x = x0; x <= x1; x++) {
@@ -749,18 +840,26 @@ export function cutGreen(img: Raster): Cut {
     for (let x = 0; x < W; x++) {
       const sx = (x + 0.5) * k - 0.5;
       const sy = (y + 0.5) * k - 0.5;
-      const m = lerp(M, sx, sy);
+      const m0 = lerp(M, sx, sy);
+      const dark = lerp(leg, sx, sy);
+      const m = dark > 0 ? m0 * (1 - dark) + lerp(S, sx, sy) * dark : m0;
       const p = (y * W + x) * ch;
       const q = (y * W + x) * 4;
-      const r = img.data[p];
+      let r = img.data[p];
       let g = img.data[p + 1];
       let b = img.data[p + 2];
       let a = Math.min(1, Math.max(0, (m - 0.3) / 0.5));
       if (a > 0) {
+        if (dark > 0 && Math.min(m0, m) < 0.97) {
+          const t = dark * Math.min(1, (1 - Math.min(m0, m)) * 1.7);
+          r += (255 * lerp(cR, sx, sy) - r) * t;
+          g += (255 * lerp(cG, sx, sy) - g) * t;
+          b += (255 * lerp(cB, sx, sy) - b) * t;
+        }
         // at the edge the pixel's own green decides how much ground is in it
         if (m < 0.97) {
           const v = Math.min((g - r) / (g + 8) - 0.05, (g - r - 7) / 90);
-          a *= (1 - Math.min(1, Math.max(0, v / 0.12))) * (1 - lamp(r / 255, g / 255, b / 255));
+          a *= 1 - (1 - (1 - Math.min(1, Math.max(0, v / 0.12))) * (1 - lamp(r / 255, g / 255, b / 255))) * (1 - 0.95 * dark);
         }
         // the yellow light of the floor on pale suede is taken back to its own beige (skin has far more red, so it is left alone)
         const lack = Math.min(r, g) * 0.76 - b;

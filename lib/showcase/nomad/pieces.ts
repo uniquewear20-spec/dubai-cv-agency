@@ -106,7 +106,7 @@ export const PIECES: Piece[] = [
     spec: [{ title: "Cloth", items: ["Grid fleece, about 280 gsm"] }, { title: "Make", items: ["Flat seams", "Bonded vertical chest pocket", "Long cuffs with thumbholes, bound hem"] }],
     fit: "Close. Size up to layer over a tee and a long-sleeve.", care: ["Wash cold", "Do not tumble dry", "Do not iron"],
     colour: CHARCOAL, ...run(SIZES, 3), views: ["erg-hoodie-front", "erg-hoodie-back", "erg-hoodie-pocket"], stand: "erg-hoodie-front",
-    mark: { how: "The full signature, stitched in ivory", where: "Right chest, opposite the pocket, with a small camel under the hood", view: "erg-hoodie-front" }, collections: ["outdoor"], added: 9,
+    mark: { how: "The full signature, stitched in ivory", where: "Left chest, beside the pocket, with a small camel under the hood", view: "erg-hoodie-front" }, collections: ["outdoor"], added: 9,
   },
   {
     slug: "nomad-cap", name: "Nomad Cap", category: "headwear", wearer: "unisex", hour: "first-light", price: 190,
@@ -191,7 +191,7 @@ export const PIECES: Piece[] = [
     spec: [{ title: "Cloth", items: ["Cotton and nylon twill with stretch"] }, { title: "Make", items: ["Flap cargo pockets", "Shaped knee, gusset", "Elastic waist, ribbed ankle cuffs"] }],
     fit: "Tapered. True to size.", care: ["Wash cold, inside out", "Line dry"],
     colour: BLACK, ...run(SIZES, 9), views: ["wadi-cargo-front", "wadi-cargo-worn", "wadi-cargo-mark"], stand: "wadi-cargo-front",
-    mark: { how: "The camel alone, stitched in ivory", where: "On the right pocket flap", view: "wadi-cargo-mark" }, collections: ["best", "outdoor"], added: 16,
+    mark: { how: "The full signature, stitched in ivory", where: "On the left thigh, just under the hand pocket", view: "wadi-cargo-mark" }, collections: ["best", "outdoor"], added: 16,
   },
   {
     slug: "wadi-wide-cargo", name: "Wadi Wide Cargo", category: "trousers", wearer: "women", hour: "afternoon", price: 640,
@@ -199,8 +199,8 @@ export const PIECES: Piece[] = [
     story: "The women’s cut of the Wadi: a high rise, a wide straight leg, pleats at the knee and the same buttoned flap pockets.",
     spec: [{ title: "Cloth", items: ["Cotton twill, about 300 gsm"] }, { title: "Make", items: ["High rise with a button and zip", "Buttoned flap pockets", "Pleated knee"] }],
     fit: "High rise, wide leg. True to size.", care: ["Wash cold", "Line dry"],
-    colour: BLACK, ...run(HER, 13), views: ["wadi-wide-cargo-front", "wadi-wide-cargo-pocket", "wadi-wide-cargo-folded", "wadi-wide-cargo-back"], stand: "wadi-wide-cargo-front",
-    mark: { how: "The camel alone, stitched in ivory", where: "On the right pocket flap", view: "wadi-wide-cargo-pocket" }, collections: ["new"], added: 7,
+    colour: BLACK, ...run(HER, 13), views: ["wadi-wide-cargo-front", "wadi-wide-cargo-mark", "wadi-wide-cargo-pocket", "wadi-wide-cargo-folded", "wadi-wide-cargo-back"], stand: "wadi-wide-cargo-front",
+    mark: { how: "The full signature, stitched in ivory", where: "On the left thigh, just under the hand pocket", view: "wadi-wide-cargo-mark" }, collections: ["new"], added: 7,
   },
   {
     slug: "erg-rolltop", name: "Erg Roll-Top Pack", category: "bags", wearer: "unisex", hour: "afternoon", price: 890,

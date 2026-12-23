@@ -1,53 +1,16 @@
 "use client";
 
-// The lookbook. The client's runway stage carries the six uniforms: scroll brings the next one forward, its pieces wait
-// beside it. Under it, the campaign as a walk from the road at dawn to the fire.
+// The lookbook: the six uniforms on the runway, and under it the campaign as a walk from the road at dawn to the fire.
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
-import RunwayLookbookStage from "@/components/ui/runway-lookbook-stage";
-import { HOURS, LOOKS, ONE, aed, bySlug } from "@/lib/showcase/nomad/pieces";
-import { ALL_VIEWS, pic } from "@/lib/showcase/nomad/photos";
-import { useNomad } from "./store";
+import { bySlug } from "@/lib/showcase/nomad/pieces";
+import Runway from "./Runway";
 import { BASE, Pic, useIn } from "./ui";
 
 export default function Walk() {
-  const { add, setQuick, count } = useNomad();
-  const act = useRef({ add, setQuick });
-  useEffect(() => {
-    act.current = { add, setQuick };
-  });
-  const looks = useMemo(
-    () =>
-      LOOKS.map((l) => ({
-        src: pic(l.view, 1400, true),
-        alt: ALL_VIEWS[l.view].alt,
-        products: l.parts.map((x) => {
-          const p = bySlug(x.slug)!;
-          return { name: p.name, price: aed(p.price), src: pic(p.stand, 420, true), href: `${BASE}/product/${p.slug}/`, onAdd: () => (p.sizes[0] === ONE ? act.current.add(p.slug, ONE) : act.current.setQuick(p.slug)) };
-        }),
-      })),
-    [],
-  );
   return (
     <>
       <h1 className="nm-vh">Uniforms and campaign</h1>
-      <div className="nm-stage-wrap">
-        <RunwayLookbookStage
-          looks={looks}
-          header={false}
-          height="100svh"
-          nav={HOURS.map((h) => ({ label: h.name, href: `${BASE}/shop/?hour=${h.id}` }))}
-          activeNav={-1}
-          title="Uniforms"
-          blurb="Six ways to be dressed for the desert, head to foot. Scroll to bring the next one forward; its pieces wait on the right."
-          ctaLabel="Shop the look"
-          onShopLook={(i) => act.current.setQuick(LOOKS[i]?.parts.find((x) => bySlug(x.slug)!.sizes[0] !== ONE)?.slug ?? null)}
-          cartCount={count}
-          loop={false}
-          fontSrc={null}
-          ariaLabel="The six NOMAD uniforms"
-        />
-      </div>
+      <Runway title="Six uniforms" />
       <Campaign />
     </>
   );

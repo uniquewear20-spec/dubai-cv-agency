@@ -5,8 +5,9 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 /**
- * The client-supplied component (21st.dev "Runway Fashion Lookbook Carousel"), kept as supplied apart from
- * three NOMAD additions marked below: an optional brand row, product links and a working add-to-bag "+".
+ * The client-supplied component (21st.dev "Runway Fashion Lookbook Carousel"), kept as supplied apart from the additions
+ * marked NOMAD below: product links, a working "+" and heart on every card, the looks' names in the row above the stage,
+ * a line of text per look, figures in several sizes, and a calm mode set by the page.
  *
  * Runway Lookbook — a fashion-house runway page. The collection's looks queue
  * up in depth across the stage, smaller, softer and paler the further back
@@ -31,7 +32,8 @@ gsap.registerPlugin(ScrollTrigger)
 export type RunwayProduct = {
   name: string
   price: string
-  /** NOMAD: where the card leads, and what its "+" does. */
+  /** NOMAD: what the card is called when it is saved, where it leads, and what its "+" does. */
+  id?: string
   href?: string
   onAdd?: () => void
   /** Image for the card. Defaults to the look's own image. */
@@ -50,13 +52,19 @@ export type RunwayLook = {
   src: string
   alt?: string
   products?: RunwayProduct[]
+  /** NOMAD: the figure in other widths and how wide it is drawn, so a slow line loads a light file. */
+  srcSet?: string
+  sizes?: string
+  /** NOMAD: its name in the row above the stage, and a line read in place of the blurb while it is in front. */
+  name?: string
+  note?: string
 }
 
 export type RunwayLookbookProps = {
   looks: RunwayLook[]
   /** Height of the pinned stage. **Must be a definite length.** */
   height?: string
-  brand?: string
+  brand?: React.ReactNode
   /** Header tabs: a label, or a label with an `href`. */
   tabs?: RunwayLink[]
   /** Index of the current tab. */
@@ -90,6 +98,10 @@ export type RunwayLookbookProps = {
   className?: string
   /** NOMAD: hide the component's own brand row when the site header is already on screen. */
   header?: boolean
+  /** NOMAD: the ids of saved products and what a heart does; the visitor's own wish for less motion. */
+  saved?: string[]
+  onSave?: (id: string) => void
+  calm?: boolean
 }
 
 // #region queue
@@ -253,6 +265,9 @@ const CSS =
   ".rwl-card{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;padding:14px 16px 14px;will-change:transform}" +
   ".rwl-card[data-tint]{background:color-mix(in oklab,var(--color-foreground) 4%,var(--color-background))}" +
   ".rwl-heart{width:13px;height:13px;flex:none}" +
+  ".rwl-save{align-self:flex-start;display:grid;place-items:center;width:44px;height:44px;margin:-14px 0 0 -16px;flex:none;background:none;border:0;padding:0;cursor:pointer;color:inherit}" +
+  ".rwl-save[aria-pressed=true] path{fill:currentColor}" +
+  ".rwl-save:focus-visible{outline:2px solid var(--color-primary);outline-offset:-6px;border-radius:6px}" +
   ".rwl-pic{position:relative;flex:1;min-height:0;overflow:hidden;margin:6px 16% 14px}" +
   ".rwl-pic>img{position:absolute;left:50%;max-width:none;width:auto;pointer-events:none;user-select:none}" +
   ".rwl-meta{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 10px}" +
@@ -339,6 +354,9 @@ export default function RunwayLookbook({
   ariaLabel = "Runway lookbook",
   className = "",
   header = true,
+  saved,
+  onSave,
+  calm = false,
 }: RunwayLookbookProps) {
   const count = looks.length
   const trackRef = React.useRef(null as HTMLDivElement | null)
@@ -350,10 +368,17 @@ export default function RunwayLookbook({
   const st = React.useRef(null as ScrollTrigger | null)
   const size = React.useRef({ w: 1, h: 1, railH: 1 })
   const [index, setIndex] = React.useState(0)
+  // NOMAD: the furthest look reached so far plus one: cards beyond it have no picture to load yet
+  const [far, setFar] = React.useState(1)
+  const navRef = React.useRef(null as HTMLElement | null)
+  const named = looks.length > 0 && looks.every((l) => l.name)
   const [narrow, setNarrow] = React.useState(false)
-  const [reduced, setReduced] = React.useState(false)
+  const [system, setSystem] = React.useState(false)
+  const reduced = system || calm
   const onIndexRef = React.useRef(onIndexChange)
-  onIndexRef.current = onIndexChange
+  React.useEffect(() => {
+    onIndexRef.current = onIndexChange
+  })
 
   const cards = React.useMemo(() => {
     const out: { look: number; j: number; p: RunwayProduct; src: string }[] = []
@@ -391,6 +416,7 @@ export default function RunwayLookbook({
     }
     const now = wrapIndex(p, count)
     setIndex((prev) => (prev === now ? prev : now))
+    setFar((prev) => Math.max(prev, now + 1))
   }, [count, counts, cards.length])
 
   React.useEffect(() => {
@@ -399,15 +425,10 @@ export default function RunwayLookbook({
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    // the system setting, or a site switch marking <html data-reduce-motion>
-    const on = () => setReduced(mq.matches || document.documentElement.hasAttribute("data-reduce-motion"))
+    const on = () => setSystem(mq.matches)
     on()
     mq.addEventListener("change", on)
-    window.addEventListener("nomad:motion", on)
-    return () => {
-      mq.removeEventListener("change", on)
-      window.removeEventListener("nomad:motion", on)
-    }
+    return () => mq.removeEventListener("change", on)
   }, [])
 
   // Size: the queue is laid out in fractions of the stage.
@@ -503,6 +524,14 @@ export default function RunwayLookbook({
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" })
   }
 
+  // NOMAD: on a phone the row of names is longer than the screen: the one in front is brought into it
+  React.useEffect(() => {
+    const nav = navRef.current
+    const on = nav?.querySelector<HTMLElement>("[aria-current]")
+    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return
+    nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" })
+  }, [index, reduced, narrow])
+
   const number = String(firstNumber + index)
   const look = looks[index]
   return (
@@ -560,16 +589,22 @@ export default function RunwayLookbook({
             </button>
           </div>
         </header>}
-        <nav className="rwl-nav rwl-cap" aria-label="Categories">
-          {nav.map((t, i) => (
-            <NavLink key={i} link={t} current={i === activeNav} onPress={() => onNavigate?.({ kind: "nav", index: i, label: labelOf(t) })} />
-          ))}
+        <nav className="rwl-nav rwl-cap" aria-label={named ? "Looks" : "Categories"} ref={navRef}>
+          {named
+            ? looks.map((l, i) => <NavLink key={i} link={l.name!} current={i === index} onPress={() => bringForward(i)} />)
+            : nav.map((t, i) => (
+                <NavLink key={i} link={t} current={i === activeNav} onPress={() => onNavigate?.({ kind: "nav", index: i, label: labelOf(t) })} />
+              ))}
         </nav>
         <div className="rwl-body">
           <div ref={stageRef} className="rwl-stage">
             <div className="rwl-copy">
               <h2 className="rwl-title rwl-cap">{title}</h2>
-              {blurb && <p className="rwl-blurb">{blurb}</p>}
+              {(look?.note || blurb) && (
+                <p className="rwl-blurb" key={look?.note ? index : "blurb"}>
+                  {look?.note ?? blurb}
+                </p>
+              )}
             </div>
             {looks.map((lk, i) => (
               <div
@@ -579,14 +614,28 @@ export default function RunwayLookbook({
                 }}
                 className="rwl-fig"
               >
-                <img src={lk.src} alt={lk.alt ?? ""} draggable={false} decoding="async" />
+                <img
+                  ref={(el) => {
+                    if (el?.complete && el.naturalWidth) el.dataset.in = ""
+                  }}
+                  onLoad={(e) => {
+                    e.currentTarget.dataset.in = ""
+                  }}
+                  srcSet={lk.srcSet}
+                  sizes={lk.sizes}
+                  src={lk.src}
+                  alt={lk.alt ?? ""}
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <i />
                 <button
                   type="button"
                   className="rwl-hit"
                   tabIndex={i === index ? -1 : 0}
                   aria-label={"Look " + (firstNumber + i) + (lk.alt ? ": " + lk.alt : "")}
-                  onClick={() => bringForward(i)}
+                  onClick={() => (i === index && onShopLook ? onShopLook(i) : bringForward(i))}
                 />
               </div>
             ))}
@@ -619,10 +668,23 @@ export default function RunwayLookbook({
                     data-tint={c.j % 2 === 0 ? "" : undefined}
                     aria-hidden={c.look !== index}
                   >
-                    <Heart className="rwl-heart" />
+                    {c.p.id && onSave ? (
+                      <button
+                        type="button"
+                        className="rwl-save"
+                        aria-pressed={saved?.includes(c.p.id) ?? false}
+                        aria-label={"Save " + c.p.name}
+                        tabIndex={c.look === index ? 0 : -1}
+                        onClick={() => onSave(c.p.id!)}
+                      >
+                        <Heart className="rwl-heart" />
+                      </button>
+                    ) : (
+                      <Heart className="rwl-heart" />
+                    )}
                     <div className="rwl-pic">
                       <img
-                        src={c.src}
+                        src={c.look <= far ? c.src : undefined}
                         alt=""
                         draggable={false}
                         decoding="async"
