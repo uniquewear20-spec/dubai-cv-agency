@@ -197,7 +197,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(10, 26, 20, 0.7), rgba(10, 26, 20, 0) 55%);
+  background: linear-gradient(90deg, rgb(10 26 20 / 0.86), rgb(10 26 20 / 0.66) 34%, rgb(10 26 20 / 0) 68%);
 }
 .lc-hero-copy {
   position: absolute;
@@ -616,7 +616,7 @@
     grid-template-columns: 1fr;
   }
   .lc-hero::after {
-    background: linear-gradient(0deg, rgba(10, 26, 20, 0.8), rgba(10, 26, 20, 0) 60%);
+    background: linear-gradient(0deg, rgb(10 26 20 / 0.95), rgb(10 26 20 / 0.74) 38%, rgb(10 26 20 / 0) 70%);
   }
   .lc-hero-copy {
     top: auto;
@@ -766,4 +766,14 @@
   .lc-bar { gap: 10px; }
   .lc-logo { font-size: 19px; white-space: nowrap; }
   .lc-bar .lc-btn { padding-inline: 12px; font-size: 13px; white-space: nowrap; }
+}
+/* On a phone the line runs over the slats and their shadows: it gets the paper's own tone behind it. */
+@media (max-width: 760px) {
+  .lc-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(246 241 229 / 0.95) 12%, rgb(246 241 229 / 0.82) 38%, rgb(246 241 229 / 0) 74%);
+  }
+  .lc-band p { left: var(--pad); z-index: 1; max-width: none; }
 }

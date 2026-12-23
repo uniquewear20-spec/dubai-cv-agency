@@ -537,6 +537,14 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
   let x1 = 0;
   let y1 = 0;
   const zones = (o.clear ?? []).map((z) => ({ ...z, on: covered(z.area, w, h) }));
+  // skin at a brim is judged on softened colours, so its edge is a line and not the blocks of a compressed photograph;
+  // what is nearly black has no colour to judge and stays
+  const warmth = new Float32Array(zones.some((z) => z.skin) ? w * h : 0);
+  if (warmth.length) {
+    const r = box(R, w, h, 2);
+    const b = box(B, w, h, 2);
+    for (let i = 0; i < warmth.length; i++) warmth[i] = soft(0.13, 0.26, (r[i] - b[i]) / (r[i] + 0.055)) * soft(0.17, 0.32, r[i]);
+  }
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const sx = (x + 0.5) * k - 0.5;
@@ -582,7 +590,7 @@ export function cutOut(img: Raster, o: CutOptions = {}): Cut {
         const top = Math.max(img.data[p], img.data[p + 1], img.data[p + 2]);
         const low = Math.min(img.data[p], img.data[p + 1], img.data[p + 2]);
         if (z.skin) {
-          const warm = soft(0.12, 0.3, (img.data[p] - img.data[p + 2]) / (img.data[p] + 14)) * on;
+          const warm = lerp(warmth, sx, sy) * on;
           const grey = 0.3 * r + 0.59 * g + 0.11 * b;
           const t = Math.min(1, warm * 3);
           r += (grey - r) * t;

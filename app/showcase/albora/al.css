@@ -795,7 +795,7 @@ html.al-locked {
     top: calc(50% + (232 - 800) * var(--s));
   }
   .al-hero-script {
-    left: calc(50% + 150 * var(--s));
+    left: calc(50% + 112 * var(--s));
     top: calc(50% + (432 - 800) * var(--s));
     font-size: calc(92 * var(--s));
   }
@@ -2722,3 +2722,10 @@ html.al-locked {
 
 /* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
 .al-rif-frame { background-color: #5d6f84; }
+/* Beside the menu the line over the name draws in, and gives way where there is no room for both. */
+@media (min-width: 1001px) and (max-width: 1240px) and (min-aspect-ratio: 1/1) {
+  .al[lang="en"] .al-kicker { letter-spacing: 0.24em; margin-inline-start: 0.12em; }
+}
+@media (min-width: 1001px) and (max-width: 1150px) and (min-aspect-ratio: 1/1) {
+  .al-kicker { display: none; }
+}

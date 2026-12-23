@@ -437,6 +437,7 @@
 }
 .mw-materials li > span,
 .mw-materials li > img {
+  height: auto;
   aspect-ratio: 1;
   overflow: hidden;
 }

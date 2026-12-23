@@ -1208,3 +1208,16 @@
 
 /* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
 .hs-hero { background-color: #54402f; }
+
+/* The opening words have to read over the photograph: this site's own dark tone behind them, none over the subject. */
+@media (min-width: 761px) {
+  .hs-hero::after {
+    background:
+      linear-gradient(90deg, rgb(48 33 22 / 0.62), rgb(48 33 22 / 0.44) 28%, rgb(48 33 22 / 0) 58%),
+      linear-gradient(rgb(22 19 18 / 0) 52%, rgb(22 19 18 / 0.62));
+  }
+}
+@media (max-width: 760px) {
+  .hs-hero::after { background: linear-gradient(0deg, rgb(22 19 18 / 0.88), rgb(22 19 18 / 0.6) 34%, rgb(22 19 18 / 0) 62%); }
+  .hs-hero-copy { bottom: 96px; }
+}

@@ -246,9 +246,8 @@
 }
 .nm-mark-stage {
   position: relative;
-  height: 100svh;
-  min-height: 560px;
-  max-height: 1080px;
+  /* as tall as the text beside it, and never shorter than the window */
+  min-height: clamp(560px, 100svh, 1080px);
   overflow: hidden;
   background: #1d1c1b;
   cursor: none;
@@ -470,6 +469,7 @@
   .nm-mark-stage {
     height: 74svh;
     min-height: 0;
+    max-height: 1080px;
   }
   .nm-mark-text {
     padding: 34px var(--pad) 56px;

@@ -198,7 +198,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(15, 22, 18, 0.7), rgba(15, 22, 18, 0) 55%);
+  background: linear-gradient(90deg, rgb(15 22 18 / 0.82), rgb(15 22 18 / 0.56) 28%, rgb(15 22 18 / 0) 58%);
 }
 .lg-hero-copy {
   position: absolute;
@@ -535,6 +535,7 @@
 }
 .lg-close-ups li > span:first-child,
 .lg-close-ups li > img {
+  height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
@@ -990,12 +991,21 @@
   .lg-bq-img {
     aspect-ratio: 4 / 3;
   }
+  /* the ring stays whole in the upper part, the words stand on velvet below it */
+  .lg-hero {
+    background: #0f1612;
+  }
+  .lg-hero > img,
+  .lg-hero > picture img,
+  .lg-hero > .kit-img-missing {
+    height: 68%;
+  }
   .lg-hero::after {
-    background: linear-gradient(0deg, rgba(15, 22, 18, 0.85), rgba(15, 22, 18, 0) 65%);
+    background: linear-gradient(0deg, #0f1612 32%, rgb(15 22 18 / 0.5) 44%, rgb(15 22 18 / 0) 62%);
   }
   .lg-hero-copy {
     top: auto;
-    bottom: 36px;
+    bottom: 76px;
     translate: none;
     right: var(--pad);
   }

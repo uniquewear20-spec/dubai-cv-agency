@@ -846,6 +846,7 @@
   .ve-trio > div, .ve-trio > img { aspect-ratio: 4 / 3; }
   .ve-svc-pair, .ve-svc-pair.is-flip { grid-template-columns: minmax(0, 1fr); }
   .ve-fh-watch { bottom: auto; top: 76px; }
+  .ve-fh-mark { top: 118px; }
 }
 
 /* Every room, on paper like the rest: the reel's dark stage and film strip take the page's ground. */

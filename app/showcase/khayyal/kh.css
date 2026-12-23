@@ -706,6 +706,7 @@ html.kh-locked body {
 .kh-tiles li > img,
 .kh-tiles li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   margin-bottom: 8px;
@@ -859,6 +860,7 @@ html.kh-locked body {
 .kh-cabin li > img,
 .kh-cabin li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   margin-bottom: 10px;

@@ -184,9 +184,8 @@ const CLEAR: Record<string, NonNullable<CutOptions["clear"]>> = {
     { area: block(0.82, 0.34, 0.08, 0.13), light: [0.55, 0.72] },
   ],
   falcon: [
-    { area: block(0.66, 0.795, 0.34, 0.11), light: [0.42, 0.56] },
-    { area: block(0.1, 0.8, 0.2, 0.08), light: [0.42, 0.56] },
-    { area: block(0.2, 0.852, 0.55, 0.05), light: [0.42, 0.56] },
+    { area: zone("0,0.55 0.045,0.55 0.06,0.602 0.071,0.636 0.091,0.691 0.11,0.7445 0.121,0.779 0.136,0.8085 0.151,0.8232 0.162,0.83 0.2245,0.83 0.236,0.8463 0.251,0.863 0.261,0.875 0.28,0.8885 0.3,0.898 0.33,0.9125 0.36,0.922 0.36,1 0,1") },
+    { area: zone("0.64,0.924 0.66,0.918 0.68,0.905 0.7,0.8905 0.72,0.879 0.74,0.8615 0.748,0.8535 0.758,0.8385 0.768,0.8275 0.7713,0.8285 0.8,0.8262 0.8312,0.8145 0.8611,0.7965 0.886,0.776 0.906,0.7475 0.9185,0.718 0.9249,0.691 0.9284,0.666 0.9334,0.641 0.9434,0.6 0.955,0.55 1,0.55 1,1 0.64,1") },
   ],
   ergMid: [
     { area: zone("0.04,0.73 0.19,0.755 0.23,0.785 0.23,0.8 0.04,0.8"), light: [0.22, 0.34] },
@@ -293,7 +292,7 @@ export const VIEWS: Record<string, View> = {
   "watch-cap-cuff": { id: S.watch, box: [0.5023, 0.5052, 0.4977, 0.4948], ground: "light", alt: "The folded cuff with its woven label, close up", name: "Label", marks: [mark("lockup", "label", 0.665, 0.79, 0.085, { ...woven, rot: 24, down: [108, 0.75], expo: 0.8, mm: 36 })] },
   "watch-cap-back": { id: S.watch, box: [0.5023, 0, 0.4977, 0.4965], ground: "light", alt: "The Merino Watch Cap from the back", name: "Back" },
   "falcon-crossbody-front": { id: S.falcon, box: [0, 0, 0.4907, 0.513], ground: "light", alt: "The Falcon Crossbody in sand canvas, hanging from its strap", marks: [mark("lockup", "stitch", 0.215, 0.392, 0.055, { ...dark, rot: 19, down: [106, 1], mm: 60 })] },
-  "falcon-crossbody-flat": { id: S.falcon, box: [0, 0.5304, 0.4907, 0.4696], ground: "light", alt: "The Falcon Crossbody in sand canvas, from the front", name: "Front", marks: [mark("lockup", "stitch", 0.24, 0.886, 0.06, { ...dark, mm: 60 })], cut: { holes: true, clear: CLEAR.falcon } },
+  "falcon-crossbody-flat": { id: S.falcon, box: [0, 0.5304, 0.4907, 0.4696], ground: "light", alt: "The Falcon Crossbody in sand canvas, from the front", name: "Front", marks: [mark("lockup", "stitch", 0.24, 0.886, 0.06, { ...dark, mm: 60 })], cut: { holes: true, shadow: 0, clear: CLEAR.falcon } },
   "falcon-crossbody-zip": { id: S.falcon, box: [0.5116, 0.5295, 0.4884, 0.4705], ground: "light", alt: "The zips and stitched signature of the Falcon Crossbody, close up", name: "Zips", marks: [mark("lockup", "stitch", 0.86, 0.862, 0.165, { ...dark, rot: -20, down: [76, 1], mm: 60 })] },
   "falcon-crossbody-back": { id: S.falcon, box: [0.5116, 0, 0.4884, 0.513], ground: "light", alt: "The Falcon Crossbody from the back", name: "Back" },
   "erg-rolltop-front": { id: S.rolltop, box: [0.0949, 0.1389, 0.4213, 0.4297], ground: "light", alt: "The Erg Roll-Top Pack in black, from the front", marks: [mark("lockup", "transfer", 0.247, 0.405, 0.072, { rot: 1.5, down: [90, 1] })], cut: { holes: true, clear: CLEAR.rolltop } },
