@@ -342,6 +342,8 @@ html[data-nm-light="night"] .nm-err {
 html.nm-on-stage .nm-bar {
   color: var(--bone);
 }
+/* the uniforms page opens on the stage: one header from the first paint, before the page has woken up */
+.nm-bar:has(~ main > .nm-vh:first-child + .nm-stage-wrap)[data-top="1"]::before,
 html.nm-on-stage .nm-bar::before {
   opacity: 1;
   background: #100e0d;
