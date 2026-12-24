@@ -31,9 +31,9 @@ const FOOTER = {
 };
 
 const COPY = {
-  en: { subject: (s: string) => `Copy: ${s}`, intro: (to: string) => `This is your copy of the application you approved. Zenith sent it to ${to}, with the same attachment.` },
-  fr: { subject: (s: string) => `Copie : ${s}`, intro: (to: string) => `Voici votre copie de la candidature que vous avez validée. Zenith l'a envoyée à ${to}, avec la même pièce jointe.` },
-  ar: { subject: (s: string) => `نسخة: ${s}`, intro: (to: string) => `هذه نسختك من الطلب الذي وافقت عليه. أرسلته Zenith إلى ${to} مع المرفق نفسه.` },
+  en: { subject: (s: string) => `Copy: ${s}`, intro: (to: string, file: boolean) => `This is your copy of the application you approved. Zenith sent it to ${to}${file ? ", with the same attachment" : ""}.` },
+  fr: { subject: (s: string) => `Copie : ${s}`, intro: (to: string, file: boolean) => `Voici votre copie de la candidature que vous avez validée. Zenith l'a envoyée à ${to}${file ? ", avec la même pièce jointe" : ""}.` },
+  ar: { subject: (s: string) => `نسخة: ${s}`, intro: (to: string, file: boolean) => `هذه نسختك من الطلب الذي وافقت عليه. أرسلته Zenith إلى ${to}${file ? " مع المرفق نفسه" : ""}.` },
 };
 
 export const maxDuration = 30;
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     return fail("refused", 422, { to });
   }
   // The copy says where it went. A copy that fails doesn't undo the application.
-  await sendMail({ to: from, subject: COPY[lang].subject(subject), text: `${COPY[lang].intro(to)}\n\n----------\n\n${text}`, attachments })
+  await sendMail({ to: from, subject: COPY[lang].subject(subject), text: `${COPY[lang].intro(to, attachments.length > 0)}\n\n----------\n\n${text}`, attachments })
     .catch(err => console.error("[agent/send] the candidate's copy failed:", err instanceof Error ? err.message : err));
   return ok({ ok: true, usage: credit.usage, ...(outcome === "waiting" ? { waiting: id } : {}) });
 }
