@@ -1,6 +1,6 @@
 "use client";
 // components/websites/Purpose.tsx — the same websites on paper, sorted by the job each does for the business. Every row
-// is a name in its own lettering, the one thing to try on that website, and its door: ajar at rest, open on hover.
+// is a name in its own lettering, the one thing to try on that website, and a picture of it.
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Concept } from "@/lib/showcase/catalog";

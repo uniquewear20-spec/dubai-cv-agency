@@ -214,6 +214,8 @@ export default function SiteHeader({
 }
 
 const CSS = `
+/* On every page: a button as wide as its column may take two lines, so that long names in French fit. */
+.zs .z-btn-block{white-space:normal;text-align:center;text-wrap:balance}
 .hd{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--z-bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-bottom:1px solid var(--z-rule)}
 .hd-row{display:flex;align-items:center;gap:20px;height:68px}
 .hd-logo{display:flex;align-items:center;flex:none}

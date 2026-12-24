@@ -190,6 +190,12 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 .hx-dim i:first-child::before,.hx-dim i:last-child::after{content:"";position:absolute;top:-5px;width:1px;height:11px;background:var(--z-fg-3)}
 .hx-dim i:first-child::before{inset-inline-start:0}
 .hx-dim i:last-child::after{inset-inline-end:0}
+/* French says it in more letters: the struck line stays on one line, and the second breaks before "des carrières". */
+.hx-l1{white-space:nowrap}
+.hx-l2{text-wrap:balance}
+.hx-l1:lang(fr){font-size:clamp(26px,8.6vw,34px)}
+@media (min-width:640px){.hx-l1:lang(fr){font-size:clamp(34px,4.6vw,76px)}}
+@media (min-width:1100px){.hx-l2:lang(fr){font-size:clamp(50px,calc(22vw - 170px),min(8vw,140px))}}
 [dir="rtl"] .hx-title{font-family:var(--font-arabic-serif),var(--font-arabic),serif;font-weight:600}
 [dir="rtl"] .hx-l1{font-size:clamp(26px,3.4vw,52px);line-height:1.35;letter-spacing:0}
 [dir="rtl"] .hx-l2{font-size:clamp(36px,5vw,84px);line-height:1.3;letter-spacing:0}
@@ -200,6 +206,7 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 .hx-row span:first-child{color:var(--z-gold-text)}
 .hx-lede{padding:16px 16px 0;font-size:15.5px;line-height:1.6;color:var(--z-fg-2)}
 .hx-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px 16px}
+@media (max-width:379px){.hx-actions .z-btn{flex:1 1 100%;min-width:0;white-space:normal;text-align:center;text-wrap:balance}}
 .hx-link{color:var(--z-fg);font-size:15px;text-decoration:underline;text-decoration-color:var(--z-gold);text-underline-offset:5px}
 .hx-link:hover{text-decoration-thickness:2px}
 .hx-note{padding:10px 16px;border-top:1px solid var(--hx-line-2);font-size:12.5px;color:var(--z-fg-3)}
