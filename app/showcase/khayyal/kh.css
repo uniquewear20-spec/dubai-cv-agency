@@ -602,7 +602,10 @@ html.kh-locked body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, rgba(11, 11, 12, 0.92) 0%, rgba(11, 11, 12, 0.2) 45%, rgba(11, 11, 12, 0) 70%);
+  /* the second layer keeps the menu readable over the studio light at the top of the photograph */
+  background:
+    linear-gradient(0deg, rgba(11, 11, 12, 0.92) 0%, rgba(11, 11, 12, 0.2) 45%, rgba(11, 11, 12, 0) 70%),
+    linear-gradient(180deg, rgba(11, 11, 12, 0.9) 0, rgba(11, 11, 12, 0.78) 64px, rgba(11, 11, 12, 0) 190px);
 }
 /* the light blade: one line that draws itself across the screen on arrival */
 .kh-blade {
