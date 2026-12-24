@@ -13,6 +13,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useQuery } from "../kit/query";
 import { Footer, Header, Reveal } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const hm = (h: number) => {
   const m = Math.round(h * 60);
@@ -280,6 +281,7 @@ export default function SevenKnotsHome() {
       <a className="sk-concept" href="#faq">
         Concept website. SEVEN KNOTS is fictional.
       </a>
+      <StepAside tag=".sk-concept" />
       <main>
         <section id="top" className="sk-hero" aria-labelledby="sk-h1">
           <picture>

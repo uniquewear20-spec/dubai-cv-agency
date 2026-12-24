@@ -1,34 +1,45 @@
 // lib/email.ts — server only. Sends every email the site sends (contact form, orders, briefs,
-// agent applications) through the Zenith mailbox.
-// Environment variables (Vercel → Settings → Environment Variables):
-//   SMTP_USER   e.g. info@zenithdubaicv.com
-//   SMTP_PASS   the mailbox password (stored as a secret in Vercel, never in code)
-//   CONTACT_TO  where order and contact notifications go (defaults to SMTP_FROM, then SMTP_USER)
-//   SMTP_FROM   optional sender address, for mail services whose login is not an address
-//               (defaults to SMTP_USER)
-//   SMTP_HOST / SMTP_PORT / SMTP_SECURE  optional. The default is Microsoft 365
-//               (smtp.office365.com, 587, STARTTLS): zenithdubaicv.com's mail is hosted there
-//               (MX zenithdubaicv-com.mail.protection.outlook.com, checked 22 Oct 2026). The mailbox
-//               needs SMTP AUTH turned on (GoDaddy: Email & Office Dashboard → the mailbox →
-//               SMTP Authentication). GoDaddy's own SMTP (smtpout.secureserver.net) only works for
-//               GoDaddy Workspace mailboxes.
+// agent applications), always from the Zenith address.
+//
+// Two ways out:
+//   Resend       when RESEND_API_KEY is set (Vercel's Resend integration sets it). Mail leaves through Resend's servers
+//                from the verified domain zenithdubaicv.com. No mailbox password is involved, and it isn't affected by
+//                Microsoft switching off password logins for sending from the end of January 2027.
+//   The mailbox  otherwise, by SMTP:
+//     SMTP_USER   e.g. info@zenithdubaicv.com
+//     SMTP_PASS   the mailbox password (stored as a secret in Vercel, never in code)
+//     SMTP_HOST / SMTP_PORT / SMTP_SECURE  optional. The default is Microsoft 365
+//                 (smtp.office365.com, 587, STARTTLS): zenithdubaicv.com's mail is hosted there
+//                 (MX zenithdubaicv-com.mail.protection.outlook.com, checked 22 Oct 2026). The mailbox
+//                 needs SMTP AUTH turned on (GoDaddy: Email & Office Dashboard → the mailbox →
+//                 SMTP Authentication). GoDaddy's own SMTP (smtpout.secureserver.net) only works for
+//                 GoDaddy Workspace mailboxes.
+// Both:
+//   SMTP_FROM   optional sender address (defaults to SMTP_USER, then to the site's address)
+//   CONTACT_TO  where order and contact notifications go (defaults to the sender address)
 
 import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export type Attachment = Mail.Attachment;
 
+const resendKey = (): string | null => process.env.RESEND_API_KEY?.trim() || null;
+
 export function emailConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  return Boolean(resendKey() || (process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim()));
 }
 
-/** The address mail is sent from. */
+const DOMAIN = CONTACT_EMAIL.split("@")[1];
+
+/** The address mail is sent from. Resend only sends from the verified domain. */
 export function fromAddress(): string {
-  return process.env.SMTP_FROM?.trim() || process.env.SMTP_USER!.trim();
+  const set = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || CONTACT_EMAIL;
+  return resendKey() && !set.toLowerCase().endsWith(`@${DOMAIN}`) ? CONTACT_EMAIL : set;
 }
 
 export function adminAddress(): string | null {
-  return process.env.CONTACT_TO?.trim() || process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || null;
+  return process.env.CONTACT_TO?.trim() || (emailConfigured() ? fromAddress() : null);
 }
 
 /** Escapes text before it goes into an HTML email. */
@@ -66,6 +77,89 @@ function getTransport(): nodemailer.Transporter {
   return transport;
 }
 
+// ── Resend ───────────────────────────────────────────────────────────────────
+
+// Local tests only: a stand-in for Resend. Never active on Vercel.
+const RESEND_API = (!process.env.VERCEL && process.env.RESEND_API_BASE_TEST?.trim()) || "https://api.resend.com";
+
+/** Resend's refusal, in the shape a mail server's error has, so logs and checks read the same. */
+class ResendError extends Error {
+  constructor(readonly responseCode: number, readonly code: string, readonly response: string) {
+    super(`Resend ${responseCode} ${code}: ${response}`);
+    this.name = "ResendError";
+  }
+}
+
+async function resend(path: string, init: { method: "GET" | "POST"; body?: unknown; once?: string }): Promise<Record<string, unknown>> {
+  const res = await fetch(`${RESEND_API}${path}`, {
+    method: init.method,
+    headers: {
+      Authorization: `Bearer ${resendKey()!}`,
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.once ? { "Idempotency-Key": init.once } : {}),
+    },
+    body: init.body ? JSON.stringify(init.body) : undefined,
+    cache: "no-store",
+    signal: AbortSignal.timeout(12_000),
+  });
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) throw new ResendError(res.status, String(data.name ?? "error"), String(data.message ?? res.statusText));
+  return data;
+}
+
+/** Sends one message. Tries again when Resend asks to wait or can't be reached; the same key makes sure it goes out once. */
+async function sendWithResend(message: Record<string, unknown>): Promise<string> {
+  const once = crypto.randomUUID();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const { id } = await resend("/emails", { method: "POST", body: message, once });
+      return String(id ?? "");
+    } catch (err) {
+      const status = err instanceof ResendError ? err.responseCode : 0;
+      if (attempt === 3 || (status && status !== 429 && status < 500)) throw err;
+      await new Promise(done => setTimeout(done, 1100 * attempt));
+    }
+  }
+}
+
+/** What became of a message Resend took: "sent", "delivered", "bounced"… Null when Resend can't say. */
+export async function mailEvent(id: string): Promise<string | null> {
+  if (!resendKey() || !id) return null;
+  const mail = await resend(`/emails/${encodeURIComponent(id)}`, { method: "GET" }).catch(() => null);
+  return typeof mail?.last_event === "string" ? mail.last_event : null;
+}
+
+/** What the receiving server did with one message, asked again until it answers or `wait` milliseconds have passed.
+ *  Null through the mailbox, where only our own server's word exists. */
+export async function mailOutcome(id: string, wait = 0): Promise<"delivered" | "refused" | "waiting" | null> {
+  if (!resendKey()) return null;
+  const until = Date.now() + wait;
+  for (let pause = 600; ; pause = Math.min(pause * 1.6, 3000)) {
+    const event = await mailEvent(id);
+    if (event && /^(delivered|opened|clicked|complained)$/.test(event)) return "delivered";
+    if (event && /^(bounced|failed|suppressed|canceled)$/.test(event)) return "refused";
+    if (Date.now() + pause > until) return "waiting";
+    await new Promise(done => setTimeout(done, pause));
+  }
+}
+
+async function checkResend(): Promise<EmailCheck> {
+  const base = { server: "Resend", checkedAt: new Date().toISOString() };
+  try {
+    const { data } = await resend("/domains", { method: "GET" });
+    const domain = (Array.isArray(data) ? data : []).find((d: { name?: string }) => d.name === DOMAIN) as { status?: string } | undefined;
+    if (domain?.status === "verified") return { ...base, ok: true };
+    return { ...base, ok: false, problem: "domain", code: domain?.status ?? "missing", detail: `${DOMAIN} is ${domain ? `"${domain.status}"` : "not set up"} at Resend.` };
+  } catch (err) {
+    const e = err as Partial<ResendError>;
+    // A key that may only send can't read the list of domains. It is still a valid key.
+    if (e.code === "restricted_api_key") return { ...base, ok: true, detail: "The key may only send, so the domain can't be checked here." };
+    const problem = e.responseCode === 401 || e.responseCode === 403 ? "auth" : e.responseCode ? "other" : "connection";
+    console.error(`[email] Resend check failed: ${emailErrorCode(err)} ${serverDetail(err) ?? ""}`);
+    return { ...base, ok: false, problem, code: emailErrorCode(err), detail: serverDetail(err) };
+  }
+}
+
 /** A short, secret-free description of a mail error for logs and the status check, e.g. "EAUTH 535 5.7.139". */
 export function emailErrorCode(err: unknown): string {
   const e = (err ?? {}) as { code?: string; responseCode?: number; response?: string };
@@ -76,8 +170,8 @@ export function emailErrorCode(err: unknown): string {
 export interface EmailCheck {
   ok: boolean;
   server: string;
-  /** "auth": the server refused the login (password, or SMTP AUTH switched off for the mailbox). */
-  problem?: "not-configured" | "auth" | "connection" | "other";
+  /** "auth": the server refused the login (password, or SMTP AUTH switched off for the mailbox). "domain": Resend hasn't verified it. */
+  problem?: "not-configured" | "auth" | "domain" | "connection" | "other";
   code?: string;
   /** The server's own explanation, with any email address removed. */
   detail?: string;
@@ -94,15 +188,23 @@ function serverDetail(err: unknown): string | undefined {
 let lastCheck: { at: number; result: EmailCheck } | null = null;
 const CHECK_TTL = 15 * 60_000;
 
-/** Logs in to the mail server without sending anything. Cached for 15 minutes per server instance. */
+/** Checks that mail can be sent, without sending anything. Cached for 15 minutes per server instance once it works. */
 export async function checkEmail(): Promise<EmailCheck> {
   if (lastCheck && Date.now() - lastCheck.at < CHECK_TTL) return lastCheck.result;
+  if (resendKey()) {
+    const result = await checkResend();
+    if (result.ok) lastCheck = { at: Date.now(), result };
+    return result;
+  }
   const { host, port } = smtpServer();
   const server = `${host}:${port}`;
   let result: EmailCheck;
   if (!emailConfigured()) {
     result = { ok: false, server, problem: "not-configured", checkedAt: new Date().toISOString() };
   } else {
+    // Kept in the server log only: compared with the address in a "new sign-in" alert, it proves whether the alert was ours.
+    const from = await fetch("https://checkip.amazonaws.com", { signal: AbortSignal.timeout(2500) }).then(r => r.text()).then(t => t.trim().slice(0, 45)).catch(() => "unknown");
+    console.log(`[email] signing in to ${server} from ${from}`);
     try {
       await getTransport().verify();
       result = { ok: true, server, checkedAt: new Date().toISOString() };
@@ -127,22 +229,42 @@ export async function sendMail(opts: {
   /** Display name for the sender; the address is always the Zenith mailbox. */
   fromName?: string;
   attachments?: Attachment[];
-}): Promise<void> {
-  if (!emailConfigured()) throw new Error("SMTP_USER / SMTP_PASS are not configured.");
+}): Promise<{ id: string }> {
+  if (!emailConfigured()) throw new Error("Email is not configured: RESEND_API_KEY, or SMTP_USER and SMTP_PASS.");
   const name = (opts.fromName ?? "Zenith Dubai CV").replace(/["\r\n<>]/g, "").slice(0, 80);
-  await getTransport().sendMail({
-    from: `"${name}" <${fromAddress()}>`,
+  const from = `"${name}" <${fromAddress()}>`;
+  const subject = opts.subject.replace(/[\r\n]+/g, " ").slice(0, 200);
+  if (resendKey()) {
+    const id = await sendWithResend({
+      from, to: opts.to, subject, text: opts.text,
+      ...(opts.html ? { html: opts.html } : {}),
+      ...(opts.bcc ? { bcc: opts.bcc } : {}),
+      ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
+      ...(opts.attachments?.length ? {
+        attachments: opts.attachments.map(a => ({
+          filename: String(a.filename ?? "file"),
+          content: Buffer.from(a.content as Buffer | string).toString("base64"),
+          ...(a.contentType ? { content_type: a.contentType } : {}),
+        })),
+      } : {}),
+    });
+    console.log(`[email] Resend took ${id}`); // the id only, to look a mail up at Resend
+    return { id };
+  }
+  const sent = await getTransport().sendMail({
+    from,
     to: opts.to,
     bcc: opts.bcc,
     replyTo: opts.replyTo,
-    subject: opts.subject.slice(0, 200),
+    subject,
     text: opts.text,
     html: opts.html,
     attachments: opts.attachments,
   });
+  return { id: String(sent.messageId ?? "") };
 }
 
-/** A plain, readable HTML layout for transactional emails. Body lines are escaped here. */
+/** A plain, readable HTML layout for transactional emails. Body lines are escaped here. Gmail drops what stands on <html> and <body>, so the reading direction is on the card itself. */
 export function htmlEmail(opts: { title: string; lines: string[]; rows?: [string, string][]; cta?: { label: string; href: string }; footer?: string; rtl?: boolean }): string {
   const dir = opts.rtl ? "rtl" : "ltr";
   const align = opts.rtl ? "right" : "left";
@@ -153,7 +275,7 @@ export function htmlEmail(opts: { title: string; lines: string[]; rows?: [string
     ? `<p style="margin:24px 0"><a href="${esc(opts.cta.href)}" style="display:inline-block;background:#c8a96e;color:#1a1410;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">${esc(opts.cta.label)}</a></p>`
     : "";
   return `<!doctype html><html dir="${dir}"><body style="margin:0;background:#f7f3ee;padding:24px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6dccd;border-radius:14px;padding:28px;text-align:${align}">
+<div dir="${dir}" style="direction:${dir};max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6dccd;border-radius:14px;padding:28px;text-align:${align}">
 <p style="margin:0 0 6px;color:#7d5f22;font-size:13px;font-weight:600">Zenith Dubai CV</p>
 <h1 style="margin:0 0 16px;color:#1a1410;font-size:22px;line-height:1.3;font-family:Georgia,serif;font-weight:normal">${esc(opts.title)}</h1>
 ${opts.lines.map(l => `<p style="margin:0 0 12px;color:#3d332b;font-size:15px;line-height:1.6">${esc(l)}</p>`).join("")}

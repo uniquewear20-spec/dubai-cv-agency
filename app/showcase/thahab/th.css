@@ -639,6 +639,7 @@ html.th-locked body {
 .th-timeline li > img,
 .th-timeline li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: 6px;
@@ -673,6 +674,7 @@ html.th-locked body {
 .th-tent-list article > img,
 .th-tent-list article > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 6px;
@@ -692,6 +694,7 @@ html.th-locked body {
 .th-strip li > img,
 .th-strip li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   border-radius: 6px;
@@ -1065,7 +1068,7 @@ html.th-locked body {
 .thp-sum .th-btn { width: 100%; margin-top: 24px; }
 .thp-inside { padding: clamp(70px, 8vw, 130px) 0; background: var(--glass-2); color: var(--stone); }
 .thp-inside ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 var(--pad); }
-.thp-inside li > :first-child { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; margin-bottom: 12px; }
+.thp-inside li > :first-child { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; margin-bottom: 12px; }
 .thp-inside p { font-size: 15px; opacity: 0.84; }
 .thp-other { position: relative; display: block; height: min(70vh, 640px); overflow: hidden; color: var(--stone); text-decoration: none; }
 .thp-other img { width: 100%; height: 100%; object-fit: cover; }
@@ -1084,3 +1087,8 @@ html.th-locked body {
 /* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
 .th-hero,
 .th-arrive { background-color: #6a4526; }
+
+/* On a phone the words stand on the pale tents and the sand. */
+@media (max-width: 760px) {
+  .th-hero::after { background: linear-gradient(to top, rgb(42 28 16 / 0.84), rgb(42 28 16 / 0.62) 240px, rgb(42 28 16 / 0.36) 410px, rgb(42 28 16 / 0) 570px); }
+}

@@ -9,6 +9,7 @@
 
 import { randomBytes } from "node:crypto";
 import type { Metadata } from "next";
+import { ICONS } from "@/lib/offer/meta";
 import { after } from "next/server";
 import { decodeOrderMeta, type Lang } from "@/lib/checkout/catalog";
 import {
@@ -19,6 +20,7 @@ import { orderFacts, sendPaidOrderEmails, sendPaymentStatusEmails } from "@/lib/
 import SuccessView, { type OrderResult } from "./SuccessView";
 
 export const metadata: Metadata = {
+  icons: ICONS,
   title: "Your order",
   robots: { index: false, follow: false },
 };
@@ -48,9 +50,10 @@ function toResult(order: PayPalOrder): OrderResult {
     amountAed: f.amountAed,
     tier: f.tier,
     bundle: meta?.bundle ?? null,
-    itemCount: f.items.length,
+    items: f.items,
     ebook: f.ebook,
-    ai: f.ai,
+    plan: f.plan,
+    brief: f.brief,
   };
 }
 

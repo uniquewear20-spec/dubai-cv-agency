@@ -888,3 +888,8 @@
 
 /* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
 .tt2-hero { background-color: #5b4c3a; }
+
+/* On a phone the words stand on the pale floors. */
+@media (max-width: 760px) {
+  .tt2-hero::after { background: linear-gradient(to top, rgb(30 24 18 / 0.76), rgb(30 24 18 / 0.66) 140px, rgb(30 24 18 / 0.46) 300px, rgb(30 24 18 / 0) 440px); }
+}

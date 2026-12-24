@@ -8,6 +8,7 @@ import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { MawqidProvider, useMawqid } from "./state";
 import { useBase } from "../kit/base";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 /** The counter from above: a horseshoe of fourteen stools around one ember. */
 export function Mark({ size = 34 }: { size?: number }) {
@@ -159,10 +160,13 @@ function ConceptTag() {
   const base = useBase("mawqid");
   const { t } = useMawqid();
   return (
-    <a className="mq-concept" href={`${base}#faq`}>
-      <span className="mq-concept-dot" aria-hidden />
-      {t.concept}
-    </a>
+    <>
+      <a className="mq-concept" href={`${base}#faq`}>
+        <span className="mq-concept-dot" aria-hidden />
+        {t.concept}
+      </a>
+      <StepAside tag=".mq-concept" />
+    </>
   );
 }
 

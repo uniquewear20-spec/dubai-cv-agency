@@ -9,13 +9,13 @@ import Link from "next/link";
 import { Play, Square } from "lucide-react";
 import { AgentContext, useAgent } from "../context";
 import type { Access } from "@/lib/agent/types";
-import AccessPanel from "../AccessPanel";
+import { Unlock } from "../PlanCard";
 import Interviewer from "./Interviewer";
 import Room, { useReducedMotion } from "./Room";
 import Setup, { type StartOptions } from "./Setup";
 import Report from "./Report";
 import HistoryView from "./History";
-import { IV_COPY } from "@/lib/agent/interview/copy";
+import { IV_COPY, lookLabel } from "@/lib/agent/interview/copy";
 import { familyOfTitle } from "@/lib/agent/titles";
 import { delKV, getKV, setKV } from "@/lib/agent/store";
 import { IvError, MAX_RECORDS, candidateOf, defaultPrefs, historyOf, isRecord, ivStart } from "@/lib/agent/interview/client";
@@ -61,8 +61,8 @@ function Locked() {
       </header>
       <section className="za-iv-preview">
         <div className="za-iv-stage za-iv-stage-sm">
-          <Interviewer key={look} look={look} mode={speaking ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[look]}: ${c.room.label}`} className="za-iv-avatar" />
-          <p className="za-iv-label">{c.room.label}</p>
+          <Interviewer key={look} look={look} mode={speaking ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[look]}: ${lookLabel(c.room, LOOKS[look].presentation === "female")}`} className="za-iv-avatar" />
+          <p className="za-iv-label">{lookLabel(c.room, LOOKS[look].presentation === "female")}</p>
         </div>
         <div className="za-iv-preview-text">
           <fieldset className="za-iv-fieldset za-iv-pick">
@@ -71,7 +71,7 @@ function Locked() {
               {LOOK_IDS.map(l => (
                 <label key={l} className="za-iv-look">
                   <input type="radio" name="za-iv-preview-look" checked={look === l} onChange={() => pick(l)} />
-                  <span className="za-iv-look-pic"><Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${c.room.label}`} /></span>
+                  <span className="za-iv-look-pic"><Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${lookLabel(c.room, LOOKS[l].presentation === "female")}`} /></span>
                   <span className="za-iv-look-name">{c.looks[l]}</span>
                 </label>
               ))}
@@ -83,10 +83,10 @@ function Locked() {
           <VoiceNote c={c} look={look} lv={lv} onLook={pick} />
           <p className="za-iv-captions za-iv-captions-sm" dir="auto">{c.locked.previewLine}</p>
           <p className="za-hint">{c.locked.previewNote}{lv.voices.length ? "" : ` ${c.setup.voiceMissing}`}</p>
-          <p><Link href="/#packages" className="za-textlink">{c.locked.packages}</Link></p>
+          <p><Link href="/pricing/" className="za-textlink">{c.locked.packages}</Link></p>
         </div>
       </section>
-      <AccessPanel />
+      <Unlock />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export default function InterviewView({ jobId }: { jobId: string | null }) {
 function CoachScreens({ jobId, onTrial }: { jobId: string | null; onTrial?: () => void }) {
   const { lang, access, profile } = useAgent();
   const c = IV_COPY[lang];
-  const coach = Boolean(access?.coach || access?.plan);
+  const coach = Boolean(access?.coach);
   const [loaded, setLoaded] = useState(false);
   const [records, setRecords] = useState<IvRecord[]>([]);
   const [active, setActive] = useState<IvActive | null>(null);

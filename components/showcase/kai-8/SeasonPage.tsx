@@ -10,6 +10,7 @@ import { FISH, MONTHS, evening, inSeason, type Fish } from "@/lib/showcase/kai-8
 import { useDubaiNow } from "../kit/dubai";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Sheet } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const Brush = ({ f }: { f: Pick<Fish, "id" | "chars"> }) => (
   <svg viewBox={`-50 0 100 ${f.chars * 100}`} aria-hidden>
@@ -34,6 +35,7 @@ export default function SeasonPage() {
       <Bar onMenu={() => setMenu(true)} />
       <Sheet open={menu} close={close} />
       <Link className="k8-concept" href="/showcase/kai-8/#faq">Concept website. KAI 8 is fictional.</Link>
+      <StepAside tag=".k8-concept" />
       <main>
         <section className="k8p-wall" aria-labelledby="k8p-h">
           <div className="k8p-head">

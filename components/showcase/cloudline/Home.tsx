@@ -12,6 +12,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useQuery } from "../kit/query";
 import { Bar, Footer, Reveal } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 /** The altimeter: one tick per section, a reading that falls from the summit as you scroll down. */
 function Altimeter() {
@@ -446,6 +447,7 @@ export default function CloudlineHome() {
       <a className="cl-concept" href="#faq">
         Concept website. CLOUDLINE is fictional.
       </a>
+      <StepAside tag=".cl-concept" />
       <main>
         <Hero />
         <Intro />

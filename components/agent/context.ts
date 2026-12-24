@@ -3,7 +3,8 @@
 
 import { createContext, useContext } from "react";
 import type { AgentCopy } from "@/lib/agent/i18n";
-import type { Access, AgentStatus, Application, Job, PackageKey, Profile, SearchQuery, Usage } from "@/lib/agent/types";
+import type { KitCopy } from "@/lib/agent/kit-copy";
+import type { Access, AccountView, AgentStatus, Application, Job, PackageKey, Profile, SearchQuery, Usage, Verdict } from "@/lib/agent/types";
 import type { SavedSearch } from "@/lib/agent/store";
 import type { Match } from "@/lib/agent/score";
 
@@ -12,9 +13,13 @@ export type Lang = "en" | "fr" | "ar";
 
 export interface Scored { job: Job; match: Match }
 
+export type KitResult = { ok: true; app: Application; charged: boolean; dropped: number; account: AccountView } | { ok: false; error: string; code?: string };
+
 export interface AgentState {
   lang: Lang;
   t: AgentCopy;
+  /** The words of the kit, the plan, approval and sync. */
+  k: KitCopy;
   ready: boolean;
   persistent: boolean;
   status: AgentStatus | null;
@@ -37,12 +42,28 @@ export interface AgentState {
   hidden: string[];
   hideJob: (id: string) => Promise<void>;
   access: Access | null;
-  usage: { drafts: Usage; sends: Usage } | null;
+  /** The customer's account: applications left, dates. Null without a purchase. */
+  account: AccountView | null;
+  /** Whether AI applications can be written now: bought, open, some left, and switched on here. */
+  canWrite: boolean;
+  /** Emails Zenith sent for the customer today. */
+  sends: Usage | null;
+  setSends: (u: Usage) => void;
   verifyAccess: (proof: string) => Promise<string | null>;
   forgetAccess: () => Promise<void>;
-  setUsage: (u: Partial<{ drafts: Usage; sends: Usage }>) => void;
-  consent: boolean;
-  giveConsent: () => Promise<void>;
+  /** Writes the kit for a saved application, or another version of it, and saves it. */
+  writeKit: (app: Application, lang: Lang) => Promise<KitResult>;
+  /** Gives an application back: the job closed before the customer applied. */
+  returnApp: (app: Application) => Promise<boolean>;
+  /** The AI's reading of the best matches, by job. */
+  verdicts: Record<string, Verdict>;
+  readMatches: (jobs: Job[]) => Promise<string | null>;
+  /** Runs `then` once the customer has agreed that the AI reads the CV (asks the first time). */
+  withConsent: (then: () => void) => void;
+  /** Work kept on all devices: when it was last saved, or null when that is off. */
+  synced: string | null;
+  syncOn: () => Promise<boolean>;
+  syncOff: () => Promise<void>;
   go: (view: View, appId?: string) => void;
   /** Opens the interview coach, set up for a saved job. */
   practise: (jobId: string) => void;

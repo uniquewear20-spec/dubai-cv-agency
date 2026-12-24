@@ -449,7 +449,7 @@ html.hy-locked body {
   margin: 0;
 }
 .hy-drawer .hy-engine {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 .hy-modal {
   position: fixed;
@@ -2067,7 +2067,7 @@ html.hy-locked body {
   .hy-faq,
   .hy-engine,
   .hy-rp-facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hy-island-text,
   .hy-island-img {
@@ -2154,3 +2154,15 @@ html.hy-locked body {
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .hy { color-scheme: light; }
+/* The line over the title stands on a pale sky. */
+.hy-kicker { opacity: 1; text-shadow: 0 1px 14px rgb(0 0 0 / 0.45); }
+
+/* On a phone the words lie right across the pale sky, so the dark comes up from the water instead of in from the side.
+   Measured from the bottom, where the words stand, so that a short phone is covered as well. */
+@media (max-width: 760px) {
+  .hy .hy-above::after,
+  .hy[dir="rtl"] .hy-above::after {
+    background: linear-gradient(to top, rgb(6 26 33 / 0.7), rgb(6 26 33 / 0.64) 170px, rgb(6 26 33 / 0.56) 480px, rgb(6 26 33 / 0.1) 630px, rgb(6 26 33 / 0.14) 88%, rgb(6 26 33 / 0.34));
+  }
+  .hy-bar[data-on="dark"] { background: linear-gradient(rgb(6 26 33 / 0.62), rgb(6 26 33 / 0.34) 60%, rgb(6 26 33 / 0)); }
+}

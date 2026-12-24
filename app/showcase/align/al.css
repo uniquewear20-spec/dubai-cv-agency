@@ -849,6 +849,12 @@
 
 /* Short on a phone, where the full sentence would cover what you are reading. The link still opens the full answer. */
 @media (max-width: 700px) {
-  .al-concept { font-size: 0; }
+  .al-concept { font-size: 0; left: auto; right: 14px; }
   .al-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
+}
+/* Phones: the title and its button fit the first screen, and the line about the hour gets a card of its own. */
+@media (max-width: 760px) {
+  .al-hero { grid-template-rows: minmax(34svh, 1fr) auto; }
+  .al-hero-img { min-height: 0; }
+  .al-calm p { left: var(--pad); right: var(--pad); top: auto; bottom: 20px; translate: none; max-width: none; padding: 14px 16px; background: rgb(255 255 255 / 0.92); border-radius: 12px; font-size: 24px; line-height: 1.08; }
 }

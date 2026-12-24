@@ -13,6 +13,7 @@ import { Img } from "../kit/Img";
 import { useReveal } from "../kit/hooks";
 import { Bar, Footer } from "./Chrome";
 import { todayIn } from "@/lib/showcase/today";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const noSub = () => () => {};
 
@@ -465,6 +466,7 @@ export default function Mews22Home() {
       <a className="mw-concept" href="#faq">
         Concept website. Mews 22 is fictional.
       </a>
+      <StepAside tag=".mw-concept" />
       <main>
         <Hero />
         <Facts />

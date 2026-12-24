@@ -9,7 +9,7 @@ import { useAgent } from "../context";
 import { Notice, fmtDate } from "../parts";
 import Interviewer from "./Interviewer";
 import { useReducedMotion } from "./Room";
-import { IV_COPY } from "@/lib/agent/interview/copy";
+import { IV_COPY, lookLabel } from "@/lib/agent/interview/copy";
 import { LOOKS, LOOK_IDS, type LookId } from "@/lib/agent/interview/looks";
 import { Speaker, canListen, canSpeak, installOnDevice, newClock, onDeviceStatus, speechLang } from "@/lib/agent/interview/speech";
 import { VoiceNote, useLookVoice, voiceKey, voiceLabel, voiceOptions } from "./voice";
@@ -240,8 +240,8 @@ export default function Setup({ prefs, onPrefs, preset, onStart, records, onHist
                 <input type="radio" name={`${id}-look`} checked={p.look === l} onChange={() => { speaker.current?.stop(); setTesting(false); update({ look: l }); }} />
                 <span className="za-iv-look-pic">
                   {p.look === l
-                    ? <Interviewer look={l} mode={testing ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[l]}: ${c.room.label}`} />
-                    : <Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${c.room.label}`} />}
+                    ? <Interviewer look={l} mode={testing ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[l]}: ${lookLabel(c.room, LOOKS[l].presentation === "female")}`} />
+                    : <Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${lookLabel(c.room, LOOKS[l].presentation === "female")}`} />}
                 </span>
                 <span className="za-iv-look-name">{c.looks[l]}</span>
               </label>

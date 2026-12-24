@@ -42,6 +42,8 @@ export function pseudonymise(cvText: string, name: string): Pseudonymised {
       coverLetter: put(d.coverLetter),
       highlights: d.highlights.map(h => ({ ...h, text: put(h.text), evidence: put(h.evidence), why: h.why ? put(h.why) : h.why })),
       gaps: d.gaps.map(put),
+      ...(d.experience ? { experience: d.experience.map(r => ({ ...r, title: put(r.title), employer: put(r.employer), bullets: r.bullets.map(b => ({ text: put(b.text), evidence: put(b.evidence) })) })) } : {}),
+      ...(d.education ? { education: d.education.map(put) } : {}),
     }),
   };
 }

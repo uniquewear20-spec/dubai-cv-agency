@@ -824,6 +824,7 @@ html.sh-locked body {
 .sh-mat li > img,
 .sh-mat li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50% 50% 0 0;
@@ -874,6 +875,7 @@ html.sh-locked body {
 .sh-area li > img,
 .sh-area li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   margin-bottom: 8px;
@@ -1102,3 +1104,32 @@ html.sh-locked body {
 .sh-hero { background-color: #2f6a72; }
 .sh-night { background-color: #0d2328; }
 .sh-view-stage { background-color: #3d7f86; }
+
+/* The opening words have to read over the photograph: this site's own dark tone behind them, none over the subject. */
+@media (min-width: 761px) {
+  .sh-hero { --aside: 90deg; }
+  .sh[dir="rtl"] .sh-hero { --aside: 270deg; }
+  .sh-hero::after {
+    background:
+      linear-gradient(var(--aside), rgb(9 40 45 / 0.8), rgb(9 40 45 / 0.6) 36%, rgb(9 40 45 / 0) 68%),
+      linear-gradient(rgb(15 58 64 / 0.25), rgb(15 58 64 / 0.1) 48%, rgb(15 58 64 / 0.82));
+  }
+}
+@media (max-width: 760px) {
+  .sh-hero::after {
+    background: linear-gradient(rgb(9 40 45 / 0.35), rgb(9 40 45 / 0.2) 14%, rgb(9 40 45 / 0.66) 34%, rgb(9 40 45 / 0.74) 66%, rgb(9 40 45 / 0.9));
+  }
+}
+
+/* The caption of the view stands on pale stone. */
+.sh-view-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(9 40 45 / 0.8), rgb(9 40 45 / 0.6) 120px, rgb(9 40 45 / 0) 330px);
+}
+.sh-view h2 { z-index: 1; }
+@media (max-width: 760px) {
+  .sh-view h2 { padding-bottom: 72px; }
+}

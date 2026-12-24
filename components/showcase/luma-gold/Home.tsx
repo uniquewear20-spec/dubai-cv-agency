@@ -13,6 +13,7 @@ import { Img } from "../kit/Img";
 import { useDialog } from "../kit/hooks";
 import { useBag } from "../kit/useBag";
 import { Bag, Footer, Header, Notice, Reveal } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const ell = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
 
@@ -253,6 +254,7 @@ export default function LumaGoldHome() {
       <a className="lg-concept" href="#faq">
         Concept website. LUMA GOLD is fictional.
       </a>
+      <StepAside tag=".lg-concept" />
       <main>
         <section id="top" className="lg-hero" aria-label="LUMA GOLD">
           <Img src={IMG.hero} alt="A sculptural 22k gold ring holding a pearl, resting on ripples of sand in warm light" eager sizes="100vw" widths={[800, 1200, 1600]} />

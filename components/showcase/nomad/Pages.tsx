@@ -25,8 +25,8 @@ function Head({ title, children }: { title: string; children?: ReactNode }) {
 /* ------------------------------------------------------------------ the mark */
 
 const PLACES = [
-  { view: "ridge-hoodie-mark", title: "Over the heart", text: "On the wearer’s left chest, about nine centimetres wide, whatever the size of the piece. On the Erg hoodie, whose left chest is a pocket, it moves to the right.", slug: "ridge-hoodie" },
-  { view: "wadi-cargo-mark", title: "On the flap of a pocket", text: "Trousers carry the camel alone, without the name, on the right thigh pocket.", slug: "wadi-cargo" },
+  { view: "ridge-hoodie-mark", title: "Over the heart", text: "On the wearer’s left chest, about nine centimetres wide, whatever the size of the piece.", slug: "ridge-hoodie" },
+  { view: "wadi-cargo-mark", title: "On the left thigh", text: "Trousers carry it just under the hand pocket, smaller than on the chest and in line with it.", slug: "wadi-cargo" },
   { view: "sirocco-shell-back", title: "Under the collar", text: "A second, smaller camel at the back of the neck, for whoever walks behind you.", slug: "sirocco-shell" },
   { view: "haboob-windbreaker-back", title: "Across the shoulders", text: "Once, on the lightest shell: NOMAD on the black yoke, where the wind hits it.", slug: "haboob-windbreaker" },
   { view: "medina-court-heel", title: "At the heel", text: "Shoes are marked low and at the back, in thread on suede.", slug: "medina-court" },

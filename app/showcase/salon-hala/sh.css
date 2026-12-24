@@ -975,3 +975,7 @@
   .sh-concept { font-size: 0; }
   .sh-concept::after { content: "Concept website"; font-size: 12px; line-height: 1.2; }
 }
+/* Phones: arch, title and button share the first screen. */
+@media (max-width: 760px) {
+  .sh-hero-arch { width: calc(clamp(220px, 100svh - 524px, 460px) * 0.75); }
+}

@@ -6,12 +6,12 @@ import { FALLBACK_RATES, priceText, type Currency, type Rates } from "@/lib/curr
 import React, { useEffect, useId, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, X } from "lucide-react";
 import { CONTACT_EMAIL, SITE_URL, pick, waLink, type L10n, type Lang } from "@/lib/site";
-import { ENQUIRY_CSS } from "./EnquiryModal";
+import { ENQUIRY_CSS } from "./dialogCss";
 
 const L = (en: string, fr: string, ar: string): L10n => ({ en, fr, ar });
 const T = {
   title: L("Your website brief", "Le brief de votre site", "ملخص موقعك"),
-  sub: L("Answer what you can; we reply within 24 hours with a quote and a timeline.", "Répondez à ce que vous pouvez ; nous répondons sous 24 heures avec un devis et un délai.", "أجب عمّا تستطيع، وسنرد خلال 24 ساعة بعرض سعر وجدول زمني."),
+  sub: L("Answer what you can; we reply within one working day with a quote and a timeline.", "Répondez à ce que vous pouvez ; nous répondons sous un jour ouvré avec un devis et un délai.", "أجب عمّا تستطيع، وسنرد خلال يوم عمل واحد بعرض سعر وجدول زمني."),
   email: L("Your email", "Votre e-mail", "بريدك الإلكتروني"),
   business: L("Business or brand name", "Nom de l'entreprise ou de la marque", "اسم النشاط أو العلامة التجارية"),
   phone: L("WhatsApp number (optional)", "Numéro WhatsApp (facultatif)", "رقم واتساب (اختياري)"),
@@ -32,7 +32,7 @@ const T = {
   send: L("Send my brief", "Envoyer mon brief", "أرسل الملخص"),
   sending: L("Sending…", "Envoi…", "جارٍ الإرسال…"),
   sent: L("Brief received", "Brief reçu", "تم استلام الملخص"),
-  sentBody: L("Thank you. We reply to {email} within 24 hours.", "Merci. Nous répondons à {email} sous 24 heures.", "شكراً لك. سنرد على {email} خلال 24 ساعة."),
+  sentBody: L("Thank you. We reply to {email} within one working day.", "Merci. Nous répondons à {email} sous un jour ouvré.", "شكراً لك. سنرد على {email} خلال يوم عمل واحد."),
   close: L("Close", "Fermer", "إغلاق"),
   needEmail: L("Enter a valid email address.", "Saisissez une adresse e-mail valide.", "أدخل بريداً إلكترونياً صحيحاً."),
   failed: L("The brief could not be sent. Try again, or email us.", "Le brief n'a pas pu être envoyé. Réessayez ou écrivez-nous.", "تعذّر إرسال الملخص. أعد المحاولة أو راسلنا بالبريد."),

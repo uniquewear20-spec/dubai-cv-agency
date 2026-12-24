@@ -12,7 +12,7 @@ import { Keyboard, Mic, Pause, RotateCcw, Send, SkipForward, Square, Video, Volu
 import { useAgent } from "../context";
 import { Modal, Notice } from "../parts";
 import Interviewer, { type AvatarMode } from "./Interviewer";
-import { IV_COPY } from "@/lib/agent/interview/copy";
+import { IV_COPY, lookLabel } from "@/lib/agent/interview/copy";
 import { LOOKS } from "@/lib/agent/interview/looks";
 import {
   Recognizer, Speaker, canListen, chooseVoice, chunks, newClock, onVoices, speechLang, voicesFor, type ListenError,
@@ -175,7 +175,7 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
     const sp = speaker.current ?? (speaker.current = new Speaker(clock));
     const outcome = await sp.say(text, voice(), tag, i => setPiece(i), LOOKS[active.look].presentation);
     if (outcome === "done" && alive.current) afterSpeaking.current();
-  }, [clock, stopListening, tag, voice]);
+  }, [clock, stopListening, tag, voice, active.look]);
 
   // ── Finishing ──
   const finish = useCallback(async (state: IvState, early: boolean) => {
@@ -366,10 +366,11 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
   const isFollow = lastTurn?.kind === "followup";
   const avatarMode: AvatarMode = phase === "speaking" ? "speaking" : phase === "listening" ? "listening"
     : phase === "sending" || phase === "thinking" || phase === "finishing" ? "thinking" : "idle";
-  const status = phase === "speaking" ? c.room.speaking : phase === "listening" ? c.room.listening
+  const her = LOOKS[active.look].presentation === "female", title = ((her && c.room.herPersona) || c.room.persona)[st.setup.type];
+  const status = phase === "speaking" ? (her && c.room.herSpeaking) || c.room.speaking : phase === "listening" ? c.room.listening
     : phase === "sending" || phase === "thinking" ? c.room.thinking : phase === "finishing" ? c.room.finishing : c.room.yourTurn;
   const pieces = chunks(caption);
-  const persona = `${c.room.persona[st.setup.type]} · ${c.looks[active.look]}`;
+  const persona = `${title} · ${c.looks[active.look]}`;
   const progress = Math.min(1, (Math.min(st.step, mains) + (st.done ? 1 : 0)) / Math.max(1, mains));
   const busy = phase === "sending" || phase === "thinking" || phase === "finishing";
 
@@ -390,8 +391,8 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
         <div className="za-iv-main">
           <section className="za-iv-stage" aria-label={persona}>
             <p className="za-iv-persona">{persona}</p>
-            <Interviewer look={active.look} mode={avatarMode} clock={clock} nod={nod} reduced={reduced} label={c.room.label} className="za-iv-avatar" zoom />
-            <p className="za-iv-label">{c.room.label}</p>
+            <Interviewer look={active.look} mode={avatarMode} clock={clock} nod={nod} reduced={reduced} label={lookLabel(c.room, her)} className="za-iv-avatar" zoom />
+            <p className="za-iv-label">{lookLabel(c.room, her)}</p>
             <p className="za-iv-status" aria-hidden><span className="za-dot" data-on={phase === "listening"} /> {status}</p>
             {camera && !cameraFailed && <SelfView label={c.room.selfView} failed={() => setCameraFailed(true)} />}
             <div className="za-iv-stage-tools">
@@ -485,7 +486,7 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
           <ol>
             {st.turns.map((t, i) => (
               <li key={i} data-by={t.by} data-kind={t.kind}>
-                <span className="za-iv-who">{t.by === "interviewer" ? c.room.persona[st.setup.type] : c.room.you}</span>
+                <span className="za-iv-who">{t.by === "interviewer" ? title : c.room.you}</span>
                 <p dir="auto">{t.kind === "skip" ? <em>{c.report.skipped}</em> : t.text}</p>
               </li>
             ))}

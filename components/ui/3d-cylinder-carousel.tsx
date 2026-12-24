@@ -324,7 +324,7 @@ export function CylinderCarousel({ items, width, size = 1, aspect = 0.75, gap = 
       <div data-cyl-foot className="flex items-baseline justify-between gap-6 px-6 pt-4 pb-6 md:px-10 md:pb-10" aria-live="polite" aria-atomic="true">
         <p key={`t-${active}`} data-cyl-title className="min-w-0 truncate text-2xl leading-tight font-medium tracking-tight motion-safe:animate-[cyl-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both] md:text-4xl">
           {item?.title ?? item?.alt}
-          {item?.caption && <span data-cyl-caption className="ml-3 align-middle text-sm font-normal tracking-normal opacity-60 md:text-base">{item.caption}</span>}
+          {item?.caption && <span data-cyl-caption className="ml-3 align-middle text-sm font-normal tracking-normal opacity-60 max-md:mt-1 max-md:ml-0 max-md:block max-md:truncate md:text-base">{item.caption}</span>}
         </p>
         <p data-cyl-count className="shrink-0 font-mono text-sm tabular-nums opacity-60">
           {String((active % count) + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}

@@ -6,6 +6,7 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 import { ExternalLink, EyeOff, Search } from "lucide-react";
 import { queryFromProfile, useAgent, type Scored } from "./context";
 import { ChipsInput, Notice, ReasonList, ScoreMeter, fmtDate } from "./parts";
+import Batch from "./Batch";
 import { daysSince, scoreJob, candidateSkills } from "@/lib/agent/score";
 import { externalSearches } from "@/lib/agent/links";
 import { findApplyEmail } from "@/lib/agent/text";
@@ -21,7 +22,7 @@ const ARABIC = /[\p{Script=Arabic}]/u;
 const asTitle = (s: string) => s.replace(/^\p{L}/u, c => c.toUpperCase()).replace(/\bf&b\b/gi, "F&B");
 
 export default function JobsView() {
-  const { t, lang, search, scored, query, setQuery, runSearch, apps, hidden, hideJob, saveJob, go } = useAgent();
+  const { t, lang, search, scored, searching, query, setQuery, runSearch, apps, hidden, hideJob, saveJob, go } = useAgent();
   const [minScore, setMinScore] = useState(0);
   const [sort, setSort] = useState<"best" | "newest">("best");
   const [remoteOnly, setRemoteOnly] = useState(false);
@@ -106,6 +107,8 @@ export default function JobsView() {
           <p className="za-hint za-external">{t.jobs.external}</p>
         </section>
       )}
+
+      {search && !searching && <Batch key={search.at} />}
 
       {search && (
         <section aria-label={t.jobs.results(visible.length, scored.length)}>
@@ -297,8 +300,9 @@ function NoListings({ sources, canRelate, onRelate, filtered, onClear, onRemote 
 }
 
 function JobCard({ s, saved, onSave, onPrepare, onHide }: { s: Scored; saved: boolean; onSave: () => void; onPrepare: () => void; onHide: () => void }) {
-  const { t, lang, countryLabel } = useAgent();
+  const { t, k, lang, countryLabel, verdicts } = useAgent();
   const { job, match } = s;
+  const said = verdicts[job.id];
   const days = daysSince(job.postedAt);
   const headId = useId();
   const sourceName = job.source === "manual" ? "" : job.source[0].toUpperCase() + job.source.slice(1);
@@ -326,12 +330,13 @@ function JobCard({ s, saved, onSave, onPrepare, onHide }: { s: Scored; saved: bo
           </p>
         ) : null}
         <ReasonList reasons={match.reasons.filter(r => r.tone !== "info" || r.code === "skills-missing" || r.code === "title-related").slice(0, 3)} text={reason} />
+        {said && <p className="za-verdict" data-v={said.verdict}><b>{k.ai.verdict[said.verdict]}.</b> {said.reason}</p>}
         <details className="za-why">
           <summary>{t.jobs.why}</summary>
           <ReasonList reasons={match.reasons} text={reason} />
         </details>
         <div className="za-job-actions">
-          <button type="button" className="z-btn z-btn-primary z-btn-small" onClick={onPrepare}>{t.jobs.prepare}</button>
+          <button type="button" className="z-btn z-btn-quiet z-btn-small za-go" onClick={onPrepare}>{k.kit.prepare}</button>
           <button type="button" className="z-btn z-btn-quiet z-btn-small" onClick={onSave} disabled={saved} aria-pressed={saved}>{saved ? t.jobs.saved : t.jobs.save}</button>
           <a className="z-btn z-btn-quiet z-btn-small" href={job.url} target="_blank" rel="noopener noreferrer">
             {t.jobs.view} <ExternalLink size={14} aria-hidden />

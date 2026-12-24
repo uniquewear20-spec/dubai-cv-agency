@@ -63,7 +63,7 @@ export function FilmHero() {
       </video>
       <div className="ve-fh-shade" aria-hidden />
       <p className="ve-fh-mark" aria-hidden><span>Villa</span><span>Éclat</span></p>
-      <p className="ve-fh-sale">For sale, price on request</p>
+      <p className="ve-fh-sale">Concept website. For sale, price on request</p>
       <h1 className="ve-fh-h1">The coast&rsquo;s newest landmark</h1>
       <button className="ve-fh-watch" onClick={() => setOpen(true)}>
         Watch the film

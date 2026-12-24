@@ -9,6 +9,7 @@ import { LiquidGlassTabBar } from "@/components/ui/liquid-glass-tab-bar";
 import { CATEGORIES, FREE_SHIPPING, HOURS, ONE, PIECES, aed, bySlug, categoryOf, unitsOf, type Category, type Piece } from "@/lib/showcase/nomad/pieces";
 import { layer } from "@/lib/showcase/nomad/photos";
 import { Camel, RING, Word } from "./brand";
+import { LookPanel } from "./Look";
 import { Sheet } from "./Sheet";
 import { MAX, NomadProvider, useNomad } from "./store";
 import { BASE, Icon, Pic, clamp } from "./ui";
@@ -662,6 +663,7 @@ export function NomadShell({ children }: { children: ReactNode }) {
         <Search />
         <Bag />
         <Quick />
+        <LookPanel />
         <Tabs />
         <Iris />
       </div>

@@ -20,13 +20,13 @@ const T = {
   k1: { en: "Career engineering", fr: "Ingénierie de carrière", ar: "هندسة المسارات المهنية" } as L,
   v1: { en: "English, French, Arabic", fr: "Français, anglais, arabe", ar: "العربية، الإنجليزية، الفرنسية" } as L,
   lede: {
-    en: "CVs, LinkedIn profiles and applications for professionals moving across the Gulf, Europe, North America and Asia.",
-    fr: "CV, profils LinkedIn et candidatures pour les professionnels qui évoluent entre le Golfe, l'Europe, l'Amérique du Nord et l'Asie.",
-    ar: "سير ذاتية وملفات LinkedIn وطلبات توظيف للمهنيين المتنقلين بين الخليج وأوروبا وأمريكا الشمالية وآسيا.",
+    en: "We position professionals, build their digital presence and develop websites for businesses.",
+    fr: "Nous positionnons les professionnels, construisons leur présence en ligne et développons des sites pour les entreprises.",
+    ar: "نضع المهنيين في مكانهم الصحيح، ونبني حضورهم الرقمي، ونطوّر مواقع للشركات.",
   } as L,
-  cta: { en: "Run the free CV X-Ray", fr: "Lancer la radiographie gratuite", ar: "ابدأ فحص السيرة المجاني" } as L,
-  packages: { en: "See packages", fr: "Voir les formules", ar: "عرض الباقات" } as L,
-  note: { en: "First draft within 48 hours of your brief", fr: "Première version sous 48 heures après votre brief", ar: "مسودة أولى خلال 48 ساعة من استلام ملخصك" } as L,
+  cta: { en: "Explore career services", fr: "Découvrir les services carrière", ar: "استكشف الخدمات المهنية" } as L,
+  build: { en: "Build your website", fr: "Créer votre site", ar: "أنشئ موقعك" } as L,
+  xray: { en: "Check your CV free with the X-Ray", fr: "Vérifier votre CV gratuitement", ar: "افحص سيرتك مجاناً" } as L,
 };
 
 // Markets, plotted at their true coordinates on the sheet. Each label sits on the side its routes leave free:
@@ -125,10 +125,10 @@ export default function HeroDrawing({ lang }: { lang: Lang }) {
             <div className="hx-row"><span>{p(T.k1)}</span><span>{p(T.v1)}</span></div>
             <p className="hx-lede">{p(T.lede)}</p>
             <div className="hx-actions">
-              <a className="z-btn z-btn-primary" href="/x-ray/">{p(T.cta)}</a>
-              <a className="hx-link" href="#packages">{p(T.packages)}</a>
+              <a className="z-btn z-btn-primary" href="/career/">{p(T.cta)}</a>
+              <a className="z-btn z-btn-quiet" href="/websites/">{p(T.build)}</a>
             </div>
-            <p className="hx-note">{p(T.note)}</p>
+            <p className="hx-note"><a className="hx-link" href="/x-ray/">{p(T.xray)}</a></p>
           </div>
         </div>
       </div>
@@ -176,7 +176,7 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 
 /* Headline: the edit */
 .hx-body{position:relative;z-index:1;display:grid;gap:40px;padding-inline-start:clamp(0px,3vw,32px)}
-@media (min-width:1100px){.hx-body{grid-template-columns:minmax(0,1fr) 380px;align-items:end;gap:56px}}
+@media (min-width:1100px){.hx-body{grid-template-columns:minmax(0,1fr) 442px;align-items:end;gap:40px}.hx-actions{flex-wrap:nowrap;gap:10px}.hx-actions .z-btn{padding-inline:20px;white-space:nowrap}}
 .hx-title{margin:0;font-family:var(--font-serif),Georgia,serif;font-optical-sizing:auto;font-weight:300;color:var(--z-fg)}
 .hx-l1{display:block;font-size:clamp(34px,5.4vw,88px);line-height:1;letter-spacing:-.025em;color:var(--z-fg-3)}
 .hx-strike{position:relative;text-decoration:none;color:inherit}
@@ -190,6 +190,14 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 .hx-dim i:first-child::before,.hx-dim i:last-child::after{content:"";position:absolute;top:-5px;width:1px;height:11px;background:var(--z-fg-3)}
 .hx-dim i:first-child::before{inset-inline-start:0}
 .hx-dim i:last-child::after{inset-inline-end:0}
+/* French says it in more letters: the struck line stays on one line, and the second breaks before "des carrières". */
+.hx-l1{white-space:nowrap}
+.hx-l2{text-wrap:balance}
+.hx-l1:lang(fr){font-size:clamp(26px,8.6vw,34px)}
+@media (min-width:640px){.hx-l1:lang(fr){font-size:clamp(34px,4.6vw,76px)}}
+/* On one line, "engineer" hangs its g below the baseline: the measuring line sits under it. */
+@media (min-width:640px){.hx-l2:lang(en){padding-bottom:.8em}.hx-l2:lang(en) .hx-dim{bottom:calc(-1 * clamp(18px,2.1vw,38px))}}
+@media (min-width:1100px){.hx-l2:lang(fr){font-size:clamp(50px,calc(22vw - 170px),min(8vw,140px))}}
 [dir="rtl"] .hx-title{font-family:var(--font-arabic-serif),var(--font-arabic),serif;font-weight:600}
 [dir="rtl"] .hx-l1{font-size:clamp(26px,3.4vw,52px);line-height:1.35;letter-spacing:0}
 [dir="rtl"] .hx-l2{font-size:clamp(36px,5vw,84px);line-height:1.3;letter-spacing:0}
@@ -200,6 +208,7 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 .hx-row span:first-child{color:var(--z-gold-text)}
 .hx-lede{padding:16px 16px 0;font-size:15.5px;line-height:1.6;color:var(--z-fg-2)}
 .hx-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px 16px}
+@media (max-width:379px){.hx-actions .z-btn{flex:1 1 100%;min-width:0;white-space:normal;text-align:center;text-wrap:balance}}
 .hx-link{color:var(--z-fg);font-size:15px;text-decoration:underline;text-decoration-color:var(--z-gold);text-underline-offset:5px}
 .hx-link:hover{text-decoration-thickness:2px}
 .hx-note{padding:10px 16px;border-top:1px solid var(--hx-line-2);font-size:12.5px;color:var(--z-fg-3)}

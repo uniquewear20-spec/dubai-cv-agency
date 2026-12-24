@@ -15,6 +15,7 @@ import { useQuery } from "../kit/query";
 import { SERVICE_PAGES } from "@/lib/showcase/salon-hala-services";
 import { useReveal } from "../kit/hooks";
 import { aed, Footer, Head, Header } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -245,6 +246,7 @@ export default function SalonHalaHome() {
       <a className="sh-concept" href="#faq">
         Concept website. SALON HALA is fictional.
       </a>
+      <StepAside tag=".sh-concept" />
       <main>
         <section id="top" className="sh-hero" aria-labelledby="sh-h1">
           <div className="sh-hero-copy">

@@ -5,7 +5,9 @@
 // Touch: swipe the stage. Reduced motion: page changes without movement.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMedia } from "./useMedia";
 import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { CV_CONCEPTS, CV_FILTERS, FIELD_LABELS, type CvConcept, type CvField } from "@/lib/cv-concepts";
 import { pick, type L10n, type Lang } from "@/lib/site";
@@ -100,8 +102,15 @@ const Sheet = ({ n, size, className }: { n: number; size: 600 | 1400; className?
 );
 
 export default function CvShowcase({ lang }: { lang: Lang }) {
-  const reduce = useReducedMotion();
+  const reduce = useMedia("(prefers-reduced-motion: reduce)");
   const [filter, setFilter] = useState<Filter>("all");
+  // /cv-examples/#ats opens on that kind.
+  useEffect(() => {
+    const read = () => { const h = window.location.hash.slice(1); if ((FILTERS as string[]).includes(h)) setFilter(h as Filter); };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   const list = useMemo(() => ITEMS.filter(c => matches(c, filter)), [filter]);
   const [activeId, setActiveId] = useState(ITEMS[0].id);
   const [direction, setDirection] = useState(1);
@@ -154,12 +163,12 @@ export default function CvShowcase({ lang }: { lang: Lang }) {
   const enterX = (isAr ? -1 : 1) * direction * slide;
 
   return (
-    <section id="cv-designs" className="z-section" aria-labelledby="cvd-title">
+    <section id="cv-designs" className="z-section cvs" aria-labelledby="cvd-title">
       <style href="zenith-cv-showcase" precedence="medium">{CSS}</style>
       <div className="z-wrap z-wrap-wide cvs-wrap">
         <div className="cvs-head">
           <div>
-            <h2 id="cvd-title" className="z-h2">{t("h2", lang)}</h2>
+            <h1 id="cvd-title" className="z-h1 cvs-h1">{t("h2", lang)}</h1>
             <p className="z-lede" style={{ marginTop: 18 }}>{t("lede", lang)}</p>
           </div>
           <p className="cvs-fictional z-small">{t("fictional", lang)}</p>
@@ -248,7 +257,7 @@ export default function CvShowcase({ lang }: { lang: Lang }) {
                   <span className="z-tag">{t("sample", lang)}</span>
                 )}
               </div>
-              <h3 className="cvs-style z-serif">{itemName(active, lang)}</h3>
+              <h2 className="cvs-style z-serif">{itemName(active, lang)}</h2>
               {active.kind === "concept" ? (
                 <dl className="cvs-dl">
                   <div><dt>{t("approach", lang)}</dt><dd>{pick(active.concept.approach, lang)}</dd></div>
@@ -262,7 +271,7 @@ export default function CvShowcase({ lang }: { lang: Lang }) {
               )}
               <div className="cvs-actions">
                 <button type="button" className="z-btn z-btn-quiet" onClick={() => setReader(true)}>{t("read", lang)}</button>
-                <a href="#packages" className="z-btn z-btn-primary">{t("packages", lang)}</a>
+                <Link href="/pricing/" className="z-btn z-btn-primary">{t("packages", lang)}</Link>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -379,13 +388,15 @@ function Reader({ item, lang, onClose, onStep, canStep }: { item: Item; lang: La
 }
 
 const CSS = `
+html[data-theme="light"] .cvs .z-tag-gold{color:#6b5019}
+.cvs-h1{font-size:clamp(38px,4.8vw,64px);max-width:16ch;text-wrap:balance}
 .cvs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;margin-bottom:36px}
 .cvs-head .z-lede{max-width:58ch}
 .cvs-fictional{max-width:280px;padding:12px 16px;border:1px dashed var(--z-rule-strong);border-radius:12px}
 @media (max-width:900px){.cvs-head{grid-template-columns:1fr;gap:20px}.cvs-fictional{max-width:none}}
 .cvs-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 28px;scrollbar-width:none}
 .cvs-filters::-webkit-scrollbar{display:none}
-.cvs-count{font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.cvs-count{font-size:12px;opacity:.82;font-variant-numeric:tabular-nums}
 .cvs-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 @media (max-width:1023px){
   .cvs-main{grid-template-columns:1fr}

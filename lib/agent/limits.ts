@@ -1,30 +1,17 @@
-// lib/agent/limits.ts — server only. Counts AI drafts and Zenith-sent applications per purchase.
-//
-// The allowances below are DEFAULTS awaiting the owner's approval (see docs/zenith-ai-agent.md).
-// They can be changed in Vercel without a code change:
-//   AGENT_AI_DRAFTS_CAREER_AUTOMATION         AI drafts per Career Automation order (default 30,
-//                                             matching the package's 30 applications)
-//   AGENT_AI_DRAFTS_EXECUTIVE_SUITE_PER_DAY   AI drafts per day for Executive Career Suite (default 20;
-//                                             the package's applications are unlimited, so there is
-//                                             no total, only a daily cap against abuse)
-//   AGENT_SENDS_PER_DAY                       applications Zenith may email per day per order (default 10)
+// lib/agent/limits.ts — server only. Counts emails sent for customers, AI spending and request rates. What a package
+// allows is written in lib/offer/plans.ts; how much of it is used is kept by lib/agent/account.ts.
 //
 // Counts live in Redis when one is connected (Vercel KV / Upstash: KV_REST_API_URL + KV_REST_API_TOKEN,
 // or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN). Without it, each server instance counts
 // on its own, which is best-effort only.
 
-import type { Plan, Usage } from "./types";
+import { PER_DAY } from "@/lib/offer/plans";
+import type { Usage } from "./types";
 
 const num = (name: string, fallback: number) => {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && v >= 0 ? Math.floor(v) : fallback;
 };
-
-export function planLimits(plan: Plan): { drafts: number; period: Usage["period"]; sends: number } {
-  return plan === "career-automation"
-    ? { drafts: num("AGENT_AI_DRAFTS_CAREER_AUTOMATION", 30), period: "order", sends: num("AGENT_SENDS_PER_DAY", 10) }
-    : { drafts: num("AGENT_AI_DRAFTS_EXECUTIVE_SUITE_PER_DAY", 20), period: "day", sends: num("AGENT_SENDS_PER_DAY", 10) };
-}
 
 function redisConfig(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)?.trim();
@@ -34,12 +21,17 @@ function redisConfig(): { url: string; token: string } | null {
 
 export const sharedLimits = (): boolean => redisConfig() !== null;
 
-async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
+// The preview and the live site share one store (the free plan has one database), so everything the preview writes
+// carries a prefix of its own: a test never touches a customer's account, the counts or the spending of the live site.
+const SPACE = process.env.VERCEL_ENV === "preview" ? "preview:" : "";
+
+/** Runs commands in one round trip. The second word of every command is its key. */
+export async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
   const cfg = redisConfig()!;
   const res = await fetch(`${cfg.url}/pipeline`, {
     method: "POST",
     headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmds),
+    body: JSON.stringify(cmds.map(([op, key, ...rest]) => [op, `${SPACE}${key}`, ...rest])),
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   });
@@ -48,6 +40,19 @@ async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
   const failed = out.find(r => r.error);
   if (failed) throw new Error(`Redis: ${failed.error}`);
   return out.map(r => r.result);
+}
+
+/** Writes, reads and deletes a value, to know that the store really works and how fast it answers. */
+export async function checkStore(): Promise<{ ok: boolean; ms: number; problem?: string }> {
+  const from = Date.now();
+  if (!redisConfig()) return { ok: false, ms: 0, problem: "not-connected" };
+  try {
+    const k = `zcheck:${crypto.randomUUID()}`;
+    const [, read, gone] = await redis([["SET", k, "works", "EX", 60], ["GET", k], ["DEL", k]]);
+    return { ok: read === "works" && Number(gone) === 1, ms: Date.now() - from };
+  } catch (err) {
+    return { ok: false, ms: Date.now() - from, problem: err instanceof Error ? err.message.slice(0, 120) : "unknown" };
+  }
 }
 
 const memory = new Map<string, { n: number; exp: number }>();
@@ -60,45 +65,52 @@ function memIncr(k: string, by: number, ttl: number): number {
   return entry.n;
 }
 
-type Counter = "drafts" | "sends";
-
-function counterKey(counter: Counter, key: string, period: Usage["period"]): { k: string; ttl: number } {
-  const day = new Date().toISOString().slice(0, 10);
-  return period === "day" || counter === "sends"
-    ? { k: `zagent:${counter}:${key}:${day}`, ttl: 2 * 86400 }
-    : { k: `zagent:${counter}:${key}`, ttl: 400 * 86400 };
-}
-
 async function incr(k: string, by: number, ttl: number): Promise<number> {
   if (!redisConfig()) return memIncr(k, by, ttl);
   const out = await redis([["SET", k, "0", "EX", ttl, "NX"], ["INCRBY", k, by]]);
   return Number(out[1]);
 }
 
-/** Takes one unit of an allowance. Returns the usage after taking it, or ok:false when none is left. */
-export async function take(counter: Counter, key: string, plan: Plan): Promise<{ ok: boolean; usage: Usage }> {
-  const lim = planLimits(plan);
-  const limit = counter === "drafts" ? lim.drafts : lim.sends;
-  const period: Usage["period"] = counter === "drafts" ? lim.period : "day";
-  const { k, ttl } = counterKey(counter, key, period);
-  const used = await incr(k, 1, ttl);
-  if (used > limit) {
-    await incr(k, -1, ttl);
-    return { ok: false, usage: { used: limit, limit, period } };
-  }
-  return { ok: true, usage: { used, limit, period } };
+// ── Emails sent for a customer, per UTC day ──────────────────────────────────
+
+const sendsKey = (key: string) => `zagent:sends:${key}:${new Date().toISOString().slice(0, 10)}`;
+const sendsUsage = (used: number): Usage => ({ used: Math.min(used, PER_DAY), limit: PER_DAY, period: "day" });
+
+/** Takes one email from today's allowance. */
+export async function takeSend(key: string): Promise<{ ok: boolean; usage: Usage }> {
+  const used = await incr(sendsKey(key), 1, 2 * 86400);
+  if (used <= PER_DAY) return { ok: true, usage: sendsUsage(used) };
+  await incr(sendsKey(key), -1, 2 * 86400);
+  return { ok: false, usage: sendsUsage(PER_DAY) };
 }
+export const giveBackSend = (key: string): Promise<unknown> => incr(sendsKey(key), -1, 2 * 86400).catch(() => undefined);
+export const sendsToday = async (key: string): Promise<Usage> => sendsUsage(await incr(sendsKey(key), 0, 2 * 86400));
 
 // ── Site-wide AI ceiling ─────────────────────────────────────────────────────
 //   AGENT_AI_DRAFTS_SITE_PER_DAY   AI drafts per UTC day for the whole site, all customers together
-//                                  (default 150; 0 switches AI drafting off). A hard ceiling on AI
-//                                  spending, on top of each order's own allowance.
+//                                  (0 switches AI drafting off). Left out: 150, and 20 more for every
+//                                  customer who writes that day, so that nobody's ten applications a day
+//                                  are stopped by somebody else's.
+
+/** Customers who had something written today and this month. */
+const writersKey = (span: "day" | "month") => `zagent:ai-writers:${span}:${new Date().toISOString().slice(0, span === "day" ? 10 : 7)}`;
+export async function noteWriter(key: string): Promise<void> {
+  await Promise.all((["day", "month"] as const).map(async span => {
+    const ttl = span === "day" ? 2 * 86400 : 40 * 86400;
+    if (await firstTime(`${writersKey(span)}:${key}`, ttl)) await incr(writersKey(span), 1, ttl);
+  })).catch(() => undefined);
+}
+async function writers(): Promise<{ day: number; month: number }> {
+  const [day, month] = await Promise.all([incr(writersKey("day"), 0, 2 * 86400), incr(writersKey("month"), 0, 40 * 86400)]);
+  return { day, month };
+}
 
 const siteKey = () => `zagent:site-drafts:${new Date().toISOString().slice(0, 10)}`;
 
 /** Takes one AI draft from today's site-wide ceiling. False when the ceiling is reached. */
 export async function takeSiteDraft(): Promise<boolean> {
-  const cap = num("AGENT_AI_DRAFTS_SITE_PER_DAY", 150);
+  const fixed = process.env.AGENT_AI_DRAFTS_SITE_PER_DAY?.trim();
+  const cap = fixed ? num("AGENT_AI_DRAFTS_SITE_PER_DAY", 150) : 150 + 2 * PER_DAY * (await writers()).day;
   const used = await incr(siteKey(), 1, 2 * 86400);
   if (used > cap) {
     await incr(siteKey(), -1, 2 * 86400);
@@ -112,8 +124,11 @@ export async function giveBackSiteDraft(): Promise<void> {
 }
 
 // ── AI spending caps, in US dollars ─────────────────────────────────────────
-//   AGENT_AI_DAILY_BUDGET_USD     most the site may spend on AI per UTC day        (default 2; 0 = AI paused)
-//   AGENT_AI_MONTHLY_BUDGET_USD   most it may spend per calendar month (UTC)       (default 20; 0 = AI paused)
+//   AGENT_AI_DAILY_BUDGET_USD     most the site may spend on AI per UTC day        (0 = AI paused)
+//   AGENT_AI_MONTHLY_BUDGET_USD   most it may spend per calendar month (UTC)       (0 = AI paused)
+// Left out, the caps grow with the customers who are writing: US$2 a day and US$1.50 more for each of them, US$20 a
+// month and US$10 more for each. One customer's work is far below that, so a promise that was paid for is never
+// stopped by the site's own cap, while a fault still is.
 // Spending is counted from the token counts Anthropic returns with every answer, at the prices set
 // in lib/agent/claude.ts, in millionths of a dollar. A call is refused before it is made when the
 // most it could cost would take today's or this month's total past its cap. With Redis these totals
@@ -131,8 +146,11 @@ export interface AiSpend { dayUsd: number; monthUsd: number; dayCapUsd: number; 
 
 /** What AI drafting has cost today and this month, and the caps. */
 export async function aiSpend(): Promise<AiSpend> {
-  const [day, month] = await Promise.all([incr(dayCostKey(), 0, 2 * 86400), incr(monthCostKey(), 0, 40 * 86400)]);
-  return { dayUsd: day / 1e6, monthUsd: month / 1e6, dayCapUsd: dollars("AGENT_AI_DAILY_BUDGET_USD", 2), monthCapUsd: dollars("AGENT_AI_MONTHLY_BUDGET_USD", 20) };
+  const [day, month, w] = await Promise.all([incr(dayCostKey(), 0, 2 * 86400), incr(monthCostKey(), 0, 40 * 86400), writers()]);
+  return {
+    dayUsd: day / 1e6, monthUsd: month / 1e6,
+    dayCapUsd: dollars("AGENT_AI_DAILY_BUDGET_USD", 2 + 1.5 * w.day), monthCapUsd: dollars("AGENT_AI_MONTHLY_BUDGET_USD", 20 + 10 * w.month),
+  };
 }
 
 /** Whether a call that could cost up to `maxUsd` still fits under both caps. */
@@ -146,22 +164,6 @@ export async function recordAiCost(usd: number): Promise<AiSpend> {
   const micros = Math.max(0, Math.ceil(usd * 1e6));
   await Promise.all([incr(dayCostKey(), micros, 2 * 86400), incr(monthCostKey(), micros, 40 * 86400)]);
   return aiSpend();
-}
-
-/** Gives a unit back, for example when the AI call failed after the unit was taken. */
-export async function giveBack(counter: Counter, key: string, plan: Plan): Promise<void> {
-  const lim = planLimits(plan);
-  const { k, ttl } = counterKey(counter, key, counter === "drafts" ? lim.period : "day");
-  await incr(k, -1, ttl).catch(() => undefined);
-}
-
-export async function usageOf(counter: Counter, key: string, plan: Plan): Promise<Usage> {
-  const lim = planLimits(plan);
-  const period: Usage["period"] = counter === "drafts" ? lim.period : "day";
-  const limit = counter === "drafts" ? lim.drafts : lim.sends;
-  const { k, ttl } = counterKey(counter, key, period);
-  const used = await incr(k, 0, ttl);
-  return { used: Math.min(used, limit), limit, period };
 }
 
 // ── Request rate limits (per IP, per instance) ───────────────────────────────
@@ -208,6 +210,12 @@ export async function firstTime(key: string, ttl: number): Promise<boolean> {
   return true;
 }
 
+/** Forgets a mark set by firstTime. */
+export async function unmark(key: string): Promise<void> {
+  seen.delete(key);
+  if (redisConfig()) await redis([["DEL", `zonce:${key}`]]).catch(() => undefined);
+}
+
 /** Whether `key` was marked by firstTime (without marking it). */
 export async function wasMarked(key: string): Promise<boolean> {
   if (redisConfig()) {
@@ -232,4 +240,5 @@ export async function takeDaily(name: string, max: number): Promise<boolean> {
   if (used > max) { await incr(k, -1, 2 * 86400); return false; }
   return true;
 }
-
+/** Puts back a call that came to nothing. */
+export const giveBackDaily = (name: string): Promise<unknown> => incr(`zagent:calls:${name}:${new Date().toISOString().slice(0, 10)}`, -1, 2 * 86400).catch(() => undefined);

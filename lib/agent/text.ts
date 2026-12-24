@@ -96,7 +96,7 @@ const SKILLS: SkillDef[] = [
   ["Forecasting", "prévisions"], ["FP&A", "financial planning and analysis", "financial planning & analysis"], ["Financial modelling", "financial modeling", "modélisation financière"],
   ["Consolidation", "group consolidation"], ["Internal audit", "audit interne", "التدقيق الداخلي"], ["External audit", "statutory audit", "commissariat aux comptes"], ["Audit"],
   ["VAT", "tva", "value added tax", "ضريبة القيمة المضافة"], ["Corporate tax", "impôt sur les sociétés"], ["Tax", "taxation", "fiscalité"], ["Treasury", "trésorerie", "الخزينة"],
-  ["Cash flow management", "cash management", "gestion de trésorerie"], ["Cost accounting", "comptabilité analytique", "cost control"], ["Accounts payable", "=AP"], ["Accounts receivable", "=AR"],
+  ["Cash flow management", "cash management", "gestion de trésorerie"], ["Cost accounting", "comptabilité analytique", "cost accountant"], ["Cost control", "cost controlling", "contrôle des coûts", "maîtrise des coûts", "ضبط التكاليف"], ["Accounts payable", "=AP"], ["Accounts receivable", "=AR"],
   ["Payroll", "paie", "الرواتب"], ["Reconciliation", "reconciliations", "rapprochement"], ["Month-end close", "month end close", "monthly close", "clôture mensuelle", "year-end close"],
   ["SAP FICO", "sap fi/co", "sap fi co"], ["SAP"], ["Oracle Financials", "oracle fusion", "oracle ebs"], ["NetSuite"], ["QuickBooks"], ["Xero"], ["Microsoft Dynamics", "dynamics 365", "navision"],
   ["Excel", "microsoft excel", "ms excel", "advanced excel"], ["Power BI", "powerbi"], ["Tableau"], ["CPA"], ["ACCA"], ["CFA"], ["CMA"], ["CIMA"],
@@ -124,10 +124,10 @@ const SKILLS: SkillDef[] = [
   ["Change management", "conduite du changement"], ["Team management", "people management", "management d'équipe", "إدارة الفرق"],
   // Marketing and communications
   ["Digital marketing", "marketing digital", "التسويق الرقمي"], ["SEO", "search engine optimisation", "search engine optimization", "référencement"], ["SEM", "paid search", "ppc"],
-  ["Google Ads", "adwords"], ["Social media marketing", "social media", "réseaux sociaux"], ["Content marketing"], ["Copywriting", "rédaction"], ["Branding", "brand management"],
+  ["Google Ads", "adwords"], ["Social media marketing", "social media", "réseaux sociaux"], ["Content marketing"], ["Copywriting", "conception-rédaction", "rédaction publicitaire", "rédaction web", "rédaction de contenu"], ["Branding", "brand management"],
   ["Market research", "étude de marché"], ["HubSpot"], ["Email marketing"], ["Google Analytics", "ga4"], ["Public relations", "=PR", "relations presse"], ["Event management", "événementiel"],
   // People
-  ["Recruitment", "talent acquisition", "recrutement", "التوظيف"], ["Onboarding"], ["HR business partner", "hrbp"], ["Employee relations"], ["Compensation and benefits", "c&b", "rémunération"],
+  ["Recruitment", "talent acquisition", "recrutement", "استقطاب المواهب", "إدارة التوظيف", "التوظيف والاستقطاب"], ["Onboarding"], ["HR business partner", "hrbp"], ["Employee relations"], ["Compensation and benefits", "c&b", "rémunération"],
   ["Learning and development", "l&d", "training and development"], ["Performance management"], ["HRIS"], ["Workday"], ["SuccessFactors"], ["UAE labour law", "uae labor law"], ["Emiratisation", "emiratization"],
   // Healthcare
   ["Nursing", "registered nurse", "soins infirmiers", "التمريض"], ["Patient care", "soins aux patients"], ["Clinical research", "recherche clinique"], ["Pharmacy", "pharmacist", "pharmacie"],
@@ -144,14 +144,14 @@ const SKILLS: SkillDef[] = [
   ["Cash handling", "handling cash"], ["POS systems", "point of sale", "pos system", "micros", "simphony", "lightspeed", "toast pos"],
   ["Table service", "silver service", "à la carte service", "service à table"], ["Banqueting", "banquet operations", "conference and banqueting"],
   ["Food and beverage cost control", "food cost", "beverage cost", "f&b cost control", "food cost control"], ["Menu engineering", "menu development", "menu planning"],
-  ["Staff scheduling", "rostering", "shift scheduling", "labour cost control", "labor cost control"], ["Food safety", "haccp", "food hygiene", "hygiène alimentaire", "سلامة الغذاء"],
+  ["Staff scheduling", "rostering", "shift scheduling", "rota planning"], ["Food safety", "haccp", "food hygiene", "hygiène alimentaire", "سلامة الغذاء"],
   ["Allergen management", "allergens"], ["Reservation systems", "sevenrooms", "opentable"], ["Pre-opening", "pre opening", "preopening", "hotel opening", "restaurant opening"],
   ["Multi-outlet operations", "multi-unit operations", "multi-outlet", "multi outlet", "multi-site operations"], ["Housekeeping", "gouvernance hôtelière"], ["Night audit"],
   ["Room service", "in-room dining"], ["Bar operations", "bar management"], ["Service recovery", "complaint handling", "guest complaints"],
   ["Customer service", "service client", "خدمة العملاء"], ["Retail management"], ["Visual merchandising"], ["Luxury retail"], ["Tourism", "tourisme"],
   // Legal
   ["Contract drafting", "contract management", "rédaction de contrats"], ["Corporate law", "droit des sociétés"], ["Litigation", "contentieux"], ["Arbitration", "arbitrage"],
-  ["Intellectual property", "propriété intellectuelle"], ["Employment law", "droit du travail"], ["DIFC"], ["Legal research"],
+  ["Intellectual property", "propriété intellectuelle"], ["Employment law", "droit du travail"], ["DIFC law", "difc regulations", "difc courts", "difc companies law", "difc lcia", "dfsa"], ["Legal research"],
   // Education
   ["Teaching", "enseignement", "التدريس"], ["Curriculum development"], ["IB curriculum", "international baccalaureate"], ["IGCSE"], ["British curriculum"], ["Instructional design"], ["E-learning"],
   // Trade and logistics

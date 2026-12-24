@@ -9,6 +9,8 @@ import { getPayPalConfig, getPayPalOrder, isPayPalOrderId } from "@/lib/checkout
 import { orderFacts } from "@/lib/checkout/orders";
 import { adminAddress, emailConfigured, htmlEmail, sendMail, type Attachment } from "@/lib/email";
 import { isLang, CONTACT_EMAIL, WHATSAPP_NUMBER, type Lang } from "@/lib/site";
+import { TIERS, isTierKey } from "@/lib/checkout/catalog";
+import { BRIEF_QUESTIONS } from "@/lib/offer/brief";
 
 const CV_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -63,6 +65,11 @@ export async function POST(req: NextRequest) {
   const notes = field(fd, "notes", 4000);
   const langRaw = field(fd, "lang", 4);
   const lang: Lang = isLang(langRaw) ? langRaw : "en";
+  const bought = field(fd, "bought", 20);
+  // Answers to the questions that come with the package (lib/offer/brief.ts): known questions only.
+  let given: Record<string, unknown> = {};
+  try { given = JSON.parse(String(fd.get("extra") ?? "{}").slice(0, 16_000)) as Record<string, unknown>; } catch { /* none */ }
+  const extra = BRIEF_QUESTIONS.flatMap(q => (typeof given?.[q.id] === "string" && (given[q.id] as string).trim() ? [`${q.admin}: ${(given[q.id] as string).trim().slice(0, 1500)}`] : []));
   const cv = fd.get("cv");
   const photo = fd.get("photo");
 
@@ -84,7 +91,7 @@ export async function POST(req: NextRequest) {
 
   // Check the order with PayPal when the customer came from our confirmation page.
   let verified = false;
-  let orderLine = `Order number given by the customer: ${orderNo} (TO VERIFY in Gumroad or PayPal)`;
+  let orderLine = `Order number given by the customer: ${orderNo}${isTierKey(bought) ? `, for ${TIERS[bought].name}` : ""} (TO VERIFY in Gumroad or PayPal)`;
   if (token) {
     const paypal = getPayPalConfig();
     if (!isPayPalOrderId(token) || !paypal) return bad("Invalid order.");
@@ -93,7 +100,7 @@ export async function POST(req: NextRequest) {
       const f = orderFacts(order);
       if (order.status !== "COMPLETED" || !f.captureStatus || !["COMPLETED", "PENDING"].includes(f.captureStatus)) return bad("This order is not paid.", 402);
       verified = true;
-      orderLine = `Order ${f.ref}: ${f.label}, US$${f.amountUsd} (PayPal ${f.captureStatus.toLowerCase()}, order ${order.id})${f.ebook ? ". Includes The Global Horizon ebook." : ""}${f.ai ? " Includes Pro access to the Zenith AI job agent." : ""}`;
+      orderLine = `Order ${f.ref}: ${f.label}, US$${f.amountUsd} (PayPal ${f.captureStatus.toLowerCase()}, order ${order.id})${f.ebook ? ". Includes The Global Horizon ebook." : ""}${f.plan ? ` Opens ${f.plan.applications} AI applications over ${f.plan.days} days in the agent.` : ""}`;
     } catch (err) {
       console.error("[brief] PayPal lookup failed:", err instanceof Error ? err.message : err);
       return bad("We could not check this order right now. Please try again.", 502);
@@ -113,6 +120,7 @@ export async function POST(req: NextRequest) {
     `Target roles: ${roles}`,
     `Countries or cities: ${places}`,
     `CV languages: ${languages || "-"}`,
+    ...extra,
     `Site language: ${lang.toUpperCase()}`,
     `Files: ${files.map(a => String(a.filename)).join(", ") || "none (experience described in notes)"}`,
   ];

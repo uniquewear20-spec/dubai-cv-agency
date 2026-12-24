@@ -2,7 +2,7 @@
 // IndexedDB ("zenith-agent"). Nothing is sent to Zenith to be stored. When IndexedDB isn't
 // available (some private windows), data lives in memory for this tab only.
 
-import type { Access, Application, Profile, SearchQuery, SearchRequest, SearchResponse } from "./types";
+import type { Access, Application, Profile, SearchQuery, SearchRequest, SearchResponse, Verdict } from "./types";
 import type { IvActive, IvPrefs, IvRecord } from "./interview/types";
 
 const DB = "zenith-agent";
@@ -27,6 +27,12 @@ export interface KV {
   interviews: IvRecord[];
   /** Interview coach: the interview in progress. Not part of exports. */
   "interview-active": IvActive;
+  /** Kept on all devices: when it was last saved (lib/agent/sync.ts). Absent when this is off. */
+  sync: { rev: number; at: string };
+  /** What the AI said about listings it read, by job. */
+  verdicts: Record<string, Verdict>;
+  /** Applications deleted here, so another device deletes them too. */
+  gone: Record<string, string>;
   /** Interview coach: the last setup choices. */
   "interview-prefs": IvPrefs;
 }

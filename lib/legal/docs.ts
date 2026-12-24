@@ -10,16 +10,16 @@ export interface LegalDoc { title: string; updated: string; intro: string; highl
 export const PRIVACY: Record<Lang, LegalDoc> = {
   "en": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 25 November 2026",
+    "updated": "Last updated: 24 December 2026",
     "intro": "This policy explains what Zenith Dubai CV (“Zenith”, “we”) collects when you use zenithdubaicv.com, our services and the Zenith AI job agent, why we collect it, who processes it for us, and how to have it corrected or deleted.",
     "sections": [
       {
         "id": "01",
         "title": "Information we collect",
         "body": [
-          "Enquiries: when you use the contact form or write to us, we receive your email address, your message and any files you attach, such as a CV or a photo.",
+          "Enquiries and requests: when you use a form on the site or write to us, we receive your name, email address, message, optional phone number and any files you attach, such as a CV or a photo.",
           "Orders: when you pay through PayPal, PayPal tells us your name, email address, what you bought and whether the payment completed. When you pay through Gumroad, Gumroad tells us your email address and your order. We never receive or store your card details.",
-          "Your brief: after a purchase, the brief form sends us your name, email address, optional WhatsApp number, target roles and places, CV languages, notes, your CV file and an optional photo, as an email to our mailbox.",
+          "Your brief: after a purchase, the brief form sends us your name, email address, optional WhatsApp number, target roles and places, languages, your answers about the services you bought, your CV file and an optional photo, as an email to our mailbox.",
           "Server logs: our hosting provider keeps standard request logs, such as IP address, time and page requested, for security and operations."
         ]
       },
@@ -27,12 +27,13 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "The Zenith AI job agent",
         "body": [
-          "Your agent profile, CV text and the CV file you upload, saved jobs, drafts, applications and notes are stored in your own browser (IndexedDB), not on our servers. Your CV is read on your device: the details the agent finds in it (contacts, work history, education, languages) are shown to you to check and are only added to your profile when you choose. You can export or delete all of this at any time in the agent's “Your data” section.",
+          "Your agent profile, CV text and the CV file you upload, saved jobs, applications and notes are stored in your own browser (IndexedDB). Your CV is read on your device: the details the agent finds in it (contacts, work history, education, languages) are shown to you to check and are only added to your profile when you choose. You can export or delete all of this at any time in the agent's “Your data” section.",
           "When you search, your browser sends our server only your target roles, countries and work type. Our server asks the job sources and returns the listings; it does not store your search.",
-          "When you ask for an AI draft (Pro), your CV text with email addresses and phone numbers removed and your name and web links replaced by placeholders, your headline, target roles, languages, listed skills and the job listing are sent through our server to Cloudflare Workers AI, which runs an open-source model to write the draft. Zenith does not store them. Cloudflare does not use them to train AI models.",
-          "When you ask Zenith to email an application (Pro), the message and the CV file you attach pass through our mailbox's mail server to the employer, with a copy to you. Zenith does not keep a copy.",
-          "If you enter a PayPal order number or a Gumroad license key, it is kept in your browser and checked with PayPal or Gumroad when you use the interview coach or Pro features. Our server keeps only a count of the AI drafts and emails used, stored against a one-way code derived from it, never the order number or key itself.",
-          "The interview coach (packages 2 to 4) keeps your interview reports and progress in your browser. Each answer is sent as text to our server, which chooses the interviewer's next question and scores the interview with fixed rules; the answers are not stored and no AI service receives them. If you answer by speaking, your browser turns your speech into text: in most browsers this is done by the browser maker's speech service (for example Google in Chrome, Microsoft in Edge, Apple in Safari) under its own privacy terms, and Zenith never receives the audio. If you turn on the camera in the coach, the picture is shown only on your screen and is never recorded or sent. The interviewer's voice comes from your device; online voices send the interviewer's lines, not your answers, to the browser maker."
+          "When you ask the agent to write an application, or to read your best matches, your CV text with email addresses and phone numbers removed and your name and web links replaced by placeholders, your headline, target roles, languages, listed skills and the job listings concerned are sent through our server to an AI service. The agent names the service and asks for your consent the first time. It is Claude, made by Anthropic, reached directly or through Vercel's AI Gateway, or an open model run through that gateway or by Cloudflare Workers AI. These services do not use your text to train AI models; they may keep it for a limited time for security under their own terms. Zenith does not store what is sent or written: the result is kept in your browser.",
+          "When you ask Zenith to email an application, the message, your CV and your letter go to the employer through Resend, the service that sends our emails, with a copy to you. Zenith does not keep a copy. Resend keeps sent emails for up to 30 days.",
+          "If you enter an order number or a license key, it is kept in your browser and checked with PayPal or Gumroad when you use something that needs a purchase. For each purchase our server keeps a small record under a one-way code derived from it: when your access started and ends, how many AI applications and emails you have used, and a coded mark for each listing written for. It holds no name, no CV and not the order number or key itself.",
+          "If you choose to keep your work on all your devices, your browser encrypts it with a key made from your order number or license key before it is sent. Our server stores only that encrypted copy, which cannot be read without the order number or key.",
+          "The interview coach (from Career Advantage, with the 30-day AI job agent, or on its own) keeps your interview reports and progress in your browser. Each answer is sent as text to our server, which chooses the interviewer's next question and scores the interview with fixed rules; the answers are not stored and no AI service receives them. If you answer by speaking, your browser turns your speech into text: in most browsers this is done by the browser maker's speech service (for example Google in Chrome, Microsoft in Edge, Apple in Safari) under its own privacy terms, and Zenith never receives the audio. If you turn on the camera in the coach, the picture is shown only on your screen and is never recorded or sent. The interviewer's voice comes from your device; online voices send the interviewer's lines, not your answers, to the browser maker."
         ]
       },
       {
@@ -47,7 +48,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "04",
         "title": "Who processes it for us",
         "body": [
-          "We share personal data only with the services that run this site and your order: Vercel (hosting), GoDaddy (email), PayPal and Gumroad (payments; Gumroad sells digital products as merchant of record and handles their delivery), and Cloudflare (AI drafting, only when you use it).",
+          "We share personal data only with the services that run this site and your order: Vercel (hosting, and the AI Gateway when it is used), Upstash (storage for the agent's usage records and encrypted copies), Resend (sends the site's emails and keeps them for up to 30 days), GoDaddy (our mailbox), PayPal and Gumroad (payments; Gumroad sells digital products as merchant of record and handles their delivery), and Anthropic or Cloudflare (AI writing, only when you use it).",
           "Job sources (Workable, Himalayas, Jobicy, Remotive and Arbeitnow, and Jooble or Adzuna if we connect them) receive only search terms from our server, never your CV or contact details. To show prices in other currencies, your browser requests exchange rates from open.er-api.com.",
           "We may disclose your information if required by applicable law or a valid legal process. In such cases, we will notify you to the extent permitted by law."
         ]
@@ -65,7 +66,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "title": "Cookies and browser storage",
         "body": [
           "We use no advertising or analytics cookies and no third-party behavioural trackers.",
-          "Your browser stores your theme, language and currency choices (localStorage) and, if you use the agent, your agent data (IndexedDB). This stays on your device and is not sent to us."
+          "Your browser stores your theme, language and currency choices (localStorage) and, if you use the agent, your agent data (IndexedDB). This stays on your device, unless you choose to keep an encrypted copy for your other devices (section 02)."
         ]
       },
       {
@@ -82,7 +83,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "body": [
           "We retain your information for the duration of your engagement with us and for a reasonable period thereafter for record-keeping, legal, and quality assurance purposes. Files and correspondence are not retained indefinitely.",
           "You may request deletion of your personal data at any time by contacting us at info@zenithdubaicv.com. We will process deletion requests promptly, subject to any legal obligations to retain certain records.",
-          "Agent data stays in your browser until you delete it. PayPal and Gumroad also keep payment records under their own policies."
+          "Agent data stays in your browser until you delete it. The encrypted copy for your other devices is deleted when you delete your data, or 400 days after its last change. The usage record of a purchase is deleted 800 days after its last use. PayPal and Gumroad also keep payment records under their own policies."
         ]
       },
       {
@@ -112,16 +113,16 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   },
   "fr": {
     "title": "Politique de Confidentialité",
-    "updated": "Dernière mise à jour : 25 novembre 2026",
+    "updated": "Dernière mise à jour : 24 décembre 2026",
     "intro": "Cette politique explique ce que Zenith Dubai CV (« Zenith », « nous ») collecte lorsque vous utilisez zenithdubaicv.com, nos services et l'agent emploi Zenith AI, pourquoi, qui le traite pour nous, et comment le faire corriger ou supprimer.",
     "sections": [
       {
         "id": "01",
         "title": "Informations que nous collectons",
         "body": [
-          "Demandes : lorsque vous utilisez le formulaire de contact ou nous écrivez, nous recevons votre adresse e-mail, votre message et les fichiers joints, comme un CV ou une photo.",
+          "Demandes : lorsque vous utilisez un formulaire du site ou nous écrivez, nous recevons votre nom, votre adresse e-mail, votre message, votre téléphone si vous le donnez et les fichiers joints, comme un CV ou une photo.",
           "Commandes : lorsque vous payez via PayPal, PayPal nous communique votre nom, votre adresse e-mail, ce que vous avez acheté et si le paiement a abouti. Lorsque vous payez via Gumroad, Gumroad nous communique votre adresse e-mail et votre commande. Nous ne recevons ni ne conservons jamais les données de votre carte.",
-          "Votre brief : après un achat, le formulaire de brief nous transmet votre nom, votre adresse e-mail, votre numéro WhatsApp (facultatif), les postes et lieux visés, les langues du CV, vos notes, votre CV et une photo facultative, sous forme d'e-mail adressé à notre messagerie.",
+          "Votre brief : après un achat, le formulaire de brief nous transmet votre nom, votre adresse e-mail, votre numéro WhatsApp (facultatif), les postes et lieux visés, les langues, vos réponses sur les services achetés, votre CV et une photo facultative, sous forme d'e-mail adressé à notre messagerie.",
           "Journaux du serveur : notre hébergeur conserve des journaux de requêtes standard (adresse IP, heure, page demandée) à des fins de sécurité et d'exploitation."
         ]
       },
@@ -129,12 +130,13 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "L'agent emploi Zenith AI",
         "body": [
-          "Votre profil, le texte et le fichier de votre CV, les offres enregistrées, vos brouillons, candidatures et notes sont stockés dans votre propre navigateur (IndexedDB), pas sur nos serveurs. Votre CV est lu sur votre appareil : les informations que l'agent y trouve (coordonnées, parcours, formation, langues) vous sont présentées pour vérification et ne sont ajoutées à votre profil que si vous le choisissez. Vous pouvez exporter ou supprimer tout cela à tout moment dans la section « Vos données » de l'agent.",
+          "Votre profil, le texte et le fichier de votre CV, les offres enregistrées, vos candidatures et vos notes sont stockés dans votre propre navigateur (IndexedDB). Votre CV est lu sur votre appareil : les informations que l'agent y trouve (coordonnées, parcours, formation, langues) vous sont présentées pour vérification et ne sont ajoutées à votre profil que si vous le choisissez. Vous pouvez exporter ou supprimer tout cela à tout moment dans la section « Vos données » de l'agent.",
           "Lorsque vous lancez une recherche, votre navigateur n'envoie à notre serveur que vos postes visés, vos pays et le type de poste. Notre serveur interroge les sources d'offres et renvoie les annonces ; il ne conserve pas votre recherche.",
-          "Lorsque vous demandez un brouillon IA (Pro), le texte de votre CV sans adresses e-mail ni numéros de téléphone (votre nom et vos liens remplacés par des repères), votre accroche, vos postes visés, vos langues, vos compétences et l'offre sont transmis par notre serveur à Cloudflare Workers AI, qui fait tourner un modèle open source pour rédiger le brouillon. Zenith ne les conserve pas. Cloudflare ne s'en sert pas pour entraîner des modèles d'IA.",
-          "Lorsque vous demandez à Zenith d'envoyer une candidature par e-mail (Pro), le message et le CV joint transitent par le serveur de messagerie de notre boîte jusqu'à l'employeur, avec une copie pour vous. Zenith n'en conserve aucune copie.",
-          "Si vous saisissez un numéro de commande PayPal ou une clé de licence Gumroad, il est conservé dans votre navigateur et vérifié auprès de PayPal ou de Gumroad lorsque vous utilisez le coach d'entretien ou les fonctions Pro. Notre serveur ne garde que le nombre de brouillons IA et d'e-mails utilisés, rattaché à un code irréversible dérivé de ce numéro, jamais le numéro ou la clé eux-mêmes.",
-          "Le coach d'entretien (formules 2 à 4) conserve vos rapports d'entretien et votre progression dans votre navigateur. Chaque réponse est envoyée sous forme de texte à notre serveur, qui choisit la question suivante du recruteur et note l'entretien selon des règles fixes ; les réponses ne sont pas conservées et aucun service d'IA ne les reçoit. Si vous répondez à l'oral, votre navigateur transforme votre voix en texte : dans la plupart des navigateurs, c'est le service vocal de son éditeur qui s'en charge (par exemple Google dans Chrome, Microsoft dans Edge, Apple dans Safari), selon ses propres conditions de confidentialité, et Zenith ne reçoit jamais l'audio. Si vous activez la caméra dans le coach, l'image s'affiche uniquement sur votre écran et n'est jamais enregistrée ni envoyée. La voix du recruteur provient de votre appareil ; les voix en ligne envoient les phrases du recruteur, et non vos réponses, à l'éditeur du navigateur."
+          "Lorsque vous demandez à l'agent d'écrire une candidature ou de lire vos meilleures offres, le texte de votre CV sans adresses e-mail ni numéros de téléphone (votre nom et vos liens remplacés par des repères), votre accroche, vos postes visés, vos langues, vos compétences et les offres concernées sont transmis par notre serveur à un service d'IA. L'agent nomme ce service et vous demande votre accord la première fois. Il s'agit de Claude, d'Anthropic, joint directement ou par l'AI Gateway de Vercel, ou d'un modèle ouvert exécuté par cette passerelle ou par Cloudflare Workers AI. Ces services n'utilisent pas votre texte pour entraîner des modèles d'IA ; ils peuvent le garder un temps limité pour la sécurité, selon leurs propres conditions. Zenith ne conserve ni ce qui est envoyé ni ce qui est écrit : le résultat reste dans votre navigateur.",
+          "Lorsque vous demandez à Zenith d'envoyer une candidature par e-mail, le message, votre CV et votre lettre parviennent à l'employeur par Resend, le service qui envoie nos e-mails, avec une copie pour vous. Zenith n'en conserve aucune copie. Resend garde les e-mails envoyés pendant 30 jours au maximum.",
+          "Si vous saisissez un numéro de commande ou une clé de licence, il est conservé dans votre navigateur et vérifié auprès de PayPal ou de Gumroad lorsque vous utilisez une fonction liée à un achat. Pour chaque achat, notre serveur garde une courte fiche sous un code irréversible qui en est dérivé : le début et la fin de votre accès, le nombre de candidatures IA et d'e-mails utilisés, et une marque codée pour chaque offre traitée. Elle ne contient ni nom, ni CV, ni le numéro ou la clé eux-mêmes.",
+          "Si vous choisissez de garder votre travail sur tous vos appareils, votre navigateur le chiffre avec une clé tirée de votre numéro de commande ou de votre clé de licence avant de l'envoyer. Notre serveur ne conserve que cette copie chiffrée, illisible sans ce numéro ou cette clé.",
+          "Le coach d'entretien (dès Avantage Carrière, avec l'agent emploi IA de 30 jours, ou seul) conserve vos rapports d'entretien et votre progression dans votre navigateur. Chaque réponse est envoyée sous forme de texte à notre serveur, qui choisit la question suivante du recruteur et note l'entretien selon des règles fixes ; les réponses ne sont pas conservées et aucun service d'IA ne les reçoit. Si vous répondez à l'oral, votre navigateur transforme votre voix en texte : dans la plupart des navigateurs, c'est le service vocal de son éditeur qui s'en charge (par exemple Google dans Chrome, Microsoft dans Edge, Apple dans Safari), selon ses propres conditions de confidentialité, et Zenith ne reçoit jamais l'audio. Si vous activez la caméra dans le coach, l'image s'affiche uniquement sur votre écran et n'est jamais enregistrée ni envoyée. La voix du recruteur provient de votre appareil ; les voix en ligne envoient les phrases du recruteur, et non vos réponses, à l'éditeur du navigateur."
         ]
       },
       {
@@ -149,7 +151,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "04",
         "title": "Qui les traite pour nous",
         "body": [
-          "Nous ne partageons des données personnelles qu'avec les services qui font fonctionner ce site et votre commande : Vercel (hébergement), GoDaddy (messagerie), PayPal et Gumroad (paiements ; Gumroad vend les produits numériques en tant que vendeur officiel et en assure la livraison) et Cloudflare (rédaction par IA, uniquement lorsque vous l'utilisez).",
+          "Nous ne partageons des données personnelles qu'avec les services qui font fonctionner ce site et votre commande : Vercel (hébergement, et l'AI Gateway lorsqu'elle est utilisée), Upstash (stockage des fiches d'usage de l'agent et des copies chiffrées), Resend (envoie les e-mails du site et les garde 30 jours au maximum), GoDaddy (notre messagerie), PayPal et Gumroad (paiements ; Gumroad vend les produits numériques en tant que vendeur officiel et en assure la livraison) et Anthropic ou Cloudflare (rédaction par IA, uniquement lorsque vous l'utilisez).",
           "Les sources d'offres (Workable, Himalayas, Jobicy, Remotive et Arbeitnow, ainsi que Jooble ou Adzuna si nous les connectons) ne reçoivent de notre serveur que des termes de recherche, jamais votre CV ni vos coordonnées. Pour afficher les prix dans d'autres devises, votre navigateur demande les taux de change à open.er-api.com.",
           "Nous pouvons divulguer vos informations si la loi applicable ou une procédure légale valide l'exige. Nous vous en informerons dans la mesure permise par la loi."
         ]
@@ -167,7 +169,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "title": "Cookies et stockage dans le navigateur",
         "body": [
           "Nous n'utilisons aucun cookie publicitaire ou de mesure d'audience, ni aucun outil de suivi comportemental tiers.",
-          "Votre navigateur enregistre vos choix de thème, de langue et de devise (localStorage) et, si vous utilisez l'agent, vos données d'agent (IndexedDB). Elles restent sur votre appareil et ne nous sont pas envoyées."
+          "Votre navigateur enregistre vos choix de thème, de langue et de devise (localStorage) et, si vous utilisez l'agent, vos données d'agent (IndexedDB). Elles restent sur votre appareil, sauf si vous choisissez d'en garder une copie chiffrée pour vos autres appareils (section 02)."
         ]
       },
       {
@@ -184,7 +186,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "body": [
           "Nous conservons vos informations pendant la durée de votre engagement et pour une période raisonnable par la suite, à des fins d'archivage, légales et d'assurance qualité. Les fichiers et la correspondance ne sont pas conservés indéfiniment.",
           "Vous pouvez demander la suppression de vos données à tout moment à info@zenithdubaicv.com. Nous traiterons les demandes rapidement, sous réserve d'obligations légales de conservation.",
-          "Les données de l'agent restent dans votre navigateur jusqu'à ce que vous les supprimiez. PayPal et Gumroad conservent aussi les traces de paiement selon leurs propres politiques."
+          "Les données de l'agent restent dans votre navigateur jusqu'à ce que vous les supprimiez. La copie chiffrée pour vos autres appareils est supprimée quand vous supprimez vos données, ou 400 jours après sa dernière modification. La fiche d'usage d'un achat est supprimée 800 jours après sa dernière utilisation. PayPal et Gumroad conservent aussi les traces de paiement selon leurs propres politiques."
         ]
       },
       {
@@ -214,16 +216,16 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   },
   "ar": {
     "title": "سياسة الخصوصية",
-    "updated": "آخر تحديث: 25 نوفمبر 2026",
+    "updated": "آخر تحديث: 24 ديسمبر 2026",
     "intro": "توضح هذه السياسة ما تجمعه Zenith Dubai CV («Zenith» أو «نحن») عند استخدامك zenithdubaicv.com وخدماتنا ووكيل الوظائف Zenith AI، ولماذا، ومن يعالجه نيابةً عنا، وكيف تطلب تصحيحه أو حذفه.",
     "sections": [
       {
         "id": "01",
         "title": "المعلومات التي نجمعها",
         "body": [
-          "الاستفسارات: عند استخدامك نموذج التواصل أو مراسلتنا، نستلم بريدك الإلكتروني ورسالتك وأي ملفات ترفقها، مثل سيرة ذاتية أو صورة.",
+          "الاستفسارات والطلبات: عند استخدامك أحد نماذج الموقع أو مراسلتنا، نستلم اسمك وبريدك الإلكتروني ورسالتك ورقم هاتفك إن قدّمته وأي ملفات ترفقها، مثل سيرة ذاتية أو صورة.",
           "الطلبات: عند الدفع عبر PayPal، يزوّدنا PayPal باسمك وبريدك الإلكتروني وما اشتريته وما إذا اكتملت الدفعة. وعند الدفع عبر Gumroad، يزوّدنا Gumroad ببريدك الإلكتروني وتفاصيل طلبك. لا نستلم بيانات بطاقتك ولا نحتفظ بها أبداً.",
-          "معلومات طلبك: بعد الشراء، يرسل إلينا نموذج المعلومات اسمك وبريدك الإلكتروني ورقم واتساب (اختياري) والوظائف والأماكن المستهدفة ولغات السيرة الذاتية وملاحظاتك وملف سيرتك وصورة اختيارية، في رسالة بريد إلكتروني إلى صندوق بريدنا.",
+          "معلومات طلبك: بعد الشراء، يرسل إلينا نموذج المعلومات اسمك وبريدك الإلكتروني ورقم واتساب (اختياري) والوظائف والأماكن المستهدفة واللغات وإجاباتك عن الخدمات التي اشتريتها وملف سيرتك وصورة اختيارية، في رسالة بريد إلكتروني إلى صندوق بريدنا.",
           "سجلات الخادم: يحتفظ مزوّد الاستضافة بسجلات طلبات قياسية، مثل عنوان IP والوقت والصفحة المطلوبة، لأغراض الأمان والتشغيل."
         ]
       },
@@ -231,12 +233,13 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "وكيل الوظائف Zenith AI",
         "body": [
-          "يُخزَّن ملفك في الوكيل ونص سيرتك الذاتية وملفها الذي ترفعه والوظائف المحفوظة والمسودات والطلبات والملاحظات في متصفحك أنت (IndexedDB)، لا على خوادمنا. تُقرأ سيرتك الذاتية على جهازك: تُعرض عليك البيانات التي يجدها الوكيل فيها (بيانات التواصل والخبرة والتعليم واللغات) لتراجعها، ولا تُضاف إلى ملفك إلا إذا اخترت ذلك. ويمكنك تصدير ذلك كله أو حذفه في أي وقت من قسم «بياناتك» في الوكيل.",
+          "يُخزَّن ملفك في الوكيل ونص سيرتك الذاتية وملفها الذي ترفعه والوظائف المحفوظة والطلبات والملاحظات في متصفحك أنت (IndexedDB). تُقرأ سيرتك الذاتية على جهازك: تُعرض عليك البيانات التي يجدها الوكيل فيها (بيانات التواصل والخبرة والتعليم واللغات) لتراجعها، ولا تُضاف إلى ملفك إلا إذا اخترت ذلك. ويمكنك تصدير ذلك كله أو حذفه في أي وقت من قسم «بياناتك» في الوكيل.",
           "عند البحث، لا يرسل متصفحك إلى خادمنا إلا الوظائف والدول ونوع العمل الذي تستهدفه. يستعلم خادمنا من مصادر الوظائف ويعيد الإعلانات، ولا يحتفظ ببحثك.",
-          "عند طلب مسودة بالذكاء الاصطناعي (Pro)، يُرسل عبر خادمنا إلى Cloudflare Workers AI، التي تشغّل نموذجاً مفتوح المصدر لكتابة المسودة، نص سيرتك الذاتية بعد حذف عناوين البريد وأرقام الهاتف واستبدال اسمك وروابطك برموز، وعنوانك التعريفي والوظائف المستهدفة ولغاتك ومهاراتك وإعلان الوظيفة. لا تحتفظ Zenith بها. ولا تستخدمها Cloudflare لتدريب نماذج الذكاء الاصطناعي.",
-          "عندما تطلب من Zenith إرسال طلب توظيف بالبريد (Pro)، تمر الرسالة وملف السيرة المرفق عبر خادم بريدنا إلى صاحب العمل، مع نسخة إليك. ولا تحتفظ Zenith بأي نسخة.",
-          "إذا أدخلت رقم طلب PayPal أو مفتاح ترخيص Gumroad، فإنه يُحفظ في متصفحك ويُتحقق منه لدى PayPal أو Gumroad عند استخدام مدرّب المقابلات أو ميزات Pro. ولا يحتفظ خادمنا إلا بعدد المسودات والرسائل المستخدمة، مرتبطاً برمز أحادي الاتجاه مشتق منه، لا برقم الطلب أو المفتاح نفسه.",
-          "يحفظ مدرّب المقابلات (الباقات من 2 إلى 4) تقارير مقابلاتك وتقدّمك في متصفحك. تُرسل كل إجابة نصاً إلى خادمنا، الذي يختار سؤال المحاوِر التالي ويقيّم المقابلة بقواعد ثابتة؛ ولا تُخزَّن الإجابات ولا تتلقاها أي خدمة ذكاء اصطناعي. إذا أجبت بالصوت، يحوّل متصفحك كلامك إلى نص: في معظم المتصفحات تتولى ذلك خدمة الصوت لدى الشركة المطوّرة للمتصفح (مثل Google في Chrome وMicrosoft في Edge وApple في Safari) وفق شروط الخصوصية الخاصة بها، ولا تتلقى Zenith الصوت أبداً. وإذا شغّلت الكاميرا في المدرّب، تظهر الصورة على شاشتك فقط ولا تُسجَّل ولا تُرسَل. يأتي صوت المحاوِر من جهازك؛ والأصوات عبر الإنترنت ترسل عبارات المحاوِر، لا إجاباتك، إلى الشركة المطوّرة للمتصفح."
+          "عندما تطلب من الوكيل كتابة طلب توظيف أو قراءة أفضل الوظائف المناسبة لك، يُرسل عبر خادمنا إلى خدمة ذكاء اصطناعي نص سيرتك الذاتية بعد حذف عناوين البريد وأرقام الهاتف واستبدال اسمك وروابطك برموز، وعنوانك التعريفي والوظائف المستهدفة ولغاتك ومهاراتك والإعلانات المعنية. يذكر الوكيل اسم الخدمة ويطلب موافقتك في المرة الأولى. وهي Claude من Anthropic، مباشرةً أو عبر AI Gateway من Vercel، أو نموذج مفتوح يعمل عبر هذه البوابة أو عبر Cloudflare Workers AI. لا تستخدم هذه الخدمات نصك لتدريب نماذج الذكاء الاصطناعي، وقد تحتفظ به مدة محدودة لأغراض الأمان وفق شروطها. ولا تخزّن Zenith ما يُرسل ولا ما يُكتب: تبقى النتيجة في متصفحك.",
+          "عندما تطلب من Zenith إرسال طلب توظيف بالبريد، تصل الرسالة وسيرتك وخطابك إلى صاحب العمل عبر Resend، وهي الخدمة التي ترسل رسائلنا، مع نسخة إليك. ولا تحتفظ Zenith بأي نسخة، وتحتفظ Resend بالرسائل المرسلة مدةً أقصاها 30 يوماً.",
+          "إذا أدخلت رقم طلب أو مفتاح ترخيص، فإنه يُحفظ في متصفحك ويُتحقق منه لدى PayPal أو Gumroad عند استخدام ما يتطلب عملية شراء. ولكل عملية شراء يحتفظ خادمنا بسجل صغير تحت رمز أحادي الاتجاه مشتق منها: بداية وصولك ونهايته، وعدد الطلبات والرسائل المستخدمة، وعلامة مرمّزة لكل إعلان كُتب له. ولا يتضمن اسماً ولا سيرة ولا رقم الطلب أو المفتاح نفسه.",
+          "وإذا اخترت حفظ عملك على كل أجهزتك، يشفّره متصفحك قبل إرساله بمفتاح مشتق من رقم طلبك أو مفتاح ترخيصك. ولا يخزّن خادمنا سوى هذه النسخة المشفّرة التي لا تُقرأ دون ذلك الرقم أو المفتاح.",
+          "يحفظ مدرّب المقابلات (ابتداءً من الميزة المهنية، أو مع وكيل الوظائف لمدة 30 يوماً، أو وحده) تقارير مقابلاتك وتقدّمك في متصفحك. تُرسل كل إجابة نصاً إلى خادمنا، الذي يختار سؤال المحاوِر التالي ويقيّم المقابلة بقواعد ثابتة؛ ولا تُخزَّن الإجابات ولا تتلقاها أي خدمة ذكاء اصطناعي. إذا أجبت بالصوت، يحوّل متصفحك كلامك إلى نص: في معظم المتصفحات تتولى ذلك خدمة الصوت لدى الشركة المطوّرة للمتصفح (مثل Google في Chrome وMicrosoft في Edge وApple في Safari) وفق شروط الخصوصية الخاصة بها، ولا تتلقى Zenith الصوت أبداً. وإذا شغّلت الكاميرا في المدرّب، تظهر الصورة على شاشتك فقط ولا تُسجَّل ولا تُرسَل. يأتي صوت المحاوِر من جهازك؛ والأصوات عبر الإنترنت ترسل عبارات المحاوِر، لا إجاباتك، إلى الشركة المطوّرة للمتصفح."
         ]
       },
       {
@@ -251,7 +254,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "id": "04",
         "title": "من يعالجها نيابةً عنا",
         "body": [
-          "لا نشارك البيانات الشخصية إلا مع الخدمات التي تشغّل هذا الموقع وطلبك: Vercel (الاستضافة)، وGoDaddy (البريد)، وPayPal وGumroad (المدفوعات؛ إذ يبيع Gumroad المنتجات الرقمية بصفته البائع الرسمي ويتولى تسليمها)، وCloudflare (الكتابة بالذكاء الاصطناعي، عند استخدامك لها فقط).",
+          "لا نشارك البيانات الشخصية إلا مع الخدمات التي تشغّل هذا الموقع وطلبك: Vercel (الاستضافة، وAI Gateway عند استخدامها)، وUpstash (تخزين سجلات استخدام الوكيل والنسخ المشفّرة)، وResend (ترسل رسائل الموقع وتحتفظ بها مدةً أقصاها 30 يوماً)، وGoDaddy (صندوق بريدنا)، وPayPal وGumroad (المدفوعات؛ إذ يبيع Gumroad المنتجات الرقمية بصفته البائع الرسمي ويتولى تسليمها)، وAnthropic أو Cloudflare (الكتابة بالذكاء الاصطناعي، عند استخدامك لها فقط).",
           "لا تتلقى مصادر الوظائف (Workable وHimalayas وJobicy وRemotive وArbeitnow، وJooble أو Adzuna إن ربطناها) من خادمنا سوى كلمات البحث، ولا تتلقى أبداً سيرتك الذاتية أو بيانات تواصلك. ولعرض الأسعار بعملات أخرى، يطلب متصفحك أسعار الصرف من open.er-api.com.",
           "قد نُفصح عن معلوماتك إذا اقتضى القانون المعمول به أو إجراء قانوني صحيح ذلك. في مثل هذه الحالات، سنخطرك بالقدر المسموح به قانوناً."
         ]
@@ -269,7 +272,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "title": "ملفات تعريف الارتباط والتخزين في المتصفح",
         "body": [
           "لا نستخدم ملفات تعريف ارتباط إعلانية أو تحليلية، ولا أي أدوات تتبّع سلوكي تابعة لجهات خارجية.",
-          "يحفظ متصفحك اختياراتك للمظهر واللغة والعملة (localStorage)، وبيانات الوكيل إن استخدمته (IndexedDB). وتبقى هذه البيانات على جهازك ولا تُرسل إلينا."
+          "يحفظ متصفحك اختياراتك للمظهر واللغة والعملة (localStorage)، وبيانات الوكيل إن استخدمته (IndexedDB). وتبقى هذه البيانات على جهازك ما لم تختر حفظ نسخة مشفّرة لأجهزتك الأخرى (القسم 02)."
         ]
       },
       {
@@ -286,7 +289,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
         "body": [
           "نحتفظ بمعلوماتك طوال فترة تعاملك معنا، ولفترة معقولة بعد ذلك لأغراض حفظ السجلات والمتطلبات القانونية وضمان الجودة. لا تُحتفظ بالملفات والمراسلات إلى أجل غير مسمى.",
           "يمكنك طلب حذف بياناتك الشخصية في أي وقت بالتواصل معنا على info@zenithdubaicv.com. سنعالج طلبات الحذف بسرعة، مع مراعاة أي التزامات قانونية.",
-          "تبقى بيانات الوكيل في متصفحك حتى تحذفها. كما يحتفظ PayPal وGumroad بسجلات الدفع وفق سياساتهما."
+          "تبقى بيانات الوكيل في متصفحك حتى تحذفها. وتُحذف النسخة المشفّرة لأجهزتك الأخرى عندما تحذف بياناتك، أو بعد 400 يوم من آخر تغيير فيها. ويُحذف سجل استخدام عملية الشراء بعد 800 يوم من آخر استخدام. كما يحتفظ PayPal وGumroad بسجلات الدفع وفق سياساتهما."
         ]
       },
       {
@@ -319,7 +322,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
 export const TERMS: Record<Lang, LegalDoc> = {
   "en": {
     "title": "Terms of Service",
-    "updated": "Last updated: 23 October 2026",
+    "updated": "Last updated: 24 December 2026",
     "intro": "These Terms of Service govern your use of the Zenith Dubai CV website and the professional career services we provide. By engaging our services or submitting an enquiry, you agree to be bound by these terms. Please read them carefully before proceeding.",
     "sections": [
       {
@@ -334,7 +337,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "Services",
         "body": [
-          "Zenith Dubai CV provides professional career services: four CV packages, individual services such as cover letters and LinkedIn optimisation, portfolio websites, and the Zenith AI job agent. What each package includes is listed on the website at the time of purchase; custom work is agreed in writing before it starts.",
+          "Zenith Dubai CV provides professional services: four career packages, individual services such as CV writing, cover letters and LinkedIn optimisation, personal portfolio websites, websites for businesses, and the Zenith AI job agent. What each package includes, with its number of AI applications and its duration, is listed on the website at the time of purchase; custom work, including business websites, is agreed in writing before it starts.",
           "All services are delivered digitally. Documents are delivered by email in the formats agreed. The Global Horizon ebook included with some packages is a PDF. No physical materials are produced or shipped."
         ]
       },
@@ -359,7 +362,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "05",
         "title": "Delivery",
         "body": [
-          "Standard delivery for all packages is 48 hours from the completion of the client intake process. This timeline begins once we have received all necessary information from you, including your career background, target markets, and objectives.",
+          "The first draft of a CV or cover letter is delivered within 48 hours of your complete brief: the time begins once we have received everything the brief asks for. LinkedIn work, one-to-one sessions and websites follow on dates we agree with you. The AI job agent opens as soon as your payment is confirmed.",
           "Delivery timelines are estimates and may be extended in exceptional circumstances. We will notify you promptly if a delay is anticipated. Delays attributable to late submission of client intake information do not affect our delivery obligation timeline."
         ]
       },
@@ -367,7 +370,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "06",
         "title": "Revisions",
         "body": [
-          "All packages include unlimited revision rounds until the client is fully satisfied with the deliverables. Revisions must be requested within 30 days of the initial delivery. Revision requests submitted after this period may be subject to additional charges.",
+          "You may ask for as many changes as you need to what we made for you, within your original brief, for 30 days after it is delivered. Requests made after that may be charged.",
           "Revisions are scoped to the content and structure of the original deliverables. Requests that constitute a fundamental change in direction — such as targeting an entirely new industry or career level — may be treated as a new engagement at our sole discretion."
         ]
       },
@@ -375,11 +378,13 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "07",
         "title": "Job applications and the Zenith AI job agent",
         "body": [
-          "Where a package includes job applications submitted for you, we agree the target roles with you and submit applications only where the employer accepts them that way. Anything that requires your own account, an assessment or a security check is returned to you.",
-          "The Zenith AI job agent is a self-service tool. Listings come from third-party job sources, and we do not guarantee that a listing is accurate, current or still open. Drafts, whether built from templates or written with AI, may contain mistakes: you are responsible for reviewing and approving everything before you use or send it.",
-          "Pro features (emailing applications for you, and AI drafting when it is switched on) require a qualifying purchase, are subject to the usage allowances shown in the agent, and may be suspended if they are used for spam or for anything other than applying to listings that invite applications.",
+          "Each package, and the 30-day AI job agent, includes a number of AI applications and a number of days, shown on the website and in the agent. One AI application is a CV and a cover letter written for one job listing from your own CV, in up to 3 versions. Your days start when you first open the agent with your order. Up to 10 applications can be written, and up to 10 emailed, in one day.",
+          "An application is given back to you when the writing fails, and when you report that a listing was already closed, for up to one in five of your applications. Applications left when your days end expire; they are not carried over or refunded separately.",
+          "An application the agent has written has not been submitted. You read and approve each one. Zenith can email it to the employer for you when the listing gives an email address for applications; everything else you send yourself, with the files and answers the agent prepares. The agent marks an application as sent only when the employer's mail server has accepted it, or when you confirm that you sent it.",
+          "The Zenith AI job agent is a self-service tool. Listings come from third-party job sources, and we do not guarantee that a listing is accurate, current or still open. Texts, whether built from templates or written with AI, may contain mistakes: you are responsible for reviewing and approving everything before you use or send it.",
+          "Access to the agent may be suspended if it is used for spam or for anything other than applying to listings that invite applications.",
           "The agent never submits applications on job boards or employer portals for you, and never bypasses CAPTCHAs, sign-ins or other access controls.",
-          "The interview coach, included in packages 2 to 4, is a practice tool. Its interviewer is an animation, not a person. Its scores measure the words of your answers with fixed rules: they do not assess your personality, voice or appearance, and they do not predict an employer's decision or guarantee a job offer."
+          "The interview coach, included from Career Advantage, with the 30-day AI job agent, or on its own, is a practice tool. Its interviewer is an animation, not a person. Its scores measure the words of your answers with fixed rules: they do not assess your personality, voice or appearance, and they do not predict an employer's decision or guarantee a job offer."
         ]
       },
       {
@@ -441,7 +446,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
   },
   "fr": {
     "title": "Conditions d'utilisation",
-    "updated": "Dernière mise à jour : 23 octobre 2026",
+    "updated": "Dernière mise à jour : 24 décembre 2026",
     "intro": "Ces Conditions d'utilisation régissent votre utilisation du site Zenith Dubai CV et des services professionnels que nous proposons. En faisant appel à nos services ou en soumettant une demande, vous acceptez d'être lié par ces conditions.",
     "sections": [
       {
@@ -456,7 +461,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "Services",
         "body": [
-          "Zenith Dubai CV fournit des services de carrière professionnels : quatre formules de CV, des services à l'unité comme la lettre de motivation et l'optimisation LinkedIn, des sites portfolio et l'agent emploi Zenith AI. Le contenu de chaque formule est indiqué sur le site au moment de l'achat ; tout travail sur mesure est convenu par écrit avant de commencer.",
+          "Zenith Dubai CV fournit des services professionnels : quatre formules carrière, des services à l'unité comme la rédaction de CV, la lettre de motivation et l'optimisation LinkedIn, des sites portfolio personnels, des sites d'entreprise et l'agent emploi Zenith AI. Le contenu de chaque formule, avec son nombre de candidatures IA et sa durée, est indiqué sur le site au moment de l'achat ; tout travail sur mesure, dont les sites d'entreprise, est convenu par écrit avant de commencer.",
           "Tous les services sont fournis sous forme numérique. Les documents sont livrés par e-mail dans les formats convenus. L'ebook The Global Horizon inclus dans certaines formules est un PDF. Aucun support physique n'est produit ni expédié."
         ]
       },
@@ -481,7 +486,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "05",
         "title": "Livraison",
         "body": [
-          "Le délai de livraison standard pour tous les forfaits est de 48 heures à compter de la finalisation du processus d'intégration. Ce délai commence dès réception de toutes les informations nécessaires de votre part.",
+          "La première version d'un CV ou d'une lettre est livrée sous 48 heures après votre brief complet : le délai commence dès réception de tout ce que le brief demande. Le travail sur LinkedIn, les séances individuelles et les sites suivent à des dates fixées avec vous. L'agent emploi IA s'ouvre dès que votre paiement est confirmé.",
           "Les délais de livraison sont indicatifs et peuvent être prolongés dans des circonstances exceptionnelles. Nous vous notifierons promptement en cas de retard anticipé. Les retards imputables au client n'affectent pas notre obligation de livraison."
         ]
       },
@@ -489,7 +494,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "06",
         "title": "Révisions",
         "body": [
-          "Tous les forfaits incluent des révisions illimitées jusqu'à la pleine satisfaction du client. Les révisions doivent être demandées dans les 30 jours suivant la livraison initiale. Les demandes soumises après ce délai peuvent entraîner des frais supplémentaires.",
+          "Vous pouvez demander autant de modifications que nécessaire à ce que nous avons réalisé pour vous, dans le cadre de votre brief initial, pendant 30 jours après la livraison. Les demandes faites ensuite peuvent être facturées.",
           "Les révisions sont limitées au contenu et à la structure des livrables originaux. Les demandes constituant un changement fondamental de direction peuvent être traitées comme un nouvel engagement à notre seule discrétion."
         ]
       },
@@ -497,11 +502,13 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "07",
         "title": "Candidatures et agent emploi Zenith AI",
         "body": [
-          "Lorsqu'une formule inclut des candidatures envoyées pour vous, nous convenons avec vous des postes visés et n'envoyons de candidatures que lorsque l'employeur les accepte sous cette forme. Tout ce qui exige votre propre compte, un test ou une vérification de sécurité vous est renvoyé.",
-          "L'agent emploi Zenith AI est un outil en libre-service. Les offres proviennent de sources tierces, et nous ne garantissons pas qu'une offre soit exacte, à jour ou encore ouverte. Les brouillons, qu'ils soient bâtis sur des modèles ou rédigés avec l'IA, peuvent contenir des erreurs : il vous appartient de tout relire et valider avant de l'utiliser ou de l'envoyer.",
-          "Les fonctions Pro (envoi de candidatures pour vous par e-mail, et rédaction par IA lorsqu'elle est activée) nécessitent un achat éligible, sont soumises aux quotas affichés dans l'agent et peuvent être suspendues en cas d'usage pour du spam ou pour autre chose que répondre à des offres qui invitent à postuler.",
+          "Chaque formule, ainsi que l'agent emploi IA de 30 jours, comprend un nombre de candidatures IA et un nombre de jours, indiqués sur le site et dans l'agent. Une candidature IA est un CV et une lettre écrits pour une offre à partir de votre propre CV, en 3 versions au plus. Vos jours commencent quand vous ouvrez l'agent pour la première fois avec votre commande. Jusqu'à 10 candidatures peuvent être écrites, et jusqu'à 10 envoyées par e-mail, en une journée.",
+          "Une candidature vous est rendue lorsque la rédaction échoue, et lorsque vous signalez qu'une offre était déjà fermée, dans la limite d'une candidature sur cinq. Les candidatures restantes à la fin de vos jours expirent ; elles ne sont ni reportées ni remboursées séparément.",
+          "Une candidature écrite par l'agent n'est pas une candidature envoyée. Vous relisez et validez chacune d'elles. Zenith peut l'envoyer pour vous par e-mail lorsque l'offre donne une adresse pour postuler ; vous envoyez vous-même tout le reste, avec les fichiers et les réponses que l'agent prépare. L'agent n'indique une candidature comme envoyée que lorsque le serveur de messagerie de l'employeur l'a acceptée, ou lorsque vous confirmez l'avoir envoyée.",
+          "L'agent emploi Zenith AI est un outil en libre-service. Les offres proviennent de sources tierces, et nous ne garantissons pas qu'une offre soit exacte, à jour ou encore ouverte. Les textes, qu'ils soient bâtis sur des modèles ou rédigés avec l'IA, peuvent contenir des erreurs : il vous appartient de tout relire et valider avant de les utiliser ou de les envoyer.",
+          "L'accès à l'agent peut être suspendu en cas d'usage pour du spam ou pour autre chose que répondre à des offres qui invitent à postuler.",
           "L'agent ne dépose jamais de candidature pour vous sur les sites d'emploi ou les portails employeurs, et ne contourne jamais les CAPTCHA, les connexions ou d'autres contrôles d'accès.",
-          "Le coach d'entretien, inclus dans les formules 2 à 4, est un outil d'entraînement. Son recruteur est une animation, pas une personne. Ses notes mesurent les mots de vos réponses selon des règles fixes : elles n'évaluent ni votre personnalité, ni votre voix, ni votre apparence, et ne prédisent pas la décision d'un employeur ni ne garantissent une offre d'emploi."
+          "Le coach d'entretien, inclus dès Avantage Carrière, avec l'agent emploi IA de 30 jours, ou seul, est un outil d'entraînement. Son recruteur est une animation, pas une personne. Ses notes mesurent les mots de vos réponses selon des règles fixes : elles n'évaluent ni votre personnalité, ni votre voix, ni votre apparence, et ne prédisent pas la décision d'un employeur ni ne garantissent une offre d'emploi."
         ]
       },
       {
@@ -563,7 +570,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
   },
   "ar": {
     "title": "شروط الخدمة",
-    "updated": "آخر تحديث: 23 أكتوبر 2026",
+    "updated": "آخر تحديث: 24 ديسمبر 2026",
     "intro": "تحكم شروط الخدمة هذه استخدامك لموقع Zenith Dubai CV والخدمات المهنية التي نقدّمها. بتعاملك مع خدماتنا أو تقديم استفسار، فإنك توافق على الالتزام بهذه الشروط. يُرجى قراءتها بعناية قبل المتابعة.",
     "sections": [
       {
@@ -578,7 +585,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "02",
         "title": "الخدمات",
         "body": [
-          "تقدّم Zenith Dubai CV خدمات مهنية للمسار الوظيفي: أربع باقات للسيرة الذاتية، وخدمات منفردة مثل خطاب التغطية وتحسين لينكدإن، ومواقع تعريفية، ووكيل الوظائف Zenith AI. ويُذكر ما تشمله كل باقة على الموقع وقت الشراء، ويُتفق كتابياً على أي عمل مخصّص قبل بدئه.",
+          "تقدّم Zenith Dubai CV خدمات مهنية: أربع باقات مهنية، وخدمات منفردة مثل كتابة السيرة وخطاب التغطية وتحسين لينكدإن، ومواقع تعريفية شخصية، ومواقع للشركات، ووكيل الوظائف Zenith AI. ويُذكر ما تشمله كل باقة، مع عدد الطلبات بالذكاء الاصطناعي ومدتها، على الموقع وقت الشراء، ويُتفق كتابياً على أي عمل مخصّص، ومنه مواقع الشركات، قبل بدئه.",
           "تُقدَّم جميع الخدمات رقمياً، وتُسلَّم المستندات بالبريد الإلكتروني بالصيغ المتفق عليها. وكتاب The Global Horizon المشمول في بعض الباقات ملف PDF. ولا تُنتج أي مواد مادية ولا تُشحن."
         ]
       },
@@ -603,7 +610,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "05",
         "title": "التسليم",
         "body": [
-          "يبلغ وقت التسليم القياسي لجميع الباقات 48 ساعة من اكتمال عملية الاستقبال. يبدأ هذا الإطار الزمني فور استلامنا جميع المعلومات الضرورية منك، بما تشمل خلفيتك المهنية وأسواقك المستهدفة وأهدافك.",
+          "تُسلَّم المسودة الأولى للسيرة أو خطاب التغطية خلال 48 ساعة من اكتمال معلوماتك: يبدأ الوقت فور استلامنا كل ما يطلبه النموذج. ثم يأتي العمل على لينكدإن والجلسات الفردية والمواقع في مواعيد نتفق عليها معك. ويُفتح وكيل الوظائف فور تأكيد الدفع.",
           "أوقات التسليم تقديرية وقد تمتد في ظروف استثنائية. سنخطرك فوراً في حال توقع أي تأخير. لا تؤثر التأخيرات الناجمة عن تأخر العميل في تقديم معلومات الاستقبال على التزامنا بموعد التسليم."
         ]
       },
@@ -611,7 +618,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "06",
         "title": "المراجعات",
         "body": [
-          "تشمل جميع الباقات جولات مراجعة غير محدودة حتى يكون العميل راضياً تماماً عن المخرجات. يجب تقديم طلبات المراجعة في غضون 30 يوماً من التسليم الأولي. قد تخضع طلبات المراجعة المقدَّمة بعد هذه الفترة لرسوم إضافية.",
+          "يمكنك طلب ما تحتاجه من تعديلات على ما أنجزناه لك، ضمن معلوماتك الأصلية، لمدة 30 يوماً بعد التسليم. وقد تُحتسب رسوم على الطلبات المقدَّمة بعد ذلك.",
           "تقتصر المراجعات على محتوى وهيكل المخرجات الأصلية. قد تُعامَل الطلبات التي تشكّل تغييراً جوهرياً في الاتجاه باعتبارها تعاقداً جديداً وفق تقديرنا المنفرد."
         ]
       },
@@ -619,11 +626,13 @@ export const TERMS: Record<Lang, LegalDoc> = {
         "id": "07",
         "title": "طلبات التوظيف ووكيل الوظائف Zenith AI",
         "body": [
-          "حين تشمل الباقة طلبات توظيف نقدّمها نيابةً عنك، نتفق معك على الوظائف المستهدفة، ولا نقدّم الطلبات إلا حيث يقبلها صاحب العمل بهذه الطريقة. وأي خطوة تتطلب حسابك الخاص أو اختباراً أو تحققاً أمنياً نعيدها إليك.",
-          "وكيل الوظائف Zenith AI أداة خدمة ذاتية. تأتي الإعلانات من مصادر وظائف خارجية، ولا نضمن دقة أي إعلان أو حداثته أو استمراره. وقد تحتوي المسودات، سواء بُنيت من قوالب أو كُتبت بالذكاء الاصطناعي، على أخطاء: أنت المسؤول عن مراجعة كل شيء والموافقة عليه قبل استخدامه أو إرساله.",
-          "تتطلب ميزات Pro (إرسال الطلبات نيابةً عنك بالبريد، والكتابة بالذكاء الاصطناعي عند تفعيلها) عملية شراء مؤهلة، وتخضع لحدود الاستخدام المعروضة في الوكيل، ويجوز إيقافها إذا استُخدمت لإرسال رسائل مزعجة أو لأي غرض غير التقدّم لإعلانات تدعو إلى التقديم.",
+          "تشمل كل باقة، وكذلك وكيل الوظائف لمدة 30 يوماً، عدداً من الطلبات بالذكاء الاصطناعي وعدداً من الأيام، معروضين على الموقع وفي الوكيل. والطلب الواحد هو سيرة وخطاب تغطية يُكتبان لإعلان وظيفة واحد من سيرتك أنت، بما يصل إلى 3 نسخ. وتبدأ أيامك عندما تفتح الوكيل بطلبك لأول مرة. ويمكن كتابة ما يصل إلى 10 طلبات وإرسال ما يصل إلى 10 بالبريد في اليوم الواحد.",
+          "يُعاد إليك الطلب إذا تعذّرت الكتابة، وعندما تبلّغ بأن الإعلان كان مغلقاً، بحد أقصى طلب من كل خمسة. وتنتهي صلاحية الطلبات المتبقية بانتهاء أيامك، ولا تُرحَّل ولا تُسترد قيمتها منفصلة.",
+          "الطلب الذي كتبه الوكيل ليس طلباً مُقدَّماً. أنت تقرأ كل طلب وتوافق عليه. ويمكن أن ترسله Zenith بالبريد إلى صاحب العمل نيابةً عنك عندما يذكر الإعلان بريداً للتقديم، أما ما عدا ذلك فترسله بنفسك بالملفات والإجابات التي يجهّزها الوكيل. ولا يُعلَّم الطلب مُرسلاً إلا عندما يقبله خادم البريد لدى صاحب العمل أو عندما تؤكد أنك أرسلته.",
+          "وكيل الوظائف Zenith AI أداة خدمة ذاتية. تأتي الإعلانات من مصادر وظائف خارجية، ولا نضمن دقة أي إعلان أو حداثته أو استمراره. وقد تحتوي النصوص، سواء بُنيت من قوالب أو كُتبت بالذكاء الاصطناعي، على أخطاء: أنت المسؤول عن مراجعة كل شيء والموافقة عليه قبل استخدامه أو إرساله.",
+          "يجوز إيقاف الوصول إلى الوكيل إذا استُخدم لإرسال رسائل مزعجة أو لأي غرض غير التقدّم لإعلانات تدعو إلى التقديم.",
           "لا يقدّم الوكيل أبداً طلبات نيابةً عنك في مواقع التوظيف أو بوابات أصحاب العمل، ولا يتجاوز أبداً اختبارات CAPTCHA أو تسجيل الدخول أو غيرها من ضوابط الوصول.",
-          "مدرّب المقابلات، المتاح ضمن الباقات من 2 إلى 4، أداة للتدريب. المحاوِر فيه رسم متحرك وليس شخصاً. تقيس درجاته كلمات إجاباتك بقواعد ثابتة: لا تقيّم شخصيتك أو صوتك أو مظهرك، ولا تتنبأ بقرار صاحب العمل ولا تضمن عرض عمل."
+          "مدرّب المقابلات، المتاح ابتداءً من الميزة المهنية، أو مع وكيل الوظائف لمدة 30 يوماً، أو وحده، أداة للتدريب. المحاوِر فيه رسم متحرك وليس شخصاً. تقيس درجاته كلمات إجاباتك بقواعد ثابتة: لا تقيّم شخصيتك أو صوتك أو مظهرك، ولا تتنبأ بقرار صاحب العمل ولا تضمن عرض عمل."
         ]
       },
       {
@@ -688,7 +697,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
 export const REFUND: Record<Lang, LegalDoc> = {
   "en": {
     "title": "Refund Policy",
-    "updated": "Last updated: 19 October 2026",
+    "updated": "Last updated: 24 December 2026",
     "intro": "We believe in complete transparency and your total confidence when investing in your career. Our refund policy is simple, unconditional, and designed to give you peace of mind.",
     "highlight": "Full refund within 7 days of purchase — no conditions, no exceptions.",
     "sections": [
@@ -711,7 +720,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
         "title": "Where your refund is made",
         "body": [
           "Bought through PayPal on this site: email us your order reference and we refund it through PayPal. Bought through Gumroad: email us or reply to your Gumroad receipt, and we refund it through Gumroad.",
-          "Either way, the money goes back to your original payment method."
+          "Either way, the money goes back to your original payment method, and access to the AI job agent and the interview coach that came with the order ends."
         ]
       },
       {
@@ -732,7 +741,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
   },
   "fr": {
     "title": "Politique de remboursement",
-    "updated": "Dernière mise à jour : 19 octobre 2026",
+    "updated": "Dernière mise à jour : 24 décembre 2026",
     "intro": "Nous croyons en une transparence totale et en votre pleine confiance lorsque vous investissez dans votre carrière. Notre politique de remboursement est simple, inconditionnelle et conçue pour vous offrir une tranquillité d'esprit absolue.",
     "highlight": "Remboursement intégral dans les 7 jours suivant l'achat — sans conditions, sans exceptions.",
     "sections": [
@@ -755,7 +764,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
         "title": "Où se fait votre remboursement",
         "body": [
           "Achat via PayPal sur ce site : envoyez-nous votre référence de commande par e-mail et nous vous remboursons via PayPal. Achat via Gumroad : écrivez-nous ou répondez à votre reçu Gumroad, et nous vous remboursons via Gumroad.",
-          "Dans les deux cas, l'argent revient sur votre moyen de paiement d'origine."
+          "Dans les deux cas, l'argent revient sur votre moyen de paiement d'origine, et l'accès à l'agent emploi IA et au coach d'entretien liés à la commande prend fin."
         ]
       },
       {
@@ -776,7 +785,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
   },
   "ar": {
     "title": "سياسة الاسترداد",
-    "updated": "آخر تحديث: 19 أكتوبر 2026",
+    "updated": "آخر تحديث: 24 ديسمبر 2026",
     "intro": "نؤمن بالشفافية الكاملة وثقتك التامة عند الاستثمار في مسيرتك المهنية. سياسة الاسترداد لدينا بسيطة وغير مشروطة، وصُمِّمت لمنحك راحة البال الكاملة.",
     "highlight": "استرداد كامل خلال 7 أيام من الشراء — بلا شروط ولا استثناءات.",
     "sections": [
@@ -799,7 +808,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
         "title": "أين يتم استرداد المبلغ",
         "body": [
           "إن اشتريت عبر PayPal في هذا الموقع: أرسل إلينا رقم طلبك بالبريد وسنرد المبلغ عبر PayPal. وإن اشتريت عبر Gumroad: راسلنا أو أجب على إيصال Gumroad، وسنرد المبلغ عبر Gumroad.",
-          "وفي الحالتين، يعود المبلغ إلى وسيلة الدفع الأصلية."
+          "وفي الحالتين، يعود المبلغ إلى وسيلة الدفع الأصلية، وينتهي الوصول إلى وكيل الوظائف ومدرّب المقابلات المرتبطين بالطلب."
         ]
       },
       {

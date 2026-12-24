@@ -13,6 +13,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useReveal } from "../kit/hooks";
 import { Footer, Header } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -202,6 +203,7 @@ export default function SahraHome() {
       <a className="ss-concept" href="#faq">
         Concept website. SAHRA STABLES is fictional.
       </a>
+      <StepAside tag=".ss-concept" />
       <main>
         <section id="top" className="ss-hero" aria-labelledby="ss-h1">
           <picture>

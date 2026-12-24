@@ -5,12 +5,17 @@
 // reference as its invoice id). These emails are notifications, not a database: if email is not
 // configured, nothing is lost — PayPal still emails both sides.
 
-import { AI_TIERS, EBOOK_TIERS, SERVICES, TIERS, decodeOrderMeta, type Lang, type TierKey } from "./catalog";
+import { EBOOK_TIERS, SERVICES, TIERS, decodeOrderMeta, type Lang, type TierKey } from "./catalog";
 import type { PayPalCapture, PayPalOrder } from "./paypal";
 import { adminAddress, emailConfigured, htmlEmail, sendMail } from "@/lib/email";
 import { SITE_URL, CONTACT_EMAIL, WHATSAPP_NUMBER, pick } from "@/lib/site";
 import { packageByKey } from "@/lib/packages";
+import { NO_BRIEF } from "@/lib/offer/brief";
+import { PLANS, SERVICE_PLANS, nApps, nDays, type AgentPlan } from "@/lib/offer/plans";
+import { INFO, type ServiceId } from "@/lib/offer/services";
 import { firstTime } from "@/lib/agent/limits";
+import { aiStateSeen } from "@/lib/agent/ready";
+import { AI_NOTE } from "@/lib/offer/aiNote";
 
 export interface OrderFacts {
   orderId: string;
@@ -26,7 +31,10 @@ export interface OrderFacts {
   payerEmail: string | null;
   payerName: string | null;
   ebook: boolean;
-  ai: boolean;
+  /** What the order opens in the AI job agent, or null. */
+  plan: AgentPlan | null;
+  /** Whether we need the customer's brief to deliver it (not for the agent or the ebook alone). */
+  brief: boolean;
 }
 
 export function orderFacts(order: PayPalOrder): OrderFacts {
@@ -56,7 +64,8 @@ export function orderFacts(order: PayPalOrder): OrderFacts {
     payerEmail: order.payer?.email_address ?? order.payment_source?.paypal?.email_address ?? null,
     payerName: `${given} ${surname}`.trim() || null,
     ebook: tier ? EBOOK_TIERS.includes(tier) : items.includes("ebook"),
-    ai: tier ? AI_TIERS.includes(tier) : false,
+    plan: tier ? PLANS[tier] : items.includes("pro-30") ? SERVICE_PLANS["pro-30"] : items.includes("coach-30") ? SERVICE_PLANS["coach-30"] : null,
+    brief: tier !== null || items.length === 0 || items.some(i => !NO_BRIEF.includes(i)),
   };
 }
 
@@ -64,7 +73,7 @@ export function briefUrl(orderId: string): string {
   return `${SITE_URL}/order/brief/?token=${encodeURIComponent(orderId)}`;
 }
 
-/** Personal link that opens the AI job agent with this order's Pro access (checked with PayPal on use). */
+/** Personal link that opens the AI job agent with what this order bought (checked with PayPal on use). */
 export function agentUrl(orderId: string): string {
   return `${SITE_URL}/agent/?access=${encodeURIComponent(orderId)}`;
 }
@@ -72,7 +81,7 @@ export function agentUrl(orderId: string): string {
 // ── Customer email copy ───────────────────────────────────────────────────────
 const CUSTOMER: Record<Lang, {
   subject: (ref: string) => string; title: string; thanks: (label: string) => string; next: string; cta: string;
-  ebook: string; ai: (url: string) => string; timing: string; rowsRef: string; rowsPkg: string; rowsPaid: string; help: string; refund: string;
+  ebook: string; agent: (p: AgentPlan, url: string) => string; coach: (p: AgentPlan, url: string) => string; open: string; timing: string; rowsRef: string; rowsPkg: string; rowsPaid: string; help: string; refund: string;
 }> = {
   en: {
     subject: ref => `Your Zenith Dubai CV order ${ref}: the next step`,
@@ -81,8 +90,10 @@ const CUSTOMER: Record<Lang, {
     next: "Next step: send us your brief. It takes about five minutes: upload your current CV and tell us the roles and countries you are targeting.",
     cta: "Send your brief",
     ebook: "Your package includes The Global Horizon ebook. We will email you the PDF separately.",
-    ai: url => `Your package includes Pro access to the Zenith AI job agent. Open it with this personal link, which unlocks Pro for your order: ${url} (keep it private).`,
-    timing: "Your first draft arrives within 48 hours of receiving your complete brief, and you have unlimited revisions for 30 days after delivery.",
+    agent: (p, url) => `Your AI job agent is ready: ${nApps(p.applications).en} over ${nDays(p.days).en}${p.coach ? ", with the interview coach" : ""}. Your days start when you first open it. Use this personal link and keep it private: ${url}`,
+    coach: (p, url) => `Your interview coach is ready for ${nDays(p.days).en}. Your days start when you first open it. Use this personal link and keep it private: ${url}`,
+    open: "Open the AI job agent",
+    timing: "Your first draft arrives within 48 hours of receiving your complete brief, and we make the changes you need for 30 days after delivery, within your brief.",
     rowsRef: "Order reference", rowsPkg: "Order", rowsPaid: "Amount paid",
     help: `Questions? Reply to this email, write to ${CONTACT_EMAIL} or message us on WhatsApp (+${WHATSAPP_NUMBER}).`,
     refund: `You can ask for a full refund within 7 days of purchase: ${SITE_URL}/refund/`,
@@ -94,8 +105,10 @@ const CUSTOMER: Record<Lang, {
     next: "Étape suivante : envoyez-nous votre brief. Cela prend environ cinq minutes : votre CV actuel, puis les postes et pays visés.",
     cta: "Envoyer mon brief",
     ebook: "Votre formule inclut l'ebook The Global Horizon. Nous vous enverrons le PDF par un e-mail séparé.",
-    ai: url => `Votre formule inclut l'accès Pro à l'agent emploi Zenith AI. Ouvrez-le avec ce lien personnel, qui active Pro pour votre commande : ${url} (gardez-le pour vous).`,
-    timing: "Le premier jet arrive sous 48 heures après réception de votre brief complet, avec des révisions illimitées pendant 30 jours après la livraison.",
+    agent: (p, url) => `Votre agent emploi IA est prêt : ${nApps(p.applications).fr} sur ${nDays(p.days).fr}${p.coach ? ", avec le coach d'entretien" : ""}. Vos jours commencent à votre première ouverture. Utilisez ce lien personnel et gardez-le pour vous : ${url}`,
+    coach: (p, url) => `Votre coach d'entretien est prêt pour ${nDays(p.days).fr}. Vos jours commencent à votre première ouverture. Utilisez ce lien personnel et gardez-le pour vous : ${url}`,
+    open: "Ouvrir l'agent emploi IA",
+    timing: "Le premier jet arrive sous 48 heures après réception de votre brief complet, et nous faisons les modifications nécessaires pendant 30 jours après la livraison, dans le cadre du brief.",
     rowsRef: "Référence", rowsPkg: "Commande", rowsPaid: "Montant payé",
     help: `Une question ? Répondez à cet e-mail, écrivez à ${CONTACT_EMAIL} ou sur WhatsApp (+${WHATSAPP_NUMBER}).`,
     refund: `Remboursement intégral possible dans les 7 jours suivant l'achat : ${SITE_URL}/refund/`,
@@ -107,8 +120,10 @@ const CUSTOMER: Record<Lang, {
     next: "الخطوة التالية: أرسل لنا معلوماتك. يستغرق ذلك نحو خمس دقائق: ارفع سيرتك الحالية وحدّد الوظائف والدول التي تستهدفها.",
     cta: "أرسل معلوماتك",
     ebook: "تتضمن باقتك كتاب The Global Horizon الإلكتروني، وسنرسل إليك ملف PDF في بريد منفصل.",
-    ai: url => `تتضمن باقتك وصول Pro إلى وكيل الوظائف Zenith AI. افتحه عبر هذا الرابط الشخصي الذي يفعّل Pro لطلبك: ${url} (احتفظ به لنفسك).`,
-    timing: "تصلك المسودة الأولى خلال 48 ساعة من استلام معلوماتك كاملة، مع تعديلات غير محدودة لمدة 30 يوماً بعد التسليم.",
+    agent: (p, url) => `وكيل الوظائف جاهز: ${nApps(p.applications).ar} خلال ${nDays(p.days).ar}${p.coach ? "، مع مدرّب المقابلات" : ""}. تبدأ أيامك حين تفتحه أول مرة. استخدم هذا الرابط الشخصي واحتفظ به لنفسك: ${url}`,
+    coach: (p, url) => `مدرّب المقابلات جاهز لمدة ${nDays(p.days).ar}. تبدأ أيامك حين تفتحه أول مرة. استخدم هذا الرابط الشخصي واحتفظ به لنفسك: ${url}`,
+    open: "افتح وكيل الوظائف",
+    timing: "تصلك المسودة الأولى خلال 48 ساعة من استلام معلوماتك كاملة، وننفّذ ما تحتاجه من تعديلات لمدة 30 يوماً بعد التسليم ضمن معلوماتك.",
     rowsRef: "رقم الطلب", rowsPkg: "الطلب", rowsPaid: "المبلغ المدفوع",
     help: `لديك سؤال؟ ردّ على هذا البريد أو راسلنا على ${CONTACT_EMAIL} أو عبر واتساب (+${WHATSAPP_NUMBER}).`,
     refund: `يمكنك طلب استرداد كامل خلال 7 أيام من الشراء: ${SITE_URL}/refund/`,
@@ -129,8 +144,8 @@ export async function sendPaidOrderEmails(f: OrderFacts, source: "confirmation p
     `Paid order ${f.ref}: ${f.label}, ${amount}.`,
     `Customer: ${f.payerName ?? "name not shared"} <${f.payerEmail ?? "email not shared"}>.`,
     f.ebook ? "To do: email the customer The Global Horizon PDF." : "",
-    f.ai ? `Includes Pro access to the Zenith AI job agent. The customer's agent link: ${agentUrl(f.orderId)}` : "",
-    "The customer has been sent a link to submit their brief. You will receive it by email.",
+    f.plan ? `Opens in the AI job agent: ${f.plan.applications} AI applications over ${f.plan.days} days${f.plan.coach ? ", with the interview coach" : ""}. The customer's agent link: ${agentUrl(f.orderId)}` : "",
+    f.brief ? "The customer has been sent a link to submit their brief. You will receive it by email." : "Nothing to prepare: this order needs no brief.",
     `Recorded by the ${source}. The payment itself is in PayPal → Activity (invoice id ${f.ref}).`,
   ].filter(Boolean);
 
@@ -144,7 +159,7 @@ export async function sendPaidOrderEmails(f: OrderFacts, source: "confirmation p
         title: `Paid order ${f.ref}`,
         lines: adminLines,
         rows: [["Package", f.label], ["Amount", amount], ["PayPal order", f.orderId], ["Capture", `${f.captureId ?? "-"} (${f.captureStatus ?? "-"})`], ["Language", f.lang.toUpperCase()]],
-        cta: { label: "Open the customer's brief link", href: link },
+        ...(f.brief ? { cta: { label: "Open the customer's brief link", href: link } } : {}),
       }),
     });
   } catch (err) {
@@ -153,19 +168,23 @@ export async function sendPaidOrderEmails(f: OrderFacts, source: "confirmation p
 
   if (!f.payerEmail) return;
   const c = CUSTOMER[f.lang];
-  const localLabel = f.tier ? pick(packageByKey(f.tier).name, f.lang) : f.label;
-  const lines = [c.thanks(localLabel), c.next, f.ebook ? c.ebook : "", f.ai ? c.ai(agentUrl(f.orderId)) : "", c.timing].filter(Boolean);
+  const localLabel = f.tier ? pick(packageByKey(f.tier).name, f.lang) : f.items.length ? f.items.map(i => INFO[i as ServiceId]?.name[f.lang] ?? i).join(", ") : f.label;
+  const agent = f.plan ? (f.plan.applications ? c.agent : c.coach)(f.plan, agentUrl(f.orderId)) : "";
+  const ai = f.plan?.applications ? await aiStateSeen().catch(() => "ok" as const) : "ok";
+  const lines = [c.thanks(localLabel), f.brief ? c.next : "", f.ebook ? c.ebook : "", agent, ai === "ok" ? "" : AI_NOTE.pack[ai][f.lang], f.brief ? c.timing : ""].filter(Boolean);
+  // The one thing to do next: the brief, or opening the agent when nothing else was bought.
+  const cta = f.brief ? { label: c.cta, href: link } : f.plan ? { label: c.open, href: agentUrl(f.orderId) } : undefined;
   try {
     await sendMail({
       to: f.payerEmail,
       replyTo: admin,
       subject: c.subject(f.ref),
-      text: [...lines, "", `${c.cta}: ${link}`, "", `${c.rowsRef}: ${f.ref}`, `${c.rowsPaid}: ${amount}`, "", c.help, c.refund].join("\n"),
+      text: [...lines, ...(cta ? ["", `${cta.label}: ${cta.href}`] : []), "", `${c.rowsRef}: ${f.ref}`, `${c.rowsPaid}: ${amount}`, "", c.help, c.refund].join("\n"),
       html: htmlEmail({
         title: c.title,
         lines,
         rows: [[c.rowsRef, f.ref], [c.rowsPkg, localLabel], [c.rowsPaid, amount]],
-        cta: { label: c.cta, href: link },
+        cta,
         footer: `${c.help} ${c.refund}`,
         rtl: f.lang === "ar",
       }),
@@ -286,7 +305,7 @@ export async function sendPaymentStatusEmails(f: OrderFacts, kind: "declined" | 
   if (!f.payerEmail || !emailConfigured()) return;
   const c = STATUS[f.lang];
   const m = c[kind];
-  const packages = `${SITE_URL}/#packages`;
+  const packages = `${SITE_URL}/pricing/`;
   try {
     await sendMail({
       to: f.payerEmail,

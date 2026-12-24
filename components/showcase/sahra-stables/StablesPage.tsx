@@ -11,6 +11,7 @@ import { BOXES, COATS, ENDS, KINDS, NAMES, SCHOOL, START, need, type Horse } fro
 import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Footer, Header } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 /** A horse looking over its half door, to the left; drawn once and coloured. */
 function Head({ h }: { h: Horse }) {
@@ -85,6 +86,7 @@ export default function StablesPage() {
       <a href="#boxes" className="ss-skip">Skip to the boxes</a>
       <Header />
       <Link className="ss-concept" href="/showcase/sahra-stables/#faq">Concept website. SAHRA STABLES is fictional.</Link>
+      <StepAside tag=".ss-concept" />
       <main>
         <section className="ssb-top" aria-labelledby="ssb-h">
           <Img src={IMG.stables} alt="The stable aisle under rammed-earth arches, a chestnut horse looking out of its box" eager sizes="100vw" widths={[800, 1200, 1600]} />

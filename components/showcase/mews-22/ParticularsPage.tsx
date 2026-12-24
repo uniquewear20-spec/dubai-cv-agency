@@ -10,6 +10,7 @@ import { FACTS, IMG, PARTICULARS, ROOMS, STATIONS, gbp, stampDuty } from "@/lib/
 import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Mark } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const PRICE = 4_250_000;
 const FITTINGS = [
@@ -68,6 +69,7 @@ export default function ParticularsPage() {
       <a href="#stays" className="mw-skip">Skip to what stays</a>
       <Bar />
       <Link className="mw-concept" href="/showcase/mews-22/#faq">Concept website. Mews 22 is fictional.</Link>
+      <StepAside tag=".mw-concept" />
       <main>
         <header className="mwp-head">
           <h1>The particulars</h1>

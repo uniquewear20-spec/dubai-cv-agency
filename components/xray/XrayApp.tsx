@@ -4,11 +4,10 @@
 // what a parser sees (the "film"), findings in seven areas, the fixes to make first, and an honest
 // pointer to the Zenith package that answers them, with a free human review on WhatsApp.
 
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowRight, Check, CircleAlert, FileText, Moon, Printer, RotateCcw, Sun, Upload, X } from "lucide-react";
-import { isLang, type Lang } from "@/lib/site";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Check, CircleAlert, FileText, Printer, RotateCcw, Upload, X } from "lucide-react";
+import SiteShell, { useSite } from "@/components/site/SiteShell";
 import { currentRef } from "@/components/site/RefTracker";
 import { readCv, type ReadFailure } from "@/lib/xray/read";
 import { analyzeCv, type Report } from "@/lib/xray/analyze";
@@ -25,8 +24,11 @@ function formatSize(bytes: number): string {
 }
 
 export default function XrayApp() {
-  const [lang, setLang] = useState<Lang>("en");
-  const [dark, setDark] = useState(true);
+  return <SiteShell current="/x-ray/" className="xr"><Xray /></SiteShell>;
+}
+
+function Xray() {
+  const { lang } = useSite();
   const [file, setFile] = useState<File | null>(null);
   const [role, setRole] = useState("");
   const [ad, setAd] = useState("");
@@ -40,33 +42,9 @@ export default function XrayApp() {
   const ids = useId();
   const ui = UI[lang];
 
-  useLayoutEffect(() => {
-    // Browser-only preferences, read after hydration so the server and client render the same first.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDark(document.documentElement.dataset.theme !== "light");
-    const fromLink = new URLSearchParams(window.location.search).get("lang");
-    if (isLang(fromLink)) setLang(fromLink);
-    try {
-      if (isLang(fromLink)) localStorage.setItem("z-lang", fromLink);
-      else { const l = localStorage.getItem("z-lang"); if (isLang(l)) setLang(l); }
-    } catch { /* storage blocked */ }
-    // Where the visitor came from (?ref=IG from an Instagram bio, for example), passed on to WhatsApp.
-    const r = currentRef();
-    setRef(r);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  }, [lang]);
-
-  const choose = (l: Lang) => { setLang(l); try { localStorage.setItem("z-lang", l); } catch { /* ignore */ } };
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    try { localStorage.setItem("z-theme", next ? "dark" : "light"); } catch { /* ignore */ }
-  };
+  // Where the visitor came from (?ref=IG from an Instagram bio, for example), passed on to WhatsApp.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setRef(currentRef()); }, []);
 
   const pickFile = (f: File | null | undefined) => {
     if (!f) return;
@@ -117,26 +95,7 @@ export default function XrayApp() {
   const wa = reviewLink(null, lang, role.trim().slice(0, 80), ref);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="zs xr" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
-        <a href="#xr-main" className="z-skip">{ui.skip}</a>
-        <header className="xr-top">
-          <div className="z-wrap xr-top-in">
-            <Link href="/" className="xr-brand"><span className="z-serif">Zenith</span><span className="xr-brand-sub">{ui.back}</span></Link>
-            <div className="xr-tools">
-              <div className="xr-seg" role="group" aria-label={ui.language}>
-                {(["en", "fr", "ar"] as Lang[]).map(l => (
-                  <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => choose(l)}>{l === "ar" ? "ع" : l.toUpperCase()}</button>
-                ))}
-              </div>
-              <button type="button" className="xr-icon" onClick={toggleTheme} aria-label={dark ? ui.theme[0] : ui.theme[1]}>
-                {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <main id="xr-main">
+    <>
           <section className="xr-hero" aria-labelledby={`${ids}-h1`}>
             <div className="z-wrap xr-hero-grid">
               <div className="xr-hero-copy">
@@ -245,19 +204,7 @@ export default function XrayApp() {
               </motion.section>
             )}
           </AnimatePresence>
-        </main>
-
-        <footer className="xr-foot">
-          <div className="z-wrap xr-foot-in">
-            <span className="z-micro">© Zenith Dubai CV</span>
-            <span className="xr-foot-links">
-              <Link className="z-link z-micro" href="/privacy/">{ui.privacy}</Link>
-              <Link className="z-link z-micro" href="/terms/">{ui.terms}</Link>
-            </span>
-          </div>
-        </footer>
-      </div>
-    </MotionConfig>
+    </>
   );
 }
 

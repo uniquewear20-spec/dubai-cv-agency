@@ -1,5 +1,5 @@
 // lib/portfolios.ts
-// Every portfolio website shown in the "Portfolio websites" exhibition.
+// Every portfolio website shown on /portfolios/. What each one is for is in lib/offer/people.ts.
 //
 // Two kinds, always labelled as such on the site:
 // - "live":    a real website of a real professional, shown as published (iframed from its own URL).
@@ -286,7 +286,8 @@ export const preview = {
   desktop: (slug: string) => `${P}${slug}-d.webp`,   // 1440 × 900 viewport
   tablet: (slug: string) => `${P}${slug}-tab.webp`,  // 820 × 1180 viewport
   mobile: (slug: string) => `${P}${slug}-m.webp`,    // 390 × 844 viewport
-  thumb: (slug: string) => `${P}${slug}-t.webp`,     // 288 × 180, the desktop capture for the wheel's gondolas
+  thumb: (slug: string) => `${P}${slug}-t.webp`,     // 288 × 180, the desktop capture, small
+  small: (slug: string) => `${P}${slug}-s.webp`,     // 320 × 693, the phone capture, small, for the wall of everyone
   loop: (slug: string, ext: "webm" | "mp4") => `${P}${slug}-loop.${ext}`, // 960 × 600, the opening seconds (VP9 and H.264)
 };
 

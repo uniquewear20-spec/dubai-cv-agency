@@ -107,7 +107,7 @@ export default function ProfileView() {
       <section className="za-panel" aria-labelledby={`${ids.cv}-h`}>
         <h2 id={`${ids.cv}-h`} className="za-h2">{t.profile.cvH}</h2>
         <div className="za-drop">
-          <label htmlFor={ids.file} className="z-btn z-btn-quiet">
+          <label htmlFor={ids.file} className={`z-btn ${p.cvText ? "z-btn-quiet" : "z-btn-primary"}`}>
             <FileUp size={18} aria-hidden /> {reading ? t.profile.reading : t.profile.upload}
           </label>
           <input

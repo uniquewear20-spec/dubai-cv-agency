@@ -48,11 +48,10 @@ export function Hero() {
 }
 
 export function Aerial() {
-  const { lang, t } = useOriel();
+  const { lang } = useOriel();
   return (
     <figure className="or-aerial">
       <Img src={IMG.aerial} alt={ALT.aerial[lang]} widths={[800, 1200, 1600, 2000]} />
-      <figcaption>{t.areaIntro}</figcaption>
     </figure>
   );
 }

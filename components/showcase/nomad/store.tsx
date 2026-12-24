@@ -27,6 +27,9 @@ type Ctx = {
   setPanel: (p: Panel) => void;
   quick: string | null;
   setQuick: (slug: string | null) => void;
+  /** the uniform whose pieces are open to be bought together (its place in LOOKS) */
+  look: number | null;
+  setLook: (i: number | null) => void;
   /** the line that was just added, for a moment */
   fresh: string | null;
   orders: Order[];
@@ -42,6 +45,7 @@ export function NomadProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = usePersist<Order[]>("nomad-orders", []);
   const [panel, setPanel] = useState<Panel>(null);
   const [quick, setQuick] = useState<string | null>(null);
+  const [look, setLook] = useState<number | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
 
   // pieces that have left the range since a visitor's last visit are let go quietly
@@ -88,11 +92,13 @@ export function NomadProvider({ children }: { children: ReactNode }) {
       setPanel,
       quick,
       setQuick,
+      look,
+      setLook,
       fresh,
       orders,
       saveOrder: (o) => setOrders((os) => [o, ...os].slice(0, 10)),
     };
-  }, [lines, saved, orders, panel, quick, fresh, addMany, setLines, setWish, setOrders]);
+  }, [lines, saved, orders, panel, quick, look, fresh, addMany, setLines, setWish, setOrders]);
 
   return <NomadCtx.Provider value={value}>{children}</NomadCtx.Provider>;
 }

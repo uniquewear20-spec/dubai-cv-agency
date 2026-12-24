@@ -2,11 +2,13 @@
 //   /order/brief/?token=<PayPal order id>   PayPal orders: checked with PayPal, details prefilled
 //   /order/brief/                           Gumroad and other orders: the customer gives their order number
 import type { Metadata } from "next";
+import { ICONS } from "@/lib/offer/meta";
 import { getPayPalConfig, getPayPalOrder, isPayPalOrderId } from "@/lib/checkout/paypal";
 import { orderFacts } from "@/lib/checkout/orders";
 import BriefForm, { type BriefOrder } from "./BriefForm";
 
 export const metadata: Metadata = {
+  icons: ICONS,
   title: "Send your brief",
   robots: { index: false, follow: false },
 };
@@ -19,7 +21,7 @@ async function lookup(token: string | undefined): Promise<BriefOrder | null> {
     const order = await getPayPalOrder(paypal, token);
     const f = orderFacts(order);
     if (order.status !== "COMPLETED" || !f.captureStatus || !["COMPLETED", "PENDING"].includes(f.captureStatus)) return null;
-    return { token, ref: f.ref, tier: f.tier, items: f.items.length, lang: f.lang, email: f.payerEmail ?? "", name: f.payerName ?? "" };
+    return { token, ref: f.ref, tier: f.tier, items: f.items, agent: f.plan !== null, lang: f.lang, email: f.payerEmail ?? "", name: f.payerName ?? "" };
   } catch (err) {
     console.error("[order/brief] lookup failed:", err instanceof Error ? err.message : err);
     return null;

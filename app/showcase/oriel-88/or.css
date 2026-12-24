@@ -673,6 +673,7 @@ html.or-locked body {
 .or-grid li > img,
 .or-grid li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   margin-bottom: 8px;
@@ -774,6 +775,7 @@ html.or-locked body {
 .or-area-photos li > img,
 .or-area-photos li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   margin-bottom: 10px;
@@ -1147,3 +1149,19 @@ html.or-locked body {
   .orp-inside ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .orp-hero-pic { animation: none; } }
+
+/* The opening words have to read over the photograph: this site's own dark tone behind them, none over the subject. */
+@media (min-width: 761px) {
+  .or-hero { --aside: 90deg; }
+  .or[dir="rtl"] .or-hero { --aside: 270deg; }
+  .or-hero::after {
+    background:
+      linear-gradient(var(--aside), rgb(21 25 30 / 0.62), rgb(21 25 30 / 0.46) 38%, rgb(21 25 30 / 0) 66%),
+      linear-gradient(rgb(21 25 30 / 0) 38%, rgb(21 25 30 / 0.35) 62%, rgb(21 25 30 / 0.85));
+  }
+}
+@media (max-width: 760px) {
+  .or-hero::after {
+    background: linear-gradient(rgb(21 25 30 / 0.3), rgb(21 25 30 / 0) 20%, rgb(21 25 30 / 0.6) 46%, rgb(21 25 30 / 0.9));
+  }
+}

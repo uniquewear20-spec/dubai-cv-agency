@@ -11,6 +11,7 @@ import { sized } from "@/lib/showcase/media";
 import { Img } from "../kit/Img";
 import { useBag } from "../kit/useBag";
 import { Bag, Footer, FrameArt, GOLD_FRAMES, Header, Notice, SHAPES, type Cfg, type Rx } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const swatch = (x: (typeof TINTS)[number]) => (x.mirror ? `linear-gradient(160deg, ${x.mirror}, ${x.swatch} 60%, #1d140c)` : x.gradient ? `linear-gradient(180deg, ${x.swatch}, rgba(255,255,255,.4))` : x.swatch);
 
@@ -123,6 +124,7 @@ export default function MirageProduct({ id }: { id: string }) {
       <a href="#choose" className="mo-skip">Skip to the choices</a>
       <Header count={bag.count} openBag={() => setOpen(true)} />
       <Link className="mo-concept" href="/showcase/mirage-optics/#faq">Concept website. MIRAGE OPTICS is fictional.</Link>
+      <StepAside tag=".mo-concept" />
       <main>
         <section className="mop-top">
           <h1 style={{ "--len": f.name.length } as CSSProperties}>{f.name}</h1>

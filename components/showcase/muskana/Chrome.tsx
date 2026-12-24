@@ -10,6 +10,7 @@ import { useDialog } from "../kit/hooks";
 import { Bag } from "./Bag";
 import { MuskanaProvider, useMuskana } from "./state";
 import { useBase } from "../kit/base";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
@@ -179,6 +180,7 @@ function Frame({ children }: { children: ReactNode }) {
           {t.conceptShort}
         </span>
       </a>
+      <StepAside tag=".mu-concept" />
       <Cursor prefix="mu" />
       <main>{children}</main>
       <Footer />

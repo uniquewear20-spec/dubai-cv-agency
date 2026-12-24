@@ -11,6 +11,7 @@ import { useDubaiNow } from "../kit/dubai";
 import { Img } from "../kit/Img";
 import { dayOfYear, hhmm, sunAt } from "../kit/sun";
 import { Bar, Footer } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const href = (id: string) => `/showcase/cloudline/${id.toLowerCase()}/`;
 const pts = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
@@ -89,6 +90,7 @@ export default function VillaPage({ id }: { id: string }) {
       <a href="#sun" className="cl-skip">Skip to the sun study</a>
       <Bar />
       <Link className="cl-concept" href="/showcase/cloudline/#faq">Concept website. CLOUDLINE is fictional.</Link>
+      <StepAside tag=".cl-concept" />
       <main>
         <section className="clv-hero" style={{ "--x": `${p.x}%`, "--y": `${p.y}%` } as CSSProperties} aria-labelledby="clv-h">
           <div className="clv-camera"><Img src={IMG.ridge} alt="The ridge from the air: five dark stone villas on a spur of rock above the clouds" eager sizes="260vw" widths={[1200, 1600]} /></div>

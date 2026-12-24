@@ -1,6 +1,6 @@
 "use client";
 // components/websites/Purpose.tsx — the same websites on paper, sorted by the job each does for the business. Every row
-// is a name in its own lettering, the one thing to try on that website, and its door: ajar at rest, open on hover.
+// is a name in its own lettering, the one thing to try on that website, and a picture of it.
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Concept } from "@/lib/showcase/catalog";
@@ -39,13 +39,13 @@ export default function Purpose({ lang, onBuild, onEnter }: { lang: Lang; onBuil
             <ul>
               {g.sites.map((c) => (
                 <li key={c.slug} className="lp-row">
-                  <a className="lp-row-n" href={siteHref(c, lang)} target="_blank" rel="noopener" aria-label={`${t("open")}: ${c.name}`} onClick={() => onEnter(c)}>
-                    <Lettering slug={c.slug} name={c.name} />
-                  </a>
-                  <div className="lp-row-t">
-                    <p>{pick(c.feature, lang)}</p>
+                  <div className="lp-row-h">
+                    <a className="lp-row-n" href={siteHref(c, lang)} target="_blank" rel="noopener" aria-label={`${t("open")}: ${c.name}`} onClick={() => onEnter(c)}>
+                      <Lettering slug={c.slug} name={c.name} />
+                    </a>
                     <button type="button" onClick={() => onBuild(c)} aria-label={`${t("build")}: ${c.name}`}>{t("build")}</button>
                   </div>
+                  <p className="lp-row-t">{pick(c.feature, lang)}</p>
                   <span className="lp-row-d" aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={cover(c.slug, 720)} alt="" loading="lazy" decoding="async" style={{ objectPosition: c.focus ?? "50% 50%" }} />

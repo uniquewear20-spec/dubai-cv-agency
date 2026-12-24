@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, Check, CircleAlert, Info, MessageCircle } from "lucide-react";
 import { waLink, type Lang } from "@/lib/site";
 import { TIERS } from "@/lib/checkout/catalog";
-import { packageName } from "@/lib/packages";
+import { PACKAGES, packageName } from "@/lib/packages";
 import type { Check as Finding, CheckId, Report, Status } from "@/lib/xray/analyze";
 import { say, UI } from "@/lib/xray/copy";
 
@@ -208,7 +208,7 @@ export function XrayNext({ lang, wa, serviceKey, reason }: { lang: Lang; wa: str
           <p className="xr-pkg-name z-serif">{packageName(serviceKey, lang)}</p>
           <p className="z-micro">{ui.from} AED {TIERS[serviceKey].price}</p>
           <p className="z-small">{reason}</p>
-          <Link className="z-btn z-btn-quiet z-btn-small" href={`/#pk-${serviceKey}`}>{ui.next.s3cta}<ArrowRight size={16} aria-hidden className="xr-flip" /></Link>
+          <Link className="z-btn z-btn-quiet z-btn-small" href={`/pricing/${PACKAGES.find(p => p.key === serviceKey)?.slug ?? ""}/`}>{ui.next.s3cta}<ArrowRight size={16} aria-hidden className="xr-flip" /></Link>
         </li>
       </ol>
     </section>

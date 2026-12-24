@@ -15,6 +15,7 @@ import { useDialog } from "../kit/hooks";
 import { useBag } from "../kit/useBag";
 import { Bag, Footer, FrameArt, Header, Notice, Reveal, type Cfg, type Rx } from "./Chrome";
 import { Hero, TRY, type TryId } from "./Hero";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Studio({ cfg, set, onAdd }: { cfg: Cfg; set: (c: Partial<Cfg>) => void; onAdd: () => void }) {
   const f = FRAMES.find((x) => x.id === cfg.frame)!;
@@ -315,6 +316,7 @@ export default function MirageHome() {
       <a className="mo-concept" href="#faq">
         Concept website. MIRAGE OPTICS is fictional.
       </a>
+      <StepAside tag=".mo-concept" />
       <main>
         <Hero tint={heroTint} onTint={(id) => set({ tint: id })} />
         <section id="frames" className="mo-frames" aria-labelledby="mo-fr-h">

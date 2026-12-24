@@ -822,12 +822,14 @@ html.mu-locked body {
 }
 .mu-shop li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   align-content: start;
 }
 .mu-shop li a > img,
 .mu-shop li a > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   margin-bottom: 8px;
@@ -864,6 +866,7 @@ html.mu-locked body {
 .mu-details img,
 .mu-details .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
 }
@@ -882,6 +885,7 @@ html.mu-locked body {
 .mu-craft li > img,
 .mu-craft li > .kit-img-missing {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   margin-bottom: 10px;

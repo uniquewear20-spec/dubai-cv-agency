@@ -12,6 +12,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
 import { todayIn } from "@/lib/showcase/today";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
@@ -557,6 +558,7 @@ export default function Kai8Home() {
       <a className="k8-concept" href="#faq">
         Concept website. KAI 8 is fictional.
       </a>
+      <StepAside tag=".k8-concept" />
       <main>
         <Hero />
         <Evening />

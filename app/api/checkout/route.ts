@@ -13,6 +13,7 @@ import {
   type Lang, type OrderMeta,
 } from "@/lib/checkout/catalog";
 import { createPayPalOrder, getPayPalConfig } from "@/lib/checkout/paypal";
+import { aiState } from "@/lib/agent/ready";
 
 // PayPal page language. Arabic is left to PayPal's own browser detection.
 const PAYPAL_LOCALE: Record<Lang, string | undefined> = { en: "en-US", fr: "fr-FR", ar: undefined };
@@ -62,6 +63,10 @@ export async function POST(req: NextRequest) {
     if (items.length > SERVICES.length || new Set(items).size !== items.length) return bad("Invalid selection.");
     const known = new Set(SERVICES.map(s => s.id));
     if (!items.every((id): id is string => typeof id === "string" && known.has(id))) return bad("Unknown service.");
+    // The agent on its own is AI applications and little else: not sold while they can't be written.
+    if (items.includes("pro-30") && (await aiState(req.headers.get("x-vercel-oidc-token") ?? undefined)) !== "ok") {
+      return NextResponse.json({ error: "AI applications aren't open right now, so the agent isn't on sale." }, { status: 409 });
+    }
 
     const quote = quotePackage(items);
     const preset = matchPreset(items);
