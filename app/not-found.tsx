@@ -1,10 +1,11 @@
 // app/not-found.tsx — the page for addresses that don't exist: says so in the three languages and
 // offers the main ways back in.
 import type { Metadata } from "next";
+import { ICONS } from "@/lib/offer/meta";
 import Link from "next/link";
 import { fontsFor } from "@/components/site/arabicFonts";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false }, icons: ICONS };
 
 export default function NotFound() {
   return (

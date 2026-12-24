@@ -159,7 +159,7 @@ export default function SuccessView({ order }: { order: OrderResult }) {
       <header className="ok-top z-wrap">
         <Link href="/" aria-label="Zenith Dubai CV">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.png" alt="" width={92} height={52} className="ok-logo" />
+          <img src="/images/logo-330.webp" alt="" width={92} height={52} className="ok-logo" />
         </Link>
         <div className="hd-lang" role="group" aria-label="Language">
           {LANGS.map(l => (

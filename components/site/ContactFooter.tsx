@@ -68,7 +68,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
         <div className="z-wrap z-wrap-wide ft-grid">
           <div className="ft-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo.png" alt="Zenith Dubai CV" width={110} height={62} />
+            <img src="/images/logo-330.webp" alt="Zenith Dubai CV" width={110} height={62} />
             <p className="z-small" style={{ marginTop: 14, maxWidth: "36ch" }}>{t("tagline", lang)}</p>
             <div className="ft-social" role="group" aria-label={t("follow", lang)}>
               {SOCIAL_LINKS.map(s => (

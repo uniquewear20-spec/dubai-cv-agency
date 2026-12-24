@@ -2,11 +2,13 @@
 //   /order/brief/?token=<PayPal order id>   PayPal orders: checked with PayPal, details prefilled
 //   /order/brief/                           Gumroad and other orders: the customer gives their order number
 import type { Metadata } from "next";
+import { ICONS } from "@/lib/offer/meta";
 import { getPayPalConfig, getPayPalOrder, isPayPalOrderId } from "@/lib/checkout/paypal";
 import { orderFacts } from "@/lib/checkout/orders";
 import BriefForm, { type BriefOrder } from "./BriefForm";
 
 export const metadata: Metadata = {
+  icons: ICONS,
   title: "Send your brief",
   robots: { index: false, follow: false },
 };

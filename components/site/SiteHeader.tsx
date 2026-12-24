@@ -154,7 +154,7 @@ export default function SiteHeader({
       <div className="z-wrap z-wrap-wide hd-row">
         <Link href="/" className="hd-logo" aria-label={t("home", lang)} aria-current={at === "/" ? "page" : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.png" alt="" width={96} height={54} />
+          <img src="/images/logo-330.webp" alt="" width={96} height={54} />
         </Link>
         <nav className="hd-nav" aria-label={t("main", lang)}>
           {NAV.map(g => g.links ? (
