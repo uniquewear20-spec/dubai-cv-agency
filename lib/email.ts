@@ -250,7 +250,7 @@ export async function sendMail(opts: {
   return { id: String(sent.messageId ?? "") };
 }
 
-/** A plain, readable HTML layout for transactional emails. Body lines are escaped here. */
+/** A plain, readable HTML layout for transactional emails. Body lines are escaped here. Gmail drops what stands on <html> and <body>, so the reading direction is on the card itself. */
 export function htmlEmail(opts: { title: string; lines: string[]; rows?: [string, string][]; cta?: { label: string; href: string }; footer?: string; rtl?: boolean }): string {
   const dir = opts.rtl ? "rtl" : "ltr";
   const align = opts.rtl ? "right" : "left";
@@ -261,7 +261,7 @@ export function htmlEmail(opts: { title: string; lines: string[]; rows?: [string
     ? `<p style="margin:24px 0"><a href="${esc(opts.cta.href)}" style="display:inline-block;background:#c8a96e;color:#1a1410;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">${esc(opts.cta.label)}</a></p>`
     : "";
   return `<!doctype html><html dir="${dir}"><body style="margin:0;background:#f7f3ee;padding:24px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6dccd;border-radius:14px;padding:28px;text-align:${align}">
+<div dir="${dir}" style="direction:${dir};max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6dccd;border-radius:14px;padding:28px;text-align:${align}">
 <p style="margin:0 0 6px;color:#7d5f22;font-size:13px;font-weight:600">Zenith Dubai CV</p>
 <h1 style="margin:0 0 16px;color:#1a1410;font-size:22px;line-height:1.3;font-family:Georgia,serif;font-weight:normal">${esc(opts.title)}</h1>
 ${opts.lines.map(l => `<p style="margin:0 0 12px;color:#3d332b;font-size:15px;line-height:1.6">${esc(l)}</p>`).join("")}
