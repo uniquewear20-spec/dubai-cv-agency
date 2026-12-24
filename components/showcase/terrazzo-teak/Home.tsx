@@ -16,6 +16,7 @@ import { useQuery } from "../kit/query";
 import { BINDERS, SIZES } from "@/lib/showcase/terrazzo-teak-projects";
 import { useReveal } from "../kit/hooks";
 import { BRAND, Footer, Header, Terrazzo } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -217,6 +218,7 @@ export default function TerrazzoTeakHome() {
       <a className="tt2-concept" href="#faq">
         Concept website. TERRAZZO &amp; TEAK is fictional.
       </a>
+      <StepAside tag=".tt2-concept" />
       <main>
         <section id="top" className="tt2-hero" aria-labelledby="tt2-h1">
           <picture>

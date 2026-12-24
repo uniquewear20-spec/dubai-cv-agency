@@ -10,6 +10,7 @@ import { useDialog } from "../kit/hooks";
 import { UI } from "@/lib/showcase/albora";
 import { AlboraProvider, useAlbora } from "./state";
 import { useBase } from "../kit/base";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 export function Mark({ size = 28 }: { size?: number }) {
   // a village doorway: an arch over the waterline
@@ -218,6 +219,7 @@ function Frame({ children }: { children: ReactNode }) {
           {t.conceptShort}
         </span>
       </a>
+      <StepAside tag=".al-concept" />
       <main>{children}</main>
       <Footer />
     </div>

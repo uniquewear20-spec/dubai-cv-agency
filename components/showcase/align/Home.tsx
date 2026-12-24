@@ -16,6 +16,7 @@ import { Img } from "../kit/Img";
 import { useQuery } from "../kit/query";
 import { useReveal } from "../kit/hooks";
 import { dubaiDay, Footer, free, Header, hhmm, MON, noSub, WD } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -213,6 +214,7 @@ export default function AlignHome() {
       <a className="al-concept" href="#faq">
         Concept website. ALIGN is fictional.
       </a>
+      <StepAside tag=".al-concept" />
       <main>
         <section id="top" className="al-hero" aria-labelledby="al-h1">
           <div className="al-hero-copy">

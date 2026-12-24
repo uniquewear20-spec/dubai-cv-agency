@@ -11,6 +11,7 @@ import { useDubaiNow } from "../kit/dubai";
 import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Sheet } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 // where plates go on a table that is 100 wide: down the middle, never in a straight line
 const SPOT = [[33, 0.5], [67, 0.42], [50, 1.18], [31, 1.86], [69, 1.78], [50, 2.52], [32, 3.2], [68, 3.12]] as const;
@@ -67,6 +68,7 @@ export default function MenuPage() {
       <Bar onMenu={() => setMenu(true)} sunset={sun !== null ? hhmm(sun) : ""} />
       <Sheet open={menu} close={() => setMenu(false)} />
       <Link className="tt-concept" href="/showcase/the-tide-table/#faq">Concept website. The Tide Table is fictional.</Link>
+      <StepAside tag=".tt-concept" />
       <main>
         <header className="ttp-head">
           <h1>The menu</h1>

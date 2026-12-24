@@ -15,6 +15,7 @@ import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Bar, Footer, Notice, Reveal, Sheet } from "./Chrome";
 import { minutesIn, todayIn } from "@/lib/showcase/today";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 type Fish = { id: (typeof CATCH)[number]["id"]; kg: number; cook: (typeof COOK)[number]["id"] };
 
@@ -497,6 +498,7 @@ export default function TideTableHome() {
       <a className="tt-concept" href="#faq">
         Concept website. The Tide Table is fictional.
       </a>
+      <StepAside tag=".tt-concept" />
       <main>
         <Hero sunset={sunset} />
         <Intro />

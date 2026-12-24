@@ -11,6 +11,7 @@ import { useDubaiNow } from "../kit/dubai";
 import { usePersist } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { Bag, Footer, Header, Notice, type Line } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const href = (id: string) => `/showcase/house-of-sadu/${id}/`;
 
@@ -104,6 +105,7 @@ export default function SaduProduct({ id }: { id: string }) {
       <a href="#choose" className="hs-skip">Skip to the choices</a>
       <Header count={count} openBag={() => setBag(true)} />
       <Link className="hs-concept" href="/showcase/house-of-sadu/#faq">Concept website. House of Sadu is fictional.</Link>
+      <StepAside tag=".hs-concept" />
       <main>
         <nav className="hsp-crumbs" aria-label="You are here">
           <Link href="/showcase/house-of-sadu/#shop">The collection</Link>

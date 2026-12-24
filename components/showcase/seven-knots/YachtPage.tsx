@@ -13,6 +13,7 @@ import { useDubaiNow } from "../kit/dubai";
 import { Img } from "../kit/Img";
 import { hhmm, sunset } from "../kit/sun";
 import { Footer, Header } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 type Y = (typeof YACHTS)[number];
 const plan = (id: YachtId, charter: string) => `/showcase/seven-knots/?yacht=${id}&charter=${charter}#plan`;
@@ -229,6 +230,7 @@ export default function YachtPage({ id }: { id: string }) {
       <a href="#prices" className="sk-skip">Skip to the prices</a>
       <Header />
       <Link className="sk-concept" href="/showcase/seven-knots/#faq">Concept website. SEVEN KNOTS is fictional.</Link>
+      <StepAside tag=".sk-concept" />
       <main>
         {y.id === "lulu" ? <Evening y={y} /> : <Still y={y} />}
         <Decks y={y} />

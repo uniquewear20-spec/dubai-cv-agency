@@ -12,6 +12,7 @@ import { EnquiryForm, type EnquiryLabels } from "../kit/EnquiryForm";
 import { Img } from "../kit/Img";
 import { useDialog, usePersist } from "../kit/hooks";
 import { Bag, Band, Footer, Header, Notice, Reveal, type Line } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Hero() {
   return (
@@ -415,6 +416,7 @@ export default function SaduHome() {
       <a className="hs-concept" href="#faq">
         Concept website. House of Sadu is fictional.
       </a>
+      <StepAside tag=".hs-concept" />
       <main>
         <Hero />
         <Band className="hs-band-full" />

@@ -15,6 +15,7 @@ import { useQuery } from "../kit/query";
 import { SERVICE_PAGES } from "@/lib/showcase/lantern-capital-services";
 import { useReveal } from "../kit/hooks";
 import { Footer, Header, Lantern } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useReveal<HTMLDivElement>();
@@ -130,6 +131,7 @@ export default function LanternHome() {
       <a className="lc-concept" href="#faq">
         Concept website. LANTERN CAPITAL is fictional.
       </a>
+      <StepAside tag=".lc-concept" />
       <main>
         <section id="top" className="lc-hero" aria-labelledby="lc-h1">
           <picture>

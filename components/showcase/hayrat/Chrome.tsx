@@ -10,6 +10,7 @@ import { Cursor } from "../kit/Cursor";
 import { useDialog } from "../kit/hooks";
 import { BASE, BookingEngine } from "./Booking";
 import { HayratProvider, useHayrat } from "./state";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 /** An oyster opened on its pearl. The shells take the current colour; the pearl is always nacre. */
 export function Emblem({ size = 30 }: { size?: number }) {
@@ -200,10 +201,13 @@ function ConceptTag() {
   const base = useBase("hayrat");
   const { t } = useHayrat();
   return (
-    <a className="hy-concept" href={`${base}#faq`} title={t.conceptLine}>
-      <span className="hy-concept-dot" aria-hidden />
-      {t.concept}
-    </a>
+    <>
+      <a className="hy-concept" href={`${base}#faq`} title={t.conceptLine}>
+        <span className="hy-concept-dot" aria-hidden />
+        {t.concept}
+      </a>
+      <StepAside tag=".hy-concept" />
+    </>
   );
 }
 

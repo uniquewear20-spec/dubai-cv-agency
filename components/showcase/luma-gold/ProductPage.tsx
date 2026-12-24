@@ -11,6 +11,7 @@ import { useReveal } from "../kit/hooks";
 import { Img } from "../kit/Img";
 import { useBag } from "../kit/useBag";
 import { Bag, Footer, Header, Notice } from "./Chrome";
+import StepAside from "@/components/showcase/kit/StepAside";
 
 const href = (id: string) => `/showcase/luma-gold/${id}/`;
 
@@ -75,6 +76,7 @@ export default function LumaProduct({ id }: { id: string }) {
       <a href="#choose" className="lg-skip">Skip to the choices</a>
       <Header count={bag.count} openBag={() => setOpen(true)} />
       <Link className="lg-concept" href="/showcase/luma-gold/#faq">Concept website. LUMA GOLD is fictional.</Link>
+      <StepAside tag=".lg-concept" />
       <main>
         <section className="lgp-top">
           <div className="lgp-pic"><Img src={p.img} alt={p.alt} eager sizes="(min-width: 1000px) 56vw, 100vw" widths={[800, 1200, 1600]} /></div>

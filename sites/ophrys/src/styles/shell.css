@@ -139,7 +139,7 @@ body:has(.menu[data-open]) .bar::before { opacity: 0; }
 .foot__say { margin-top: 14px; max-width: 46ch; } .foot__do { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; } .foot__end .link { color: inherit; }
 .concept { position: fixed; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30; padding: 8px 14px; border-radius: 99px; background: var(--velvet); color: var(--petal); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--petal) 22%, transparent); transition: opacity .3s, visibility 0s; }
 body:has(.menu[data-open]) .concept, body:has([role='dialog']) .concept { opacity: 0; visibility: hidden; }
-@media (min-width: 720px) { body:has(.concept) { --label: 34px; } body:has(.concept) .foot { padding-bottom: 72px; } :root[data-desk] .concept { left: auto; right: calc(14px + env(safe-area-inset-right)); } }
+@media (min-width: 720px) { body:has(.concept) { --label: 34px; } body:has(.concept) .foot { padding-bottom: 72px; } :root[data-desk] .concept, body:has(.gown__buy) .concept { left: auto; right: calc(14px + env(safe-area-inset-right)); } }
 @media (max-width: 719px) {
   .concept { position: static; display: block; margin-top: 28px; text-align: center; }
   /* A phone's front page carries a short mark from the first screen. Inner pages say it in full at the end. */
