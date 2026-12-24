@@ -69,10 +69,10 @@ const PEOPLE = { sara: { cv: SARA, role: "Restaurant Manager", countries: ["AE",
 
 /** Invented listings, for pictures of the agent that show no real employer. */
 const DEMO: [string, string, string][] = [
-  ["Restaurant Manager", "Marina Table Group", "Lead a fine-dining restaurant in Dubai: revenue management, menu engineering, team of 40, HACCP and cost control. Upselling and Micros POS experience required. WSET Level 2 is an advantage. English is required, French is a plus. You will report to the director of operations, plan the rota, run weekly stock counts and coach the floor team."],
+  ["Restaurant Manager", "Marina Table Group", "Lead a fine-dining restaurant in Dubai: revenue management, menu engineering, team of 40, HACCP and cost control. Upselling and Micros POS experience required. A HACCP Level 3 certificate is an advantage. English is required, French is a plus. You will report to the director of operations, plan the rota, run weekly stock counts and coach the floor team."],
   ["Restaurant Manager", "Harbour Hotels", "Run an all-day dining outlet in a five-star hotel. Guest experience, budgeting, P&L management, team of 25, HACCP. Opera and Micros POS. You will own the budget and the guest score of the outlet and work with the executive chef on the menu."],
   ["Assistant Restaurant Manager", "Casa Lena", "Support the manager of a busy Italian restaurant: floor service, upselling training, stock counts and supplier orders. Two years in a similar position. Shifts include weekends, and service charge is shared with the team."],
-  ["Fine Dining Restaurant Manager", "Pearl & Palm", "Opening team for a new fine dining room of 90 covers. Menu engineering, cost control, recruitment and training. Wine knowledge expected. You will build the team, write the service sequence and run the soft opening."],
+  ["Fine Dining Restaurant Manager", "Pearl & Palm", "Opening team for a new fine dining room of 90 covers. Menu engineering, cost control, recruitment and training. Experience of an opening is welcome. You will build the team, write the service sequence and run the soft opening."],
   ["Restaurant Operations Manager", "Souk Kitchens", "Oversee four casual restaurants: revenue, food cost, rota and hygiene. Strong Excel. Reports to the CEO. You will visit every site each week, present the figures and lead four restaurant managers."],
 ];
 

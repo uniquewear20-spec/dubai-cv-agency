@@ -483,7 +483,9 @@ export async function draftWithClaude(req: TailorRequest, identity?: string, tim
 
 /** Figures and skills in a draft that the candidate's own material doesn't support. */
 export function checkDraft(d: Draft, cvText: string, listing: string, listedSkills: string[], languages: string[]): DraftWarning[] {
-  const generated = [d.tailoredSummary, ...d.highlights.map(h => h.text), ...(d.experience ?? []).flatMap(r => r.bullets.map(b => b.text)), (d.skills ?? []).join(", "), d.coverLetter].join("\n");
+  // The greeting names nobody's skills ("Dear recruitment team").
+  const [greeting, ...rest] = d.coverLetter.split(/\n\s*\n/), letter = rest.length && greeting.length < 140 ? rest.join("\n") : d.coverLetter;
+  const generated = [d.tailoredSummary, ...d.highlights.map(h => h.text), ...(d.experience ?? []).flatMap(r => r.bullets.map(b => b.text)), (d.skills ?? []).join(", "), letter].join("\n");
   const own = [cvText, listedSkills.join(", "), languages.join(", ")].join("\n");
   const out: DraftWarning[] = [];
   const figures = unsupportedFigures(generated, cvText, listing);

@@ -42,7 +42,8 @@
 .rl-arrow { top: calc(50% - 24px); }
 .rl-prev { inset-inline-start: 16px; } .rl-next { inset-inline-end: 16px; }
 [dir="rtl"] .rl-arrow svg { transform: scaleX(-1); }
-.rl-play { bottom: 16px; inset-inline-end: 16px; width: 42px; height: 42px; }
+/* always on the right: the websites keep their own notice bottom left, in Arabic too */
+.rl-play { bottom: 16px; right: 16px; width: 42px; height: 42px; }
 
 .rl-info { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; gap: 12px clamp(24px, 3.6vw, 56px); align-items: center; padding: clamp(12px, 1.9svh, 22px) var(--pad) clamp(10px, 1.5svh, 18px); min-height: 84px; }
 .rl-info > * { animation: lp-rise .6s .12s var(--ease) both; }

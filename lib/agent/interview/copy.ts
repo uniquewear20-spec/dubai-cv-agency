@@ -37,6 +37,8 @@ export interface IvCopy {
   room: {
     label: string;
     persona: Record<IvType, string>;
+    /** The same titles and status for a woman, where the language changes them. */
+    herPersona?: Record<IvType, string>; herSpeaking?: string;
     progress: (n: number, of: number) => string;
     followup: string; closing: string;
     start: string; done: string; pause: string; send: string; resume: string; typeHere: string; sendHint: string;
@@ -450,6 +452,7 @@ const FR: IvCopy = {
   room: {
     label: "Recruteur animé, pas une vraie personne",
     persona: { screening: "Chargé de recrutement", professional: "Responsable du recrutement", competency: "Recruteur", management: "Directeur des opérations", executive: "Directeur général" },
+    herPersona: { screening: "Chargée de recrutement", professional: "Responsable du recrutement", competency: "Recruteuse", management: "Directrice des opérations", executive: "Directrice générale" }, herSpeaking: "Elle parle…",
     progress: (n, of) => `Question ${n} sur ${of}`,
     followup: "Relance",
     closing: "Conclusion",
@@ -729,6 +732,7 @@ const AR: IvCopy = {
   room: {
     label: "محاوِر متحرك، وليس شخصاً حقيقياً",
     persona: { screening: "مسؤول التوظيف", professional: "مدير التوظيف", competency: "المحاوِر", management: "مدير العمليات", executive: "المدير العام" },
+    herPersona: { screening: "مسؤولة التوظيف", professional: "مديرة التوظيف", competency: "المحاوِرة", management: "مديرة العمليات", executive: "المديرة العامة" }, herSpeaking: "تتحدث…",
     progress: (n, of) => `السؤال ${n} من ${of}`,
     followup: "سؤال متابعة",
     closing: "الختام",

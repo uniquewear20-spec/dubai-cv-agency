@@ -366,10 +366,11 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
   const isFollow = lastTurn?.kind === "followup";
   const avatarMode: AvatarMode = phase === "speaking" ? "speaking" : phase === "listening" ? "listening"
     : phase === "sending" || phase === "thinking" || phase === "finishing" ? "thinking" : "idle";
-  const status = phase === "speaking" ? c.room.speaking : phase === "listening" ? c.room.listening
+  const her = LOOKS[active.look].presentation === "female", title = ((her && c.room.herPersona) || c.room.persona)[st.setup.type];
+  const status = phase === "speaking" ? (her && c.room.herSpeaking) || c.room.speaking : phase === "listening" ? c.room.listening
     : phase === "sending" || phase === "thinking" ? c.room.thinking : phase === "finishing" ? c.room.finishing : c.room.yourTurn;
   const pieces = chunks(caption);
-  const persona = `${c.room.persona[st.setup.type]} · ${c.looks[active.look]}`;
+  const persona = `${title} · ${c.looks[active.look]}`;
   const progress = Math.min(1, (Math.min(st.step, mains) + (st.done ? 1 : 0)) / Math.max(1, mains));
   const busy = phase === "sending" || phase === "thinking" || phase === "finishing";
 
@@ -485,7 +486,7 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
           <ol>
             {st.turns.map((t, i) => (
               <li key={i} data-by={t.by} data-kind={t.kind}>
-                <span className="za-iv-who">{t.by === "interviewer" ? c.room.persona[st.setup.type] : c.room.you}</span>
+                <span className="za-iv-who">{t.by === "interviewer" ? title : c.room.you}</span>
                 <p dir="auto">{t.kind === "skip" ? <em>{c.report.skipped}</em> : t.text}</p>
               </li>
             ))}

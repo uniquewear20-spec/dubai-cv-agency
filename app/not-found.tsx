@@ -2,6 +2,7 @@
 // offers the main ways back in.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { fontsFor } from "@/components/site/arabicFonts";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
@@ -12,7 +13,7 @@ export default function NotFound() {
         <p className="z-label">404</p>
         <h1 className="z-h2">This page doesn&apos;t exist.</h1>
         <p className="z-body" lang="fr">Cette page n&apos;existe pas.</p>
-        <p className="z-body" lang="ar" dir="rtl">هذه الصفحة غير موجودة.</p>
+        <p className="z-body" lang="ar" dir="rtl" style={{ ...fontsFor("ar"), fontFamily: "var(--font-arabic)" }}>هذه الصفحة غير موجودة.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 10 }}>
           <Link className="z-btn z-btn-primary" href="/">Zenith Dubai CV</Link>
           <Link className="z-btn z-btn-quiet" href="/x-ray/">Free CV X-Ray</Link>

@@ -124,10 +124,10 @@ const SKILLS: SkillDef[] = [
   ["Change management", "conduite du changement"], ["Team management", "people management", "management d'équipe", "إدارة الفرق"],
   // Marketing and communications
   ["Digital marketing", "marketing digital", "التسويق الرقمي"], ["SEO", "search engine optimisation", "search engine optimization", "référencement"], ["SEM", "paid search", "ppc"],
-  ["Google Ads", "adwords"], ["Social media marketing", "social media", "réseaux sociaux"], ["Content marketing"], ["Copywriting", "rédaction"], ["Branding", "brand management"],
+  ["Google Ads", "adwords"], ["Social media marketing", "social media", "réseaux sociaux"], ["Content marketing"], ["Copywriting", "conception-rédaction", "rédaction publicitaire", "rédaction web", "rédaction de contenu"], ["Branding", "brand management"],
   ["Market research", "étude de marché"], ["HubSpot"], ["Email marketing"], ["Google Analytics", "ga4"], ["Public relations", "=PR", "relations presse"], ["Event management", "événementiel"],
   // People
-  ["Recruitment", "talent acquisition", "recrutement", "التوظيف"], ["Onboarding"], ["HR business partner", "hrbp"], ["Employee relations"], ["Compensation and benefits", "c&b", "rémunération"],
+  ["Recruitment", "talent acquisition", "recrutement", "استقطاب المواهب", "إدارة التوظيف", "التوظيف والاستقطاب"], ["Onboarding"], ["HR business partner", "hrbp"], ["Employee relations"], ["Compensation and benefits", "c&b", "rémunération"],
   ["Learning and development", "l&d", "training and development"], ["Performance management"], ["HRIS"], ["Workday"], ["SuccessFactors"], ["UAE labour law", "uae labor law"], ["Emiratisation", "emiratization"],
   // Healthcare
   ["Nursing", "registered nurse", "soins infirmiers", "التمريض"], ["Patient care", "soins aux patients"], ["Clinical research", "recherche clinique"], ["Pharmacy", "pharmacist", "pharmacie"],

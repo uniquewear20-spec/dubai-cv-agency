@@ -10,6 +10,7 @@ import { PER_DAY, PLANS, SERVICE_PLANS, VERSIONS } from "@/lib/offer/plans";
 import { servicePrice } from "@/lib/offer/services";
 import { CONTACT_EMAIL, waLink } from "@/lib/site";
 import CvShowcase from "../CvShowcase";
+import Inside, { Shot } from "../Inside";
 import { OneApplication } from "../Packages";
 import RequestForm from "../RequestForm";
 import SiteShell, { useSite } from "../SiteShell";
@@ -79,10 +80,10 @@ function AiTools() {
         </table>
         <p className="mt-more"><Link className="z-btn z-btn-primary" href="/pricing/">{t(L("Compare the packages", "Comparer les formules", "قارن الباقات"))}</Link></p>
       </Section>
-      <Section id="agent" title={t(AI.agentH)} side={<Link className="z-btn z-btn-quiet" href="/agent/">{t(AI.open)}</Link>}><OneApplication /></Section>
+      <Section id="agent" title={t(AI.agentH)} side={<Link className="z-btn z-btn-quiet" href="/agent/">{t(AI.open)}</Link>}><OneApplication /><div className="mt-look"><Inside ids={["reads", "list"]} /></div></Section>
       <Section id="coach" title={t(AI.coachH)} tone="paper">
-        <div className="mc"><p>{t(AI.coachT)}</p>
-          <div><p className="z-body">{t(AI.coachP)}</p><p className="mc-p"><Price aed={servicePrice("coach-30")} /></p>
+        <div className="mc"><Shot id="coach" />
+          <div><p className="mc-t">{t(AI.coachT)}</p><p className="z-body">{t(AI.coachP)}</p><p className="mc-p"><Price aed={servicePrice("coach-30")} /></p>
             <p className="mc-a"><Link className="z-btn z-btn-primary" href="/agent/#interview">{t(AI.tryIt)}</Link><button type="button" className="z-btn z-btn-quiet" onClick={() => buy({ items: ["coach-30"] })}>{t(AI.buy)}</button></p></div></div>
       </Section>
       <Section id="questions" title={t(L("Questions", "Questions", "أسئلة"))} intro={t(L("The agent on its own, without a package: {n} applications and the coach for {d} days, {p}.", "L'agent seul, sans formule : {n} candidatures et le coach pendant {d} jours, {p}.", "الوكيل وحده دون باقة: {n} طلباً والمدرّب لمدة {d} يوماً، {p}."), { n: SERVICE_PLANS["pro-30"].applications, d: SERVICE_PLANS["pro-30"].days, p: price(servicePrice("pro-30")) })}>
@@ -164,6 +165,7 @@ export default function MorePage({ path }: { path: keyof typeof VIEWS }) {
 }
 
 const CSS = `
+.mt-look{margin-top:clamp(44px,5.4vw,80px)}
 .mt{width:100%;border-collapse:collapse;table-layout:fixed}
 .mt th,.mt td{padding:15px 16px 15px 0;text-align:start;vertical-align:top;font-weight:400;font-size:16px;line-height:1.5;border-bottom:1px solid var(--z-rule)}
 [dir="rtl"] .mt th,[dir="rtl"] .mt td{padding:15px 0 15px 16px}
@@ -172,9 +174,9 @@ const CSS = `
 .mt td{color:var(--z-gold-text)}
 .mt [data-no]{color:var(--z-fg-3)}
 .mt-more{margin-top:30px}
-.mc{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:end}
-.mc>p{font-family:var(--font-serif),Georgia,serif;font-size:clamp(20px,1.9vw,26px);line-height:1.5;text-wrap:pretty}
-[dir="rtl"] .mc>p{font-family:var(--font-arabic-serif),var(--font-arabic),serif;line-height:1.8}
+.mc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4.4vw,68px);align-items:center}
+.mc-t{margin-bottom:22px;font-family:var(--font-serif),Georgia,serif;font-size:clamp(20px,1.75vw,24px);line-height:1.5;text-wrap:pretty}
+[dir="rtl"] .mc-t{font-family:var(--font-arabic-serif),var(--font-arabic),serif;line-height:1.8}
 .mc-p{margin-top:10px;font-size:38px;line-height:1.1}
 .mc-a{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .mf{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(28px,5vw,80px);padding-bottom:clamp(72px,9vw,128px);align-items:start}

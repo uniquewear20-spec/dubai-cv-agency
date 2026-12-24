@@ -162,6 +162,7 @@ footer p{max-width:90ch}
   .hero{min-height:620px}
   .hero .head{top:84px;inset-inline-end:var(--pad)}
   .hero h1{font-size:clamp(52px,15vw,80px)}
+  .hero h1 em{display:block}
   .hero .kick{max-width:56vw;margin-bottom:10px}
   .chart{top:46%;bottom:4%}
   .hannah{top:70px;bottom:auto;height:32%;inset-inline-end:-6vw;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
@@ -169,6 +170,7 @@ footer p{max-width:90ch}
   .cap p{font-size:16px}
   .hero .head{inset-inline-end:auto}
 }
+@media (max-width:760px) and (max-height:720px){.hero .kick{display:none}.hero h1{font-size:50px}.hero .cap p{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.mast nav a{transition:none}}
 </style>
 </head>
@@ -351,7 +353,7 @@ document.addEventListener("DOMContentLoaded", function(){
     var dx = X(low[0]), dy = Y(low[1]);
     $("circle", dip).setAttribute("cx", dx); $("circle", dip).setAttribute("cy", dy);
     $("line", dip).setAttribute("x1", dx); $("line", dip).setAttribute("x2", dx); $("line", dip).setAttribute("y1", dy + 8); $("line", dip).setAttribute("y2", H - BOT);
-    var dt = $("text", dip); dt.setAttribute("x", dx + 10); dt.setAttribute("y", dy + 22); dt.textContent = e < .5 ? "−18% in ten weeks" : "spring 2020";
+    var dt = $("text", dip), end = dx + 120 > W; dt.setAttribute("text-anchor", end ? "end" : "start"); dt.setAttribute("x", end ? dx - 10 : dx + 10); dt.setAttribute("y", dy + 22); dt.textContent = e < .5 ? "−18% in ten weeks" : "spring 2020";
     var last = D[D.length - 1], show = b >= last[0] - .01;
     now.style.opacity = show ? 1 : 0;
     if (show){ var nx = X(last[0]), ny = Y(last[1]); $("circle", now).setAttribute("cx", nx); $("circle", now).setAttribute("cy", ny); var nt = $("text", now); nt.setAttribute("x", nx - 10); nt.setAttribute("y", ny - 14); nt.setAttribute("text-anchor", "end"); nt.textContent = "2026: " + Math.round(last[1]); }

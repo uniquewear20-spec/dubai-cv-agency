@@ -7,6 +7,7 @@ import { faqs } from "@/lib/offer/faq";
 import { L } from "@/lib/offer/l10n";
 import { PLANS, VERSIONS, nApps, nDays, pace } from "@/lib/offer/plans";
 import { COMPARE, PACKAGES, packagePrice, type PackageDef } from "@/lib/packages";
+import Inside, { type InsideId } from "../Inside";
 import SiteShell, { useSite } from "../SiteShell";
 import { Allowance, B, OneApplication, Stack } from "../Packages";
 import { FaqList, PageHead, Price, Section, Spec, Steps } from "../parts";
@@ -38,6 +39,9 @@ const T = {
   faqH: L("Questions", "Questions", "أسئلة"),
 };
 
+/** Two pictures of what each package adds. */
+const LOOK: Record<PackageDef["key"], [InsideId, InsideId]> = { foundation: ["cv", "kit"], growth: ["coach", "list"], executive: ["reads", "kit"], apex: ["site", "list"] };
+
 function Body({ p }: { p: PackageDef }) {
   const { t, buy, price } = useSite();
   const i = PACKAGES.indexOf(p), prev = PACKAGES[i - 1], next = PACKAGES[i + 1], plan = PLANS[p.key];
@@ -57,6 +61,7 @@ function Body({ p }: { p: PackageDef }) {
       </PageHead>
 
       <Section id="receive" title={t(T.getH)} intro={prev ? t(T.plus, { name: t(prev.name) }) : undefined}>
+        <div className="pg-look"><Inside ids={LOOK[p.key]} flip={i % 2 === 1} /></div>
         <ul className="pg-adds">{p.adds.map(a => <li key={a.name.en}><h3 className="z-serif">{t(a.name)}</h3><p>{t(a.text)}</p></li>)}</ul>
       </Section>
 
@@ -98,6 +103,7 @@ const CSS = `
 .pg-adds h3{font-size:clamp(24px,2.5vw,34px);line-height:1.2;font-weight:500;letter-spacing:-.012em;text-wrap:balance}
 [dir="rtl"] .pg-adds h3{font-weight:700;font-size:clamp(22px,2.1vw,29px);line-height:1.45}
 .pg-adds p{font-size:17px;line-height:1.65;color:var(--z-fg-2);max-width:56ch}
+.pg-look{margin-bottom:clamp(40px,5vw,72px)}
 .pg-stack{margin-bottom:clamp(36px,4.6vw,64px)}
 .pg-stack .pk-stack{margin-top:0;justify-content:start;grid-template-columns:minmax(0,420px)}
 .pg-stack .pk-stack svg{width:100%;height:auto}
