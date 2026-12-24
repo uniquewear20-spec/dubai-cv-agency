@@ -242,3 +242,21 @@ export async function takeDaily(name: string, max: number): Promise<boolean> {
 }
 /** Puts back a call that came to nothing. */
 export const giveBackDaily = (name: string): Promise<unknown> => incr(`zagent:calls:${name}:${new Date().toISOString().slice(0, 10)}`, -1, 2 * 86400).catch(() => undefined);
+
+// ── The interviewers' voice ──────────────────────────────────────────────────
+// Lines made on the server use its processor time, of which the free plan has four hours a month for the whole site.
+//   COACH_VOICE_SECONDS_PER_MONTH   most the voice may use (default 9000, two and a half hours; 0 = ready-made lines only)
+
+const voiceKey = () => `zagent:voice-secs:${new Date().toISOString().slice(0, 7)}`;
+/** Takes `secs` seconds of this month's processor time for the voice. False when they are used up. */
+export async function takeVoice(secs: number): Promise<boolean> {
+  const cap = num("COACH_VOICE_SECONDS_PER_MONTH", 9000);
+  if (!cap) return false;
+  try {
+    const used = await incr(voiceKey(), secs, 40 * 86400);
+    if (used <= cap) return true;
+    await incr(voiceKey(), -secs, 40 * 86400);
+    return false;
+  } catch { return true; } // the store is out of reach: speak rather than stay silent
+}
+export const voiceUsed = async (): Promise<{ used: number; cap: number }> => ({ used: await incr(voiceKey(), 0, 40 * 86400).catch(() => 0), cap: num("COACH_VOICE_SECONDS_PER_MONTH", 9000) });
