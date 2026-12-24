@@ -234,6 +234,7 @@ export async function sendMail(opts: {
         })),
       } : {}),
     });
+    console.log(`[email] Resend took ${id}`); // the id only, to look a mail up at Resend
     return { id };
   }
   const sent = await getTransport().sendMail({

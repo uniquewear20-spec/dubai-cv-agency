@@ -10,6 +10,9 @@ import { scoreJob } from "@/lib/agent/score";
 import { searchJobs } from "@/lib/agent/sources";
 import { redactContacts } from "@/lib/agent/text";
 import type { Job, Profile, TailorRequest } from "@/lib/agent/types";
+import { sendPaidOrderEmails, sendPaymentStatusEmails, type OrderFacts } from "@/lib/checkout/orders";
+import { mailEvent, sendMail } from "@/lib/email";
+import { PLANS } from "@/lib/offer/plans";
 
 export const maxDuration = 300;
 const SARA = `Sara Haddad
@@ -78,6 +81,9 @@ const DEMO: [string, string, string][] = [
 
 export async function GET(req: NextRequest) {
   if (process.env.VERCEL_ENV !== "preview" && process.env.NODE_ENV !== "development") return fail("Not found.", 404);
+  // ?mail=<id>,<id>: what became of mails this server sent, as the sending service tells it
+  const ids = new URL(req.url).searchParams.get("mail");
+  if (ids) return ok({ mail: Object.fromEntries(await Promise.all(ids.split(",").slice(0, 30).map(async id => [id, await mailEvent(id)] as const))) });
   if (!allow("selftest", "all", 6, 60 * 60_000)) return fail("Enough for now.", 429);
   const q = new URL(req.url).searchParams, lang = (["fr", "ar"].includes(q.get("lang") ?? "") ? q.get("lang") : "en") as TailorRequest["lang"];
   const token = req.headers.get("x-vercel-oidc-token") ?? undefined, t0 = Date.now(), times: Record<string, number> = {};
@@ -112,4 +118,21 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST() { return fail("Method not allowed.", 405); }
+/** Sends the order emails of an invented, clearly marked test order: { to, what: ["paid-en", "declined-fr", "pending-ar", "apply"] }. */
+export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV !== "preview" && process.env.NODE_ENV !== "development") return fail("Not found.", 404);
+  if (!allow("selftest-mail", "all", 12, 60 * 60_000)) return fail("Enough for now.", 429);
+  const { to, what } = (await req.json().catch(() => ({}))) as { to?: string; what?: string[] };
+  if (!to || !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(to) || !Array.isArray(what)) return fail("invalid");
+  for (const w of what.slice(0, 8)) {
+    const [kind, l] = w.split("-"), lang = (l === "fr" || l === "ar" ? l : "en") as OrderFacts["lang"];
+    const order: OrderFacts = {
+      orderId: "TESTORDER0000001", ref: `ZN-TEST-${lang.toUpperCase()}`, lang, label: "TEST ORDER, nothing was paid: Career Automation", tier: "executive", items: [],
+      amountUsd: "122.26", amountAed: 449, captureId: "TEST", captureStatus: "TEST", payerEmail: to, payerName: "Test Customer", ebook: true, plan: PLANS.executive, brief: true,
+    };
+    if (kind === "paid") await sendPaidOrderEmails(order, "confirmation page");
+    else if (kind === "declined" || kind === "pending") await sendPaymentStatusEmails(order, kind, "test");
+    else if (kind === "apply") await sendMail({ to, replyTo: to, fromName: "Sara Haddad via Zenith", subject: "TEST: Application for Restaurant Manager", text: "This is a test of the email the AI job agent sends to an employer. The candidate and the job are invented.\n\nDear team,\n\nI am applying for the Restaurant Manager position. My CV is attached.\n\nSara Haddad", attachments: [{ filename: "Sara Haddad CV.txt", content: Buffer.from(SARA), contentType: "text/plain" }] });
+  }
+  return ok({ done: what.slice(0, 8) });
+}
