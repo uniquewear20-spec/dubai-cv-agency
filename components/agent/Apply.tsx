@@ -1,12 +1,13 @@
 "use client";
-// components/agent/Apply.tsx — approving the kit, then applying: by email from Zenith's mailbox when the listing gives an
-// address, otherwise on the employer's own site with everything ready to paste. An application becomes "submitted" only
-// when the mail server took the email or when the customer says they applied.
+// components/agent/Apply.tsx — approving the kit, then applying: by email from Zenith when the listing gives an address,
+// otherwise on the employer's own site with everything ready to paste. An application becomes "submitted" only when the
+// employer's mail server took the email or when the customer says they applied.
 
 import { useId, useState } from "react";
 import { Check, Copy, Download, ExternalLink, Mail, Send } from "lucide-react";
 import { cvDocx, fileName, hasCv, letterDocx } from "@/lib/agent/docx";
 import { download, mailto } from "@/lib/agent/links";
+import { daysSince } from "@/lib/agent/score";
 import { langLabel } from "@/lib/agent/languages";
 import type { Application, AppStatus, Usage } from "@/lib/agent/types";
 import { useAgent } from "./context";
@@ -56,6 +57,8 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
   const [back, setBack] = useState<boolean | null>(null);
   const id = useId();
   const d = app.draft, approved = Boolean(app.approvedAt), ready = !d || approved;
+  // While an email is on its way the other ways to apply would only send a second application. They come back after a day.
+  const onWay = Boolean(app.sending) && daysSince(app.sending!.at) === 0;
   const subject = t.ws.subjectLine(app.job.title, p.name);
   const canSend = Boolean(access && account?.active && account.applications.total > 0 && status?.email);
   const names = p.languages.map(l => langLabel(l, d?.lang ?? lang));
@@ -84,8 +87,10 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
     <section className="za-panel za-applying" data-ready={ready} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="za-h2">{k.apply.h}</h2>
       {!ready && <p className="za-body-text">{k.apply.wait}</p>}
+      {app.sending && <Notice tone="info">{k.apply.way(app.sending.to)}</Notice>}
+      {app.refused && !app.sending && <Notice tone="error">{k.apply.refused(app.refused)}</Notice>}
 
-      {ready && app.job.applyEmail && (
+      {ready && app.job.applyEmail && !app.sending && app.refused !== app.job.applyEmail && (
         <div className="za-apply-opt">
           <h3 className="za-h3">{k.apply.mailH}</h3>
           <p className="za-hint">{k.apply.mailBody(app.job.applyEmail)}</p>
@@ -95,7 +100,7 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
         </div>
       )}
 
-      {ready && (
+      {ready && !onWay && (
         <div className="za-apply-opt">
           <h3 className="za-h3">{k.apply.siteH}</h3>
           <p className="za-hint">{k.apply.siteBody}</p>
@@ -112,7 +117,7 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
         </div>
       )}
 
-      {ready && !app.job.applyEmail && (
+      {ready && !app.sending && (!app.job.applyEmail || app.refused === app.job.applyEmail) && (
         <details className="za-apply-opt za-by-mail">
           <summary>{t.ws.viaEmail}</summary>
           <p className="za-hint">{t.ws.viaEmailNone}</p>
@@ -122,13 +127,13 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
           </div>
           <div className="za-actions">
             <a className={`z-btn z-btn-quiet z-btn-small${EMAIL.test(to) && d ? "" : " za-disabled"}`} href={EMAIL.test(to) && d ? mailto(to, subject, d.coverLetter) : undefined} aria-disabled={!(EMAIL.test(to) && d)}><Mail size={15} aria-hidden /> {t.ws.openMail}</a>
-            <button type="button" className="z-btn z-btn-quiet z-btn-small" disabled={!canSend || !d || !EMAIL.test(to)} onClick={() => setReview(true)}><Send size={15} aria-hidden /> {t.ws.zSend}</button>
+            <button type="button" className="z-btn z-btn-quiet z-btn-small" disabled={!canSend || !d || !EMAIL.test(to) || to === app.refused} onClick={() => setReview(true)}><Send size={15} aria-hidden /> {t.ws.zSend}</button>
           </div>
         </details>
       )}
 
       <p className="za-hint za-honest">{k.apply.honest}</p>
-      <button type="button" className="za-textlink" onClick={() => setClosing(true)}>{k.apply.closed}</button>
+      {!onWay && <button type="button" className="za-textlink" onClick={() => setClosing(true)}>{k.apply.closed}</button>}
 
       <Modal open={closing} onClose={() => setClosing(false)} title={k.apply.closed} closeLabel={t.common.close}>
         <p className="za-body-text">{app.versions?.length ? k.apply.closedAsk : t.apps.status.withdrawn}</p>
@@ -138,13 +143,17 @@ export default function Apply({ app, setStatus }: { app: Application; setStatus:
         </div>
       </Modal>
       <Modal open={review} onClose={() => setReview(false)} title={t.ws.reviewH} closeLabel={t.common.close} wide>
-        {d && <SendReview app={app} to={to} subject={subject} onSent={async u => { setSends(u); setReview(false); await setStatus("submitted", { channel: "zenith email" }); }} />}
+        {d && <SendReview app={app} to={to} subject={subject} onSent={async (u, waiting) => {
+          setSends(u); setReview(false);
+          if (waiting) await setStatus(app.status, { sending: { id: waiting, to, at: new Date().toISOString() }, refused: null });
+          else await setStatus("submitted", { channel: "zenith email", refused: null });
+        }} onRefused={async () => { setReview(false); await setStatus(app.status, { refused: to }); }} />}
       </Modal>
     </section>
   );
 }
 
-function SendReview({ app, to, subject: first, onSent }: { app: Application; to: string; subject: string; onSent: (u: Usage) => Promise<void> }) {
+function SendReview({ app, to, subject: first, onSent, onRefused }: { app: Application; to: string; subject: string; onSent: (u: Usage, waiting?: string) => Promise<void>; onRefused: () => Promise<void> }) {
   const { t, k, lang, profile: p, access } = useAgent();
   const d = app.draft!;
   const [subject, setSubject] = useState(first);
@@ -167,8 +176,13 @@ function SendReview({ app, to, subject: first, onSent }: { app: Application; to:
     try {
       const res = await fetch("/api/agent/send/", { method: "POST", body: fd });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) { const code = String(data?.error); setError(k.err[code] ?? t.access.err[code] ?? data?.error ?? t.common.error); return; }
-      await onSent(data.usage);
+      if (!res.ok || !data?.ok) {
+        const code = String(data?.error);
+        if (code === "refused") return await onRefused();
+        setError(k.err[code] ?? t.access.err[code] ?? data?.error ?? t.common.error);
+        return;
+      }
+      await onSent(data.usage, typeof data.waiting === "string" ? data.waiting : undefined);
     } catch {
       setError(t.common.error);
     } finally {

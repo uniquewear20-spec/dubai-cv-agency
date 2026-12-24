@@ -7,6 +7,7 @@ import { useAgent, type View } from "./context";
 export default function NextStep() {
   const { k, profile, apps, search, go } = useAgent();
   const has = (...s: string[]) => apps.some(a => s.includes(a.status));
+  const toSend = apps.find(a => a.status === "approved" && !a.sending);
   const done = [
     profile.cvText.trim().length >= 200,
     profile.roles.length > 0 && (profile.countries.length > 0 || profile.remoteOk),
@@ -16,13 +17,13 @@ export default function NextStep() {
     has("submitted", "interview", "offer", "rejected"),
   ];
   // What waits comes first: an application to approve, then one to send, then the next step never done.
-  const waiting = has("prepared") ? 4 : has("approved") ? 5 : -1;
+  const waiting = has("prepared") ? 4 : toSend ? 5 : -1;
   const next = done.indexOf(false);
   const at = waiting >= 0 && (next < 0 || next >= 3) ? waiting : next < 0 ? 5 : next;
   const where: (() => void)[] = [
     () => go("profile"), () => go("profile"), () => go("jobs"), () => go("jobs"),
     () => { const a = apps.find(x => x.status === "prepared"); go("apps", a?.jobId); },
-    () => { const a = apps.find(x => x.status === "approved"); if (a) go("apps", a.jobId); else go("apps" as View); },
+    () => { if (toSend) go("apps", toSend.jobId); else go("apps" as View); },
   ];
   return (
     <section className="za-next" aria-label={k.steps.h}>

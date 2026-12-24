@@ -10,7 +10,8 @@ import Kit from "./Kit";
 import Apply, { Approve } from "./Apply";
 import { Modal, ReasonList, ScoreMeter, fmtDate } from "./parts";
 import { candidateSkills, daysSince, scoreJob } from "@/lib/agent/score";
-import { addDays, download, icsFile } from "@/lib/agent/links";
+import { download, icsFile } from "@/lib/agent/links";
+import { moved } from "@/lib/agent/progress";
 import type { Application, AppStatus } from "@/lib/agent/types";
 
 const STATUSES: AppStatus[] = ["saved", "prepared", "approved", "submitted", "interview", "offer", "rejected", "withdrawn"];
@@ -24,17 +25,7 @@ export default function Workspace({ app }: { app: Application }) {
   const Back = lang === "ar" ? ArrowRight : ArrowLeft;
 
   const setStatus = async (status: AppStatus, extra: Partial<Application> = {}) => {
-    const now = new Date().toISOString();
-    const submitted = status === "submitted" && !app.submittedAt;
-    await upsertApp({
-      ...app,
-      ...extra,
-      status,
-      score: match.score,
-      submittedAt: submitted ? now : app.submittedAt,
-      followUpOn: submitted && !app.followUpOn ? addDays(7) : extra.followUpOn !== undefined ? extra.followUpOn : app.followUpOn,
-      history: status !== app.status ? [...app.history, { at: now, status }] : app.history,
-    });
+    await upsertApp({ ...moved(app, status, extra), score: match.score });
   };
 
   // Prepare, approve, apply, follow up: where this application stands.

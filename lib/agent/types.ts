@@ -166,8 +166,8 @@ export interface Profile {
   updatedAt: string | null;
 }
 
-/** "approved": the customer said yes to this exact kit. "submitted" is set only when the mail server accepted the
- *  email, or when the customer confirms that they applied. */
+/** "approved": the customer said yes to this exact kit. "submitted" is set only when the employer's mail server
+ *  took the email, or when the customer confirms that they applied. */
 export type AppStatus = "saved" | "prepared" | "approved" | "submitted" | "interview" | "offer" | "rejected" | "withdrawn";
 
 /** One job in the tailored CV. Title, employer and dates are checked against the CV; every bullet quotes it. */
@@ -226,10 +226,17 @@ export interface Application {
   closed?: boolean;
   /** What the AI said about this job when it read the best matches. */
   verdict?: Verdict;
+  /** An approved email that has left us and that the employer's mail server hasn't answered yet. */
+  sending?: { id: string; to: string; at: string } | null;
+  /** The address that refused the email, until another way is found. */
+  refused?: string | null;
   /** How it was submitted, as confirmed by the candidate. */
   channel: "employer site" | "email" | "zenith email" | "other" | null;
   history: { at: string; status: AppStatus }[];
 }
+
+/** What the employer's mail server did with an email. */
+export type Delivery = "delivered" | "refused" | "waiting";
 
 /** The AI's reading of one listing against the CV. */
 export interface Verdict { verdict: "strong" | "possible" | "weak"; reason: string }

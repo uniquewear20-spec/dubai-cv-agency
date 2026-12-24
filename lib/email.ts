@@ -129,6 +129,20 @@ export async function mailEvent(id: string): Promise<string | null> {
   return typeof mail?.last_event === "string" ? mail.last_event : null;
 }
 
+/** What the receiving server did with one message, asked again until it answers or `wait` milliseconds have passed.
+ *  Null through the mailbox, where only our own server's word exists. */
+export async function mailOutcome(id: string, wait = 0): Promise<"delivered" | "refused" | "waiting" | null> {
+  if (!resendKey()) return null;
+  const until = Date.now() + wait;
+  for (let pause = 600; ; pause = Math.min(pause * 1.6, 3000)) {
+    const event = await mailEvent(id);
+    if (event && /^(delivered|opened|clicked|complained)$/.test(event)) return "delivered";
+    if (event && /^(bounced|failed|suppressed|canceled)$/.test(event)) return "refused";
+    if (Date.now() + pause > until) return "waiting";
+    await new Promise(done => setTimeout(done, pause));
+  }
+}
+
 async function checkResend(): Promise<EmailCheck> {
   const base = { server: "Resend", checkedAt: new Date().toISOString() };
   try {

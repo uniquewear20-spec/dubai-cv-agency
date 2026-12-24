@@ -12,6 +12,7 @@ import { forgetStored, syncNow } from "@/lib/agent/sync";
 import { AI_TIERS, COACH_TIERS } from "@/lib/checkout/catalog";
 import { packageName } from "@/lib/packages";
 import { allApps, delApp, delKV, getKV, persistent as hasStorage, putApp, setKV, type SavedSearch } from "@/lib/agent/store";
+import { askDelivery, settled } from "@/lib/agent/progress";
 import { candidateSkills, scoreJob } from "@/lib/agent/score";
 import { countriesIn, countryName } from "@/lib/agent/countries";
 import type { Access, AccountView, AgentStatus, Application, Draft, Job, PackageKey, Profile, SearchQuery, SearchRequest, SearchResponse, Usage, Verdict } from "@/lib/agent/types";
@@ -200,6 +201,25 @@ export default function AgentApp() {
     await putApp(next);
     setApps(list => [next, ...list.filter(x => x.jobId !== next.jobId)]);
   }, []);
+
+  // Emails on their way: an application counts as submitted once the employer's mail server has taken it. Asked now, every
+  // ten seconds for a few minutes, and again whenever the agent is opened.
+  const onTheWay = apps.flatMap(a => (a.sending ? [a.sending.id] : [])).join(" ");
+  useEffect(() => {
+    if (!onTheWay) return;
+    let off = false, timer = 0, n = 0;
+    const look = async () => {
+      for (const id of onTheWay.split(" ")) {
+        const state = await askDelivery(id);
+        if (off) return;
+        const app = state === "waiting" ? undefined : (await allApps()).find(a => a.sending?.id === id);
+        if (app) await upsertApp(settled(app, state));
+      }
+      if (!off && ++n < 20) timer = window.setTimeout(() => void look(), 10_000);
+    };
+    void look();
+    return () => { off = true; window.clearTimeout(timer); };
+  }, [onTheWay, upsertApp]);
 
   const removeApp = useCallback(async (jobId: string) => {
     await delApp(jobId);

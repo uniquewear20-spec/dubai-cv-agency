@@ -38,7 +38,7 @@ export default function AppsView() {
                       <span className="za-app-side">
                         {g.id === "closed" && <span className="za-status" data-s={a.status}>{a.closed ? k.apply.closed : t.apps.status[a.status]}</span>}
                         <span className="za-app-dates">
-                          {a.submittedAt ? (a.channel === "zenith email" ? k.apply.sent(fmtDate(a.submittedAt, lang)) : k.apply.done(fmtDate(a.submittedAt, lang))) : a.approvedAt ? k.approve.done(fmtDate(a.approvedAt, lang)) : t.apps.added(fmtDate(a.createdAt, lang))}
+                          {a.submittedAt ? (a.channel === "zenith email" ? k.apply.sent(fmtDate(a.submittedAt, lang)) : k.apply.done(fmtDate(a.submittedAt, lang))) : a.sending ? k.apply.onWay : a.refused ? k.apply.notTaken : a.approvedAt ? k.approve.done(fmtDate(a.approvedAt, lang)) : t.apps.added(fmtDate(a.createdAt, lang))}
                           {a.followUpOn && (a.status === "submitted" || a.status === "interview") ? `. ${t.apps.followOn(fmtDate(a.followUpOn, lang))}` : ""}
                         </span>
                       </span>
