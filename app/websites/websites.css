@@ -69,7 +69,7 @@
 .rl-frame[data-first] { margin-inline-start: 9px; }
 .rl-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity .3s; }
 .rl-frame[data-near] img { opacity: .78; }
-.rl-frame span { position: absolute; inset: auto 0 0; padding: 18px 9px 7px; color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.2; text-align: start; white-space: nowrap; background: linear-gradient(to top, rgba(10, 9, 7, .86), transparent); opacity: 0; transition: opacity .3s; }
+.rl-frame span { position: absolute; inset: auto 0 0; padding: 18px 9px 7px; color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.2; text-align: start; min-width: 118px; background: linear-gradient(to top, rgba(10, 9, 7, .86), transparent); opacity: 0; transition: opacity .3s; }
 .rl-frame[aria-pressed="true"] { flex-grow: 3.6; min-width: 124px; }
 .rl-frame[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--z-gold); }
 .rl-frame[aria-pressed="true"] img { opacity: 1; }

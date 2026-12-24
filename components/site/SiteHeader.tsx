@@ -143,6 +143,11 @@ export default function SiteHeader({
   }, [open]);
 
   const go = () => setOpen(false);
+  const theme = (
+    <button type="button" className="hd-icon hd-theme" onClick={toggleTheme} aria-label={dark ? t("toLight", lang) : t("toDark", lang)}>
+      {dark ? <Sun size={17} strokeWidth={1.75} /> : <Moon size={17} strokeWidth={1.75} />}
+    </button>
+  );
   return (
     <header className="hd" ref={bar}>
       <style href="zenith-header" precedence="medium">{CSS}</style>
@@ -163,9 +168,7 @@ export default function SiteHeader({
         </nav>
         <div className="hd-tools">
           <LangSwitch lang={lang} setLang={setLang} />
-          <button type="button" className="hd-icon" onClick={toggleTheme} aria-label={dark ? t("toLight", lang) : t("toDark", lang)}>
-            {dark ? <Sun size={17} strokeWidth={1.75} /> : <Moon size={17} strokeWidth={1.75} />}
-          </button>
+          {theme}
           {cta
             ? <a href={cta.href} className="z-btn z-btn-primary z-btn-small hd-cta">{cta.label}</a>
             : <Panel label={t("cta", lang)} links={START} lang={lang} variant="cta" open={panel === "start"} setOpen={o => setPanel(p => (o ? "start" : p === "start" ? null : p))} />}
@@ -202,7 +205,7 @@ export default function SiteHeader({
             {cta && <a href={cta.href} className="z-btn z-btn-primary z-btn-block" onClick={go}>{cta.label}</a>}
             <a href={waLink("Hello Zenith Dubai CV. I have a question.")} target="_blank" rel="noopener noreferrer" className={`z-btn z-btn-block ${cta ? "z-btn-quiet" : "z-btn-primary"}`}>{t("whatsapp", lang)}</a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="z-link hd-mail" dir="ltr">{CONTACT_EMAIL}</a>
-            <LangSwitch lang={lang} setLang={setLang} />
+            <div className="hd-sheet-row"><LangSwitch lang={lang} setLang={setLang} />{theme}</div>
           </div>
         </div>
       )}
@@ -247,9 +250,20 @@ html[data-theme="light"] .hd-logo img{filter:brightness(0) saturate(0)}
   .hd-nav{display:none}
   .hd-menu{display:grid}
 }
-@media (max-width:479px){
+.hd-sheet .hd-theme{display:none}
+@media (max-width:559px){
   .hd-tools>.hd-lang{display:none}
   .hd-row{gap:12px}
+}
+@media (max-width:419px){
+  /* On a small phone the bar holds the logo, one button and the menu. The theme switch moves into the menu. */
+  .hd-tools>.hd-theme{display:none}
+  .hd-sheet .hd-theme{display:grid}
+}
+@media (max-width:339px){
+  .hd-row{gap:8px}
+  .hd-tools{gap:6px}
+  .hd-tools>a.hd-cta{display:none}
 }
 .hd-sheet{position:fixed;top:69px;left:0;right:0;bottom:auto;height:calc(100dvh - 69px);z-index:59;overflow-y:auto;overscroll-behavior:contain;background:var(--z-bg);padding:22px clamp(20px,6vw,48px) 40px}
 .hd-sheet nav{display:grid;gap:26px}
@@ -258,7 +272,7 @@ html[data-theme="light"] .hd-logo img{filter:brightness(0) saturate(0)}
 .hd-sheet nav a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-top:1px solid var(--z-rule);font-size:16.5px;color:var(--z-fg-2);text-decoration:none}
 .hd-sheet nav a[aria-current="page"]{color:var(--z-gold-text)}
 .hd-sheet-tools{display:grid;gap:12px;margin-top:30px;max-width:420px}
-.hd-sheet-tools .hd-lang{justify-self:start;margin-top:6px}
+.hd-sheet-row{display:flex;align-items:center;gap:10px;margin-top:6px}
 .hd-mail{justify-self:start;font-size:15px;padding:6px 0}
 @media (min-width:700px){.hd-sheet nav{grid-template-columns:1fr 1fr;column-gap:48px}}
 @media (prefers-reduced-motion:reduce){.hd-chev{transition:none}}
