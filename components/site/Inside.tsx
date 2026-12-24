@@ -48,10 +48,8 @@ function Picture({ id }: { id: InsideId }) {
       {["ledger", "maison"].map(c => <span key={c}><ScaledCv concept={CV_CONCEPTS.find(x => x.id === c)!} decorative /></span>)}
     </span>);
   if (id === "site") return (
-    // eslint-disable-next-line @next/next/no-img-element
     <picture><source media="(max-width:640px)" srcSet="/samples/previews/hannah-becker-m.webp" /><img src="/samples/previews/hannah-becker-d.webp" alt={alt} width={1280} height={800} loading="lazy" decoding="async" /></picture>);
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <picture><source media="(max-width:640px)" srcSet={`/images/agent/${id}-${lang}-m.webp`} width={780} height={1040} /><img src={`/images/agent/${id}-${lang}-d.webp`} alt={alt} width={1480} height={1011} loading="lazy" decoding="async" /></picture>);
 }
 
@@ -90,5 +88,5 @@ const CSS = `
 .in-cv>span{display:block;overflow:hidden;box-shadow:0 18px 40px rgba(46,34,20,.24)}
 .in-cv>span:last-child{margin-top:clamp(20px,3vw,48px)}
 @media (max-width:799px){.in,.in[data-flip]{grid-template-columns:minmax(0,1fr);gap:36px}.in-cv{aspect-ratio:auto;align-items:start;padding-bottom:22px}.in-cv>span:last-child{margin-top:26px}}
-@media (max-width:640px){.in-pic[data-id="site"] img{aspect-ratio:780/1040;object-fit:cover;object-position:top}}
+@media (max-width:640px){.in-pic[data-id="coach"]::after{content:"";position:absolute;inset:auto 0 0;height:14%;background:linear-gradient(rgba(10,9,7,0),#0a0907);pointer-events:none}.in-pic[data-id="site"] img{aspect-ratio:780/1040;object-fit:cover;object-position:top}}
 `;

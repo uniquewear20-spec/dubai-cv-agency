@@ -15,7 +15,7 @@ import Room, { useReducedMotion } from "./Room";
 import Setup, { type StartOptions } from "./Setup";
 import Report from "./Report";
 import HistoryView from "./History";
-import { IV_COPY } from "@/lib/agent/interview/copy";
+import { IV_COPY, lookLabel } from "@/lib/agent/interview/copy";
 import { familyOfTitle } from "@/lib/agent/titles";
 import { delKV, getKV, setKV } from "@/lib/agent/store";
 import { IvError, MAX_RECORDS, candidateOf, defaultPrefs, historyOf, isRecord, ivStart } from "@/lib/agent/interview/client";
@@ -61,8 +61,8 @@ function Locked() {
       </header>
       <section className="za-iv-preview">
         <div className="za-iv-stage za-iv-stage-sm">
-          <Interviewer key={look} look={look} mode={speaking ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[look]}: ${c.room.label}`} className="za-iv-avatar" />
-          <p className="za-iv-label">{c.room.label}</p>
+          <Interviewer key={look} look={look} mode={speaking ? "speaking" : "idle"} clock={clock} nod={0} reduced={reduced} label={`${c.looks[look]}: ${lookLabel(c.room, LOOKS[look].presentation === "female")}`} className="za-iv-avatar" />
+          <p className="za-iv-label">{lookLabel(c.room, LOOKS[look].presentation === "female")}</p>
         </div>
         <div className="za-iv-preview-text">
           <fieldset className="za-iv-fieldset za-iv-pick">
@@ -71,7 +71,7 @@ function Locked() {
               {LOOK_IDS.map(l => (
                 <label key={l} className="za-iv-look">
                   <input type="radio" name="za-iv-preview-look" checked={look === l} onChange={() => pick(l)} />
-                  <span className="za-iv-look-pic"><Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${c.room.label}`} /></span>
+                  <span className="za-iv-look-pic"><Interviewer look={l} mode="idle" clock={clock} nod={0} reduced still label={`${c.looks[l]}: ${lookLabel(c.room, LOOKS[l].presentation === "female")}`} /></span>
                   <span className="za-iv-look-name">{c.looks[l]}</span>
                 </label>
               ))}

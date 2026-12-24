@@ -38,7 +38,7 @@ export interface IvCopy {
     label: string;
     persona: Record<IvType, string>;
     /** The same titles and status for a woman, where the language changes them. */
-    herPersona?: Record<IvType, string>; herSpeaking?: string;
+    herPersona?: Record<IvType, string>; herSpeaking?: string; herLabel?: string;
     progress: (n: number, of: number) => string;
     followup: string; closing: string;
     start: string; done: string; pause: string; send: string; resume: string; typeHere: string; sendHint: string;
@@ -450,7 +450,7 @@ const FR: IvCopy = {
     progressLink: n => `Votre progression (${n} ${n === 1 ? "séance" : "séances"})`,
   },
   room: {
-    label: "Recruteur animé, pas une vraie personne",
+    label: "Recruteur animé, pas une vraie personne", herLabel: "Recruteuse animée, pas une vraie personne",
     persona: { screening: "Chargé de recrutement", professional: "Responsable du recrutement", competency: "Recruteur", management: "Directeur des opérations", executive: "Directeur général" },
     herPersona: { screening: "Chargée de recrutement", professional: "Responsable du recrutement", competency: "Recruteuse", management: "Directrice des opérations", executive: "Directrice générale" }, herSpeaking: "Elle parle…",
     progress: (n, of) => `Question ${n} sur ${of}`,
@@ -730,7 +730,7 @@ const AR: IvCopy = {
     progressLink: n => `تقدّمك (${n} ${n === 1 ? "جلسة" : n === 2 ? "جلستان" : n <= 10 ? "جلسات" : "جلسة"})`,
   },
   room: {
-    label: "محاوِر متحرك، وليس شخصاً حقيقياً",
+    label: "محاوِر متحرك، وليس شخصاً حقيقياً", herLabel: "محاوِرة متحركة، وليست شخصاً حقيقياً",
     persona: { screening: "مسؤول التوظيف", professional: "مدير التوظيف", competency: "المحاوِر", management: "مدير العمليات", executive: "المدير العام" },
     herPersona: { screening: "مسؤولة التوظيف", professional: "مديرة التوظيف", competency: "المحاوِرة", management: "مديرة العمليات", executive: "المديرة العامة" }, herSpeaking: "تتحدث…",
     progress: (n, of) => `السؤال ${n} من ${of}`,
@@ -927,3 +927,6 @@ const AR: IvCopy = {
 };
 
 export const IV_COPY: Record<Lang, IvCopy> = { en: EN, fr: FR, ar: AR };
+
+/** "Animated interviewer, not a real person", in the form that fits a man or a woman. */
+export const lookLabel = (room: IvCopy["room"], her: boolean): string => (her && room.herLabel) || room.label;

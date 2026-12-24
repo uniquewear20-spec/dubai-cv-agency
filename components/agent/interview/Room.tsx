@@ -12,7 +12,7 @@ import { Keyboard, Mic, Pause, RotateCcw, Send, SkipForward, Square, Video, Volu
 import { useAgent } from "../context";
 import { Modal, Notice } from "../parts";
 import Interviewer, { type AvatarMode } from "./Interviewer";
-import { IV_COPY } from "@/lib/agent/interview/copy";
+import { IV_COPY, lookLabel } from "@/lib/agent/interview/copy";
 import { LOOKS } from "@/lib/agent/interview/looks";
 import {
   Recognizer, Speaker, canListen, chooseVoice, chunks, newClock, onVoices, speechLang, voicesFor, type ListenError,
@@ -175,7 +175,7 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
     const sp = speaker.current ?? (speaker.current = new Speaker(clock));
     const outcome = await sp.say(text, voice(), tag, i => setPiece(i), LOOKS[active.look].presentation);
     if (outcome === "done" && alive.current) afterSpeaking.current();
-  }, [clock, stopListening, tag, voice]);
+  }, [clock, stopListening, tag, voice, active.look]);
 
   // ── Finishing ──
   const finish = useCallback(async (state: IvState, early: boolean) => {
@@ -391,8 +391,8 @@ export default function Room({ active, onSave, onFinish, onDiscard }: {
         <div className="za-iv-main">
           <section className="za-iv-stage" aria-label={persona}>
             <p className="za-iv-persona">{persona}</p>
-            <Interviewer look={active.look} mode={avatarMode} clock={clock} nod={nod} reduced={reduced} label={c.room.label} className="za-iv-avatar" zoom />
-            <p className="za-iv-label">{c.room.label}</p>
+            <Interviewer look={active.look} mode={avatarMode} clock={clock} nod={nod} reduced={reduced} label={lookLabel(c.room, her)} className="za-iv-avatar" zoom />
+            <p className="za-iv-label">{lookLabel(c.room, her)}</p>
             <p className="za-iv-status" aria-hidden><span className="za-dot" data-on={phase === "listening"} /> {status}</p>
             {camera && !cameraFailed && <SelfView label={c.room.selfView} failed={() => setCameraFailed(true)} />}
             <div className="za-iv-stage-tools">
