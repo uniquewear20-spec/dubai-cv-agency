@@ -42,6 +42,19 @@ export async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
   return out.map(r => r.result);
 }
 
+/** Writes, reads and deletes a value, to know that the store really works and how fast it answers. */
+export async function checkStore(): Promise<{ ok: boolean; ms: number; problem?: string }> {
+  const from = Date.now();
+  if (!redisConfig()) return { ok: false, ms: 0, problem: "not-connected" };
+  try {
+    const k = `zcheck:${crypto.randomUUID()}`;
+    const [, read, gone] = await redis([["SET", k, "works", "EX", 60], ["GET", k], ["DEL", k]]);
+    return { ok: read === "works" && Number(gone) === 1, ms: Date.now() - from };
+  } catch (err) {
+    return { ok: false, ms: Date.now() - from, problem: err instanceof Error ? err.message.slice(0, 120) : "unknown" };
+  }
+}
+
 const memory = new Map<string, { n: number; exp: number }>();
 function memIncr(k: string, by: number, ttl: number): number {
   const now = Date.now();

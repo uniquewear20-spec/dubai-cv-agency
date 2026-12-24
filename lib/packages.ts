@@ -9,8 +9,7 @@
 // Gumroad: `gumroadUrl` is the product's page on zenithdubaicv.gumroad.com (same US$ price as PayPal). Gumroad sells
 // as merchant of record and takes cards, PayPal, and Apple Pay or Google Pay on devices that support them. A null URL
 // hides the Gumroad button. `gumroadProductId` is the id Gumroad shows in the product's license key block; the agent
-// checks license keys with it. CV Essentials and Career Advantage have no license keys on Gumroad yet (null): until
-// the owner switches them on, their Gumroad buyers can't open the agent themselves.
+// checks license keys with it. A product without license keys has null here, and its Gumroad buyers can't open the agent.
 
 import { TIERS, type TierKey } from "@/lib/checkout/catalog";
 import { L, type L10n } from "@/lib/offer/l10n";
@@ -71,7 +70,7 @@ export const PACKAGES: PackageDef[] = [
     not: L("LinkedIn, interview preparation and a portfolio website", "LinkedIn, préparation aux entretiens et site portfolio", "لينكدإن والتحضير للمقابلات والموقع التعريفي"),
     ebook: false,
     gumroadUrl: "https://zenithdubaicv.gumroad.com/l/cv-essentials",
-    gumroadProductId: null,
+    gumroadProductId: "tGbPQvmxMX2PO_8CkJwFtg==",
   },
   {
     key: "growth",
@@ -95,7 +94,7 @@ export const PACKAGES: PackageDef[] = [
     not: L("One-to-one coaching, personal branding and a portfolio website", "Coaching individuel, personal branding et site portfolio", "التدريب الفردي وبناء العلامة الشخصية والموقع التعريفي"),
     ebook: true,
     gumroadUrl: "https://zenithdubaicv.gumroad.com/l/career-advantage",
-    gumroadProductId: null,
+    gumroadProductId: "hMsFgCMSStPr0VFtFmXJbg==",
   },
   {
     key: "executive",

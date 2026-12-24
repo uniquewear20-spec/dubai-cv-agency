@@ -3,7 +3,7 @@
 
 import { aiBlocked, aiConfigured, aiFreeExhausted, aiModel, aiProvider, checkAi, maxCallCost } from "@/lib/agent/claude";
 import { accountsReady } from "@/lib/agent/account";
-import { aiBudgetAllows, sharedLimits } from "@/lib/agent/limits";
+import { aiBudgetAllows, checkStore, sharedLimits } from "@/lib/agent/limits";
 import { SOURCE_META, sourceConfigured } from "@/lib/agent/sources";
 import { checkEmail, emailConfigured } from "@/lib/email";
 import { ok } from "@/lib/agent/http";
@@ -11,8 +11,9 @@ import type { AgentStatus } from "@/lib/agent/types";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/agent/status/?check=email also logs in to the mail server (nothing is sent) and reports
-// whether it accepted the login. The result is cached for 15 minutes per server instance.
+// GET /api/agent/status/?check=email also asks the email service or mailbox whether it would send (nothing is sent).
+// The result is cached for 15 minutes per server instance.
+// GET /api/agent/status/?check=store writes, reads and deletes one value in the shared store.
 // GET /api/agent/status/?check=ai asks the writing model for one word and reports whether it answered (24 a day).
 export async function GET(req: Request) {
   const check = new URL(req.url).searchParams.get("check");
@@ -29,5 +30,5 @@ export async function GET(req: Request) {
     sync: accountsReady(),
     sources: SOURCE_META.map(m => ({ id: m.id, name: m.name, configured: sourceConfigured(m) })),
   };
-  return ok({ ...status, ...(aiCheck ? { aiCheck } : {}), ...(check === "email" ? { emailCheck: await checkEmail() } : {}) });
+  return ok({ ...status, ...(aiCheck ? { aiCheck } : {}), ...(check === "email" ? { emailCheck: await checkEmail() } : {}), ...(check === "store" ? { storeCheck: await checkStore() } : {}) });
 }
