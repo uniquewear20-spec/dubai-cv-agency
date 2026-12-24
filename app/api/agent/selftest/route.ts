@@ -9,7 +9,7 @@ import { pseudonymise } from "@/lib/agent/privacy";
 import { scoreJob } from "@/lib/agent/score";
 import { searchJobs } from "@/lib/agent/sources";
 import { redactContacts } from "@/lib/agent/text";
-import type { Profile, TailorRequest } from "@/lib/agent/types";
+import type { Job, Profile, TailorRequest } from "@/lib/agent/types";
 
 export const maxDuration = 300;
 const SARA = `Sara Haddad
@@ -67,6 +67,15 @@ LANGUES
 Français (langue maternelle), Arabe (courant), Anglais (courant)`;
 const PEOPLE = { sara: { cv: SARA, role: "Restaurant Manager", countries: ["AE", "SA", "QA"] }, karim: { cv: KARIM, role: "Accountant", countries: ["AE", "SA", "QA"] } };
 
+/** Invented listings, for pictures of the agent that show no real employer. */
+const DEMO: [string, string, string][] = [
+  ["Restaurant Manager", "Marina Table Group", "Lead a fine-dining restaurant in Dubai: revenue management, menu engineering, team of 40, HACCP and cost control. Upselling and Micros POS experience required. WSET Level 2 is an advantage. English is required, French is a plus. You will report to the director of operations, plan the rota, run weekly stock counts and coach the floor team."],
+  ["Restaurant Manager", "Harbour Hotels", "Run an all-day dining outlet in a five-star hotel. Guest experience, budgeting, P&L management, team of 25, HACCP. Opera and Micros POS. You will own the budget and the guest score of the outlet and work with the executive chef on the menu."],
+  ["Assistant Restaurant Manager", "Casa Lena", "Support the manager of a busy Italian restaurant: floor service, upselling training, stock counts and supplier orders. Two years in a similar position. Shifts include weekends, and service charge is shared with the team."],
+  ["Fine Dining Restaurant Manager", "Pearl & Palm", "Opening team for a new fine dining room of 90 covers. Menu engineering, cost control, recruitment and training. Wine knowledge expected. You will build the team, write the service sequence and run the soft opening."],
+  ["Restaurant Operations Manager", "Souk Kitchens", "Oversee four casual restaurants: revenue, food cost, rota and hygiene. Strong Excel. Reports to the CEO. You will visit every site each week, present the figures and lead four restaurant managers."],
+];
+
 export async function GET(req: NextRequest) {
   if (process.env.VERCEL_ENV !== "preview" && process.env.NODE_ENV !== "development") return fail("Not found.", 404);
   if (!allow("selftest", "all", 6, 60 * 60_000)) return fail("Enough for now.", 429);
@@ -80,14 +89,14 @@ export async function GET(req: NextRequest) {
     cvText: who.cv, cvFileName: null, experience: f.jobs?.value, yearsExperience: f.years?.value ?? null, education: f.education?.value, certifications: f.certifications?.value, updatedAt: null,
   };
   try {
-    const found = await searchJobs({ roles: profile.roles, countries: who.countries as never, remote: q.has("remote"), onsite: true, keywords: [], related: true });
+    const found = q.has("demo") ? { jobs: DEMO.map(([title, company, description], i) => ({ id: `demo-${i}`, title, company, source: "himalayas", location: "United Arab Emirates", description, url: "https://example.com", applyEmail: null, postedAt: new Date().toISOString(), remote: false, salary: null, salaryRange: null, tags: [] })) as Job[] } : await searchJobs({ roles: profile.roles, countries: who.countries as never, remote: q.has("remote"), onsite: true, keywords: [], related: true });
     mark("search");
     const ranked = found.jobs.map(j => ({ j, m: scoreJob(j, profile) })).sort((a, b) => b.m.score - a.m.score).slice(0, 12);
     if (!ranked.length) return ok({ jobs: 0, times });
     const pseudo = pseudonymise(redactContacts(who.cv), profile.name);
     const verdicts = await shortlist(pseudo.text, lang, ranked.map(({ j }) => ({ title: j.title, company: j.company, location: j.location, description: j.description })), token);
     mark("reading"); const readingModel = aiModel();
-    const best = verdicts.find(v => v.verdict === "strong") ?? verdicts[0], job = ranked[(best?.n ?? 1) - 1].j;
+    const best = q.has("demo") ? { n: 1 } : verdicts.find(v => v.verdict === "strong") ?? verdicts[0], job = ranked[(best?.n ?? 1) - 1].j;
     const request: TailorRequest = { access: { kind: "paypal", proof: "SELFTEST" }, lang, profile: { name: pseudo.name, headline: profile.headline, roles: profile.roles, languages: profile.languages, skills: profile.skills }, cvText: pseudo.text, job: { title: job.title, company: job.company, location: job.location, description: job.description, url: job.url } };
     const { draft, dropped } = await draftWithRetry(request, token);
     mark("writing");
