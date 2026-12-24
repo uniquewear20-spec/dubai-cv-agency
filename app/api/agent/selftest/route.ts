@@ -11,7 +11,7 @@ import { searchJobs } from "@/lib/agent/sources";
 import { redactContacts } from "@/lib/agent/text";
 import type { Job, Profile, TailorRequest } from "@/lib/agent/types";
 import { sendPaidOrderEmails, sendPaymentStatusEmails, type OrderFacts } from "@/lib/checkout/orders";
-import { mailEvent, sendMail } from "@/lib/email";
+import { mailEvent, mailOutcome, sendMail } from "@/lib/email";
 import { PLANS } from "@/lib/offer/plans";
 
 export const maxDuration = 300;
@@ -84,6 +84,18 @@ export async function GET(req: NextRequest) {
   // ?mail=<id>,<id>: what became of mails this server sent, as the sending service tells it
   const ids = new URL(req.url).searchParams.get("mail");
   if (ids) return ok({ mail: Object.fromEntries(await Promise.all(ids.split(",").slice(0, 30).map(async id => [id, await mailEvent(id)] as const))) });
+  // ?outcome=1: one mail to an address that takes everything and one to an address that refuses everything (the sending
+  // service's own test addresses), and how long each answer took to come back
+  if (new URL(req.url).searchParams.has("outcome")) {
+    if (!allow("selftest-outcome", "all", 6, 60 * 60_000)) return fail("Enough for now.", 429);
+    const rows = [];
+    for (const to of ["delivered+zenith@resend.dev", "bounced+zenith@resend.dev"]) {
+      const t = Date.now(), { id } = await sendMail({ to, fromName: "Sara Haddad via Zenith", subject: "TEST: Application for Restaurant Manager", text: "A test of how the AI job agent learns what became of an application." });
+      const sent = Date.now() - t, outcome = await mailOutcome(id, 30_000);
+      rows.push({ to, id, sentAfter: sent, outcome, answerAfter: Date.now() - t - sent });
+    }
+    return ok({ rows });
+  }
   if (!allow("selftest", "all", 6, 60 * 60_000)) return fail("Enough for now.", 429);
   const q = new URL(req.url).searchParams, lang = (["fr", "ar"].includes(q.get("lang") ?? "") ? q.get("lang") : "en") as TailorRequest["lang"];
   const token = req.headers.get("x-vercel-oidc-token") ?? undefined, t0 = Date.now(), times: Record<string, number> = {};
