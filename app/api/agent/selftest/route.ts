@@ -2,6 +2,7 @@
 // one written application, and returns what came out so it can be read. Delete before publishing.
 import type { NextRequest } from "next/server";
 import { aiModel, checkDraft, costOf, draftWithRetry, shortlist } from "@/lib/agent/claude";
+import { parseCv } from "@/lib/agent/cvparse";
 import { fail, ok } from "@/lib/agent/http";
 import { allow } from "@/lib/agent/limits";
 import { pseudonymise } from "@/lib/agent/privacy";
@@ -11,8 +12,7 @@ import { redactContacts } from "@/lib/agent/text";
 import type { Profile, TailorRequest } from "@/lib/agent/types";
 
 export const maxDuration = 300;
-const NAME = "Sara Haddad";
-const CV = `Sara Haddad
+const SARA = `Sara Haddad
 Restaurant Manager | Fine Dining and All-Day Dining | Dubai, UAE
 sara.haddad@example.com | +971 50 000 0000 | linkedin.com/in/sara-haddad-example
 
@@ -34,24 +34,57 @@ Restaurant Supervisor, Casa Verde, Jun 2015 - Feb 2017
 
 EDUCATION
 BA Hospitality Management, Example University, 2015
+
 SKILLS
 Revenue management, Menu engineering, Cost control, Rota planning, Micros POS, Opera, HACCP, Upselling, Staff training, Excel
+
 LANGUAGES
 Arabic (native), English (fluent), French (intermediate)`;
+const KARIM = `Karim Belhaj
+Comptable senior | Dubaï, Émirats arabes unis
+karim.belhaj@example.com | +971 50 000 0001
+
+PROFIL
+Comptable avec 8 ans d'expérience en comptabilité générale, clôtures mensuelles et TVA aux Émirats.
+
+EXPÉRIENCE PROFESSIONNELLE
+Comptable senior, Gulf Marine Trading LLC, Févr. 2020 - Présent
+- Prépare les clôtures mensuelles de 4 sociétés en 6 jours ouvrés
+- Dépose les déclarations de TVA trimestrielles sans pénalité depuis 2020
+- A réduit les créances de plus de 90 jours de 1,2 million à 340 000 AED
+- Encadre 2 comptables juniors
+Comptable, Atlas Distribution, Sept. 2016 - Janv. 2020
+- Tenait la comptabilité fournisseurs, environ 450 factures par mois
+- A migré la comptabilité de Sage vers Oracle NetSuite
+
+FORMATION
+Licence en comptabilité et finance, Université Exemple, 2016
+
+COMPÉTENCES
+Comptabilité générale, TVA, Rapprochements bancaires, Oracle NetSuite, Sage, Excel, IFRS, Audit
+
+LANGUES
+Français (langue maternelle), Arabe (courant), Anglais (courant)`;
+const PEOPLE = { sara: { cv: SARA, role: "Restaurant Manager", countries: ["AE", "SA", "QA"] }, karim: { cv: KARIM, role: "Accountant", countries: ["AE", "SA", "QA"] } };
 
 export async function GET(req: NextRequest) {
-  if (process.env.VERCEL_ENV !== "preview") return fail("Not found.", 404);
+  if (process.env.VERCEL_ENV !== "preview" && process.env.NODE_ENV !== "development") return fail("Not found.", 404);
   if (!allow("selftest", "all", 6, 60 * 60_000)) return fail("Enough for now.", 429);
   const q = new URL(req.url).searchParams, lang = (["fr", "ar"].includes(q.get("lang") ?? "") ? q.get("lang") : "en") as TailorRequest["lang"];
   const token = req.headers.get("x-vercel-oidc-token") ?? undefined, t0 = Date.now(), times: Record<string, number> = {};
   const mark = (k: string) => { times[k] = Date.now() - t0; };
-  const profile = { name: NAME, headline: "Restaurant Manager, fine dining", roles: ["Restaurant Manager"], languages: ["Arabic", "English", "French"], skills: ["Revenue management", "Menu engineering", "Cost control", "HACCP", "Micros POS", "Upselling", "Staff training"], countries: ["AE", "SA", "QA"], remote: false, onsite: true, years: 9 };
+  const who = PEOPLE[q.get("who") === "karim" ? "karim" : "sara"], f = parseCv(who.cv);
+  const profile: Profile = {
+    name: f.name?.value ?? "", email: "", phone: "", headline: f.headline?.value ?? "", roles: [who.role], countries: who.countries, remoteOk: q.has("remote"), onsiteOk: true, relatedTitles: true,
+    salaryMin: null, salaryCurrency: "AED", salaryPeriod: "month", languages: f.languages?.value.map(l => l.name) ?? [], skills: f.skills?.value ?? [], excludeCompanies: [],
+    cvText: who.cv, cvFileName: null, experience: f.jobs?.value, yearsExperience: f.years?.value ?? null, education: f.education?.value, certifications: f.certifications?.value, updatedAt: null,
+  };
   try {
-    const found = await searchJobs({ roles: profile.roles, countries: profile.countries, remote: false, onsite: true, keywords: [], related: true });
+    const found = await searchJobs({ roles: profile.roles, countries: who.countries as never, remote: q.has("remote"), onsite: true, keywords: [], related: true });
     mark("search");
-    const ranked = found.jobs.map(j => ({ j, m: scoreJob(j, profile as unknown as Profile) })).sort((a, b) => b.m.score - a.m.score).slice(0, 12);
+    const ranked = found.jobs.map(j => ({ j, m: scoreJob(j, profile) })).sort((a, b) => b.m.score - a.m.score).slice(0, 12);
     if (!ranked.length) return ok({ jobs: 0, times });
-    const pseudo = pseudonymise(redactContacts(CV), NAME);
+    const pseudo = pseudonymise(redactContacts(who.cv), profile.name);
     const verdicts = await shortlist(pseudo.text, lang, ranked.map(({ j }) => ({ title: j.title, company: j.company, location: j.location, description: j.description })), token);
     mark("reading"); const readingModel = aiModel();
     const best = verdicts.find(v => v.verdict === "strong") ?? verdicts[0], job = ranked[(best?.n ?? 1) - 1].j;
@@ -59,7 +92,7 @@ export async function GET(req: NextRequest) {
     const { draft, dropped } = await draftWithRetry(request, token);
     mark("writing");
     return ok({
-      times, model: aiModel(), readingModel, worstCost: costOf(9000, 6000, aiModel()), found: found.jobs.length, withAddress: found.jobs.filter(j => j.applyEmail).length,
+      candidate: { name: profile.name, headline: profile.headline, years: profile.yearsExperience, languages: profile.languages, skills: profile.skills, jobs: profile.experience?.length }, times, model: aiModel(), readingModel, worstCost: costOf(9000, 6000, aiModel()), found: found.jobs.length, withAddress: found.jobs.filter(j => j.applyEmail).length,
       reading: verdicts.map(v => ({ ...v, title: ranked[v.n - 1].j.title, company: ranked[v.n - 1].j.company, place: ranked[v.n - 1].j.location, rank: ranked[v.n - 1].m.score })),
       job: { title: job.title, company: job.company, location: job.location, url: job.url, description: job.description.slice(0, 1800) },
       dropped, warnings: checkDraft(draft, pseudo.text, job.description, profile.skills, profile.languages), draft: pseudo.restore(draft),

@@ -89,7 +89,7 @@ export const INFO: Record<ServiceId, ServiceInfo> = {
       L("Made for computer, tablet and phone", "Pensé pour l'ordinateur, la tablette et le téléphone", "مناسب للحاسوب والجهاز اللوحي والهاتف"),
       L("In English, French or Arabic", "En français, en anglais ou en arabe", "بالعربية أو الإنجليزية أو الفرنسية"),
     ],
-    not: L("For one person. A website for a company is a different service.", "Pour une personne. Le site d'une entreprise est un autre service.", "لشخص واحد. أما موقع الشركة فخدمة أخرى."),
+    not: L("For one person. A domain name and a website for a company are separate.", "Pour une personne. Le nom de domaine et le site d'une entreprise sont à part.", "لشخص واحد. أما اسم النطاق وموقع الشركة فمنفصلان."),
   },
   "pro-30": {
     id: "pro-30", page: "/ai-tools/#agent",

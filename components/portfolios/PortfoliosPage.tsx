@@ -106,7 +106,7 @@ function Body() {
         ]} />
       </Section>
 
-      <Section id="questions" title={t(T.q)}><FaqList items={faqs("pf-what", "pf-real", "pf-business", "revisions", "refund")} /></Section>
+      <Section id="questions" title={t(T.q)}><FaqList items={faqs("pf-what", "pf-domain", "pf-real", "pf-business", "revisions", "refund")} /></Section>
 
       <Introduction person={met} from={from} before={at >= 0 ? list[(at - 1 + list.length) % list.length] : undefined} after={at >= 0 ? list[(at + 1) % list.length] : undefined}
         onGo={p => meet(p)} onClose={close} onInside={setInside} onBuild={build} />

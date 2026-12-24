@@ -125,7 +125,7 @@ export const PACKAGES: PackageDef[] = [
     key: "apex",
     slug: "executive-career-suite",
     name: L("Executive Career Suite", "Suite Carrière Exécutive", "الباقة التنفيذية المتكاملة"),
-    outcome: L("One strategy, one consultant, one address of your own.", "Une stratégie, un consultant, une adresse à votre nom.", "استراتيجية واحدة ومستشار واحد وعنوان باسمك."),
+    outcome: L("One strategy, one consultant, one website of your own.", "Une stratégie, un consultant, un site à vous.", "استراتيجية واحدة ومستشار واحد وموقع يخصّك."),
     who: L("Choose it for a senior move, where how you are positioned counts as much as where you apply.", "À choisir pour un poste de direction, où votre positionnement compte autant que vos candidatures.", "اخترها لخطوة قيادية، حيث يهم تموضعك بقدر ما يهم أين تتقدّم."),
     line: apps("apex", L("Everything in Career Automation with {a} over {d}, your own portfolio website and a consultant beside you.", "Tout Carrière Automatisée avec {a} sur {d}, votre site portfolio et un consultant à vos côtés.", "كل ما في أتمتة المسار المهني مع {a} خلال {d}، وموقعك التعريفي ومستشار إلى جانبك.")),
     made: [
@@ -140,7 +140,7 @@ export const PACKAGES: PackageDef[] = [
       { name: L("Your consultant for 30 days", "Votre consultant pendant 30 jours", "مستشارك لمدة 30 يوماً"), text: L("One person who knows your file: two check-in calls, and an answer to your messages within one working day.", "Une personne qui connaît votre dossier : deux appels de suivi, et une réponse à vos messages sous un jour ouvré.", "شخص واحد يعرف ملفك: مكالمتا متابعة، وردّ على رسائلك خلال يوم عمل واحد.") },
       { name: L("The agent for half a year", "L'agent pendant six mois", "الوكيل لنصف عام"), text: L(`${PLANS.apex.applications} applications over ${PLANS.apex.days} days, because senior searches take longer.`, `${PLANS.apex.applications} candidatures sur ${PLANS.apex.days} jours, car les recherches de cadres dirigeants durent plus longtemps.`, `${PLANS.apex.applications} طلب خلال ${PLANS.apex.days} يوماً، لأن البحث عن منصب قيادي يستغرق وقتاً أطول.`) },
     ],
-    not: L("A website for a company, which is quoted separately", "Le site d'une entreprise, qui fait l'objet d'un devis séparé", "موقع لشركة، ويُسعَّر على حدة"),
+    not: L("A domain name for your portfolio, and a website for a company; both are quoted separately", "Le nom de domaine de votre portfolio et le site d'une entreprise, qui font l'objet d'un devis séparé", "اسم نطاق لموقعك التعريفي، وموقع لشركة؛ وكلاهما يُسعَّر على حدة"),
     ebook: true,
     gumroadUrl: "https://zenithdubaicv.gumroad.com/l/executive-career-suite",
     gumroadProductId: "POC2Tb9C8IkI7KYA3Jdc-g==",

@@ -169,6 +169,15 @@ export const FAQ: FaqTopic[] = [
         ),
       },
       {
+        id: "pf-domain",
+        q: L("Is a domain name included?", "Un nom de domaine est-il inclus ?", "هل يشمل السعر اسم نطاق؟"),
+        a: L(
+          "No. The price covers designing and building the website. Before we start, we agree with you on the address where it will be published. If you want a domain name of your own, say so in your brief and we tell you what it costs before you decide.",
+          "Non. Le prix couvre la conception et la réalisation du site. Avant de commencer, nous convenons avec vous de l'adresse où il sera publié. Si vous voulez votre propre nom de domaine, dites-le dans votre brief : nous vous indiquons son coût avant que vous décidiez.",
+          "لا. يشمل السعر تصميم الموقع وبناءه. ونتفق معك قبل البدء على العنوان الذي سيُنشر عليه. وإن أردت اسم نطاق خاصاً بك فاذكر ذلك في معلوماتك، ونخبرك بتكلفته قبل أن تقرر.",
+        ),
+      },
+      {
         id: "pf-business",
         q: L("Can my portfolio be a website for my company?", "Mon portfolio peut-il servir de site à mon entreprise ?", "هل يصلح موقعي التعريفي موقعاً لشركتي؟"),
         a: L(
