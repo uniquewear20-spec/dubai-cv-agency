@@ -332,8 +332,10 @@ export const aiAnswered = (): Promise<boolean> => wasMarked(ANSWERED).catch(() =
 export const aiKnown = (): Promise<boolean> => wasMarked(KNOWN).catch(() => false);
 async function blockAi(via: string, status: number, type: string, message: string): Promise<void> {
   await Promise.all([firstTime(BLOCKED, 600), unmark(ANSWERED)]).catch(() => undefined);
+  // Once a day when it stops working, once a week while it hasn't been switched on yet.
+  const [once, keep] = (await aiKnown()) ? [`ai-blocked-mail:${new Date().toISOString().slice(0, 10)}`, 86_400] : ["ai-blocked-mail:new", 7 * 86_400];
   const to = adminAddress();
-  if (!to || !emailConfigured() || !(await firstTime(`ai-blocked-mail:${new Date().toISOString().slice(0, 10)}`, 86_400).catch(() => false))) return;
+  if (!to || !emailConfigured() || !(await firstTime(once, keep).catch(() => false))) return;
   await sendMail({
     to, subject: "The AI job agent can't write right now",
     text: `The AI provider (${via}) refuses the site's requests, so customers can't have applications written. Nothing was taken from their packages.\n\nIts answer: ${status} ${type} ${message}\n\nThe usual reasons: no credit left, a card to confirm, or a key that no longer works. The site tries again every ten minutes.\n\nTo check it yourself: https://zenithdubaicv.com/api/agent/status/?check=ai`,
