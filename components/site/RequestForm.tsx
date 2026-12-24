@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { L, type L10n } from "@/lib/offer/l10n";
 import { CONTACT_EMAIL, waLink } from "@/lib/site";
+import { arrive } from "./arrive";
 import { useSite } from "./SiteShell";
 
 export interface FormField { id: string; label: L10n; kind: "text" | "area" | "select" | "url"; required?: boolean; options?: { v: string; name: L10n }[]; hint?: L10n; value?: string }
@@ -47,7 +48,7 @@ export default function RequestForm({ subject, fields, action }: { subject: stri
     } catch { setState("error"); setError(T.fail); }
   }
 
-  if (state === "sent") return <div className="rf-done" role="status"><style href="zenith-request" precedence="medium">{CSS}</style><CheckCircle size={26} aria-hidden="true" /><p className="z-h3">{t(T.sent)}</p><p className="z-body">{t(T.sentB, { email: who.email.trim() })}</p></div>;
+  if (state === "sent") return <div className="rf-done" role="status" tabIndex={-1} ref={arrive}><style href="zenith-request" precedence="medium">{CSS}</style><CheckCircle size={26} aria-hidden="true" /><p className="z-h3">{t(T.sent)}</p><p className="z-body">{t(T.sentB, { email: who.email.trim() })}</p></div>;
   const req = <span className="rf-req">({t(T.required)})</span>;
   const base = (id: "name" | "email" | "phone") => ({ id: `${uid}-${id}`, value: who[id], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setWho(w => ({ ...w, [id]: e.target.value })), disabled: busy });
   return (
@@ -89,6 +90,7 @@ const CSS = `
 .rf-err{display:flex;gap:10px;padding:14px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--z-error) 45%,transparent);color:var(--z-error);font-size:15px;line-height:1.5}
 .rf-err svg{flex:none;margin-top:3px}
 .rf-other{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px}
+.rf-done:focus{outline:none}
 .rf-done{display:grid;gap:10px;justify-items:start;padding:28px;border-radius:14px;background:var(--z-surface-2)}
 .rf-done svg{color:var(--z-gold-text)}
 @media (max-width:639px){.rf{grid-template-columns:minmax(0,1fr)}}

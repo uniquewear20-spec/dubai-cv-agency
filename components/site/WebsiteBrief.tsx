@@ -2,6 +2,7 @@
 // components/site/WebsiteBrief.tsx — the brief for a business website: what the site is for, its
 // pages and features, languages, examples, budget and timing, plus the logo and a brand document.
 // Sent through the site's contact form (/api/contact), so it reaches info@zenithdubaicv.com.
+import { arrive } from "./arrive";
 import { FALLBACK_RATES, priceText, type Currency, type Rates } from "@/lib/currency";
 import React, { useEffect, useId, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, X } from "lucide-react";
@@ -159,7 +160,7 @@ export default function WebsiteBrief({ open, onClose, lang, preset, style, langu
           </p>
         )}
         {state === "sent" ? (
-          <div className="eq-done" role="status">
+          <div className="eq-done" role="status" tabIndex={-1} ref={arrive} style={{ outline: "none" }}>
             <CheckCircle size={28} aria-hidden="true" />
             <p className="z-h3">{t("sent")}</p>
             <p className="z-small">{t("sentBody").replace("{email}", f.email.trim())}</p>

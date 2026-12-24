@@ -3,8 +3,8 @@
 //
 // Who writes it (AI_PROVIDER):
 //   gateway      Vercel AI Gateway, with the deployment's own identity (no key to store). Every Vercel team has a
-//                small free monthly credit; past it, credits have to be bought. Used on previews by default.
-//   anthropic    Anthropic's API directly, with ANTHROPIC_API_KEY (paid).
+//                small free monthly credit; past it, credits have to be bought. The default on Vercel.
+//   anthropic    Anthropic's API directly (paid). Used as soon as ANTHROPIC_API_KEY exists.
 //   workers-ai   Cloudflare Workers AI, with CF_ACCOUNT_ID and CF_API_TOKEN: open models, a free daily amount.
 //                The default when its two settings exist.
 // AGENT_AI_MODELS: models to try in order (defaults below). Spending caps: AGENT_AI_DAILY_BUDGET_USD and
@@ -30,9 +30,9 @@ export const aiProvider = (): AiProvider | null => {
   const wish = process.env.AI_PROVIDER?.trim();
   const c = cf();
   if (wish === "gateway") return "gateway";
-  if (wish === "anthropic" && process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
+  if ((!wish || wish === "anthropic") && process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
   if (c.account && c.token) return "workers-ai";
-  return process.env.VERCEL_ENV === "preview" ? "gateway" : null;
+  return process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production" ? "gateway" : null;
 };
 export const aiConfigured = (): boolean => aiProvider() !== null;
 

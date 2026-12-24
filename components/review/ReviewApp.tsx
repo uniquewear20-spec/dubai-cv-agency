@@ -3,6 +3,7 @@
 // the consent box is unticked by default, and nothing appears on the site until a person has
 // matched the statement to a real order (see lib/testimonials.ts).
 
+import { arrive } from "@/components/site/arrive";
 import React, { useState } from "react";
 import SiteShell, { useSite } from "@/components/site/SiteShell";
 import { pick, type L10n } from "@/lib/site";
@@ -111,7 +112,7 @@ function Review() {
         <section className="rv-paper">
           <div className="z-wrap">
             {state === "sent" ? (
-              <div className="rv-done" role="status">
+              <div className="rv-done" role="status" tabIndex={-1} ref={arrive} style={{ outline: "none" }}>
                 <p className="rv-done-h">{p(T.sent)}</p>
                 {form.publish && <p>{p(T.sentPublish)}</p>}
               </div>
