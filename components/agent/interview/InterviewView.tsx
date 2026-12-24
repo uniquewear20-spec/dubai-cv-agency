@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Play, Square } from "lucide-react";
 import { AgentContext, useAgent } from "../context";
 import type { Access } from "@/lib/agent/types";
-import AccessPanel from "../AccessPanel";
+import { Unlock } from "../PlanCard";
 import Interviewer from "./Interviewer";
 import Room, { useReducedMotion } from "./Room";
 import Setup, { type StartOptions } from "./Setup";
@@ -83,10 +83,10 @@ function Locked() {
           <VoiceNote c={c} look={look} lv={lv} onLook={pick} />
           <p className="za-iv-captions za-iv-captions-sm" dir="auto">{c.locked.previewLine}</p>
           <p className="za-hint">{c.locked.previewNote}{lv.voices.length ? "" : ` ${c.setup.voiceMissing}`}</p>
-          <p><Link href="/#packages" className="za-textlink">{c.locked.packages}</Link></p>
+          <p><Link href="/pricing/" className="za-textlink">{c.locked.packages}</Link></p>
         </div>
       </section>
-      <AccessPanel />
+      <Unlock />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export default function InterviewView({ jobId }: { jobId: string | null }) {
 function CoachScreens({ jobId, onTrial }: { jobId: string | null; onTrial?: () => void }) {
   const { lang, access, profile } = useAgent();
   const c = IV_COPY[lang];
-  const coach = Boolean(access?.coach || access?.plan);
+  const coach = Boolean(access?.coach);
   const [loaded, setLoaded] = useState(false);
   const [records, setRecords] = useState<IvRecord[]>([]);
   const [active, setActive] = useState<IvActive | null>(null);

@@ -5,14 +5,15 @@
 // sign-in or CAPTCHA stand in the way. Job boards and employer application forms are never filled
 // in automatically: the candidate opens them and applies there.
 //
-// Conditions: a verified Career Automation or Executive Career Suite purchase, the candidate's
-// explicit approval of this exact message (approve=yes), and a daily allowance. The email goes
+// Conditions: a verified purchase whose access is still open, the candidate's explicit approval of
+// this exact message (approve=yes), and a daily allowance. The email goes
 // from the Zenith mailbox, names the candidate as the sender, sets Reply-To to the candidate and
 // sends them a blind copy. The CV file passes through to the email and is not stored.
 
 import type { NextRequest } from "next/server";
-import { AccessError, verifyAccess } from "@/lib/agent/access";
-import { allow, clientIp, giveBack, take } from "@/lib/agent/limits";
+import { AccessError, verifyCached } from "@/lib/agent/access";
+import { openAccount } from "@/lib/agent/account";
+import { allow, clientIp, giveBackSend, takeSend } from "@/lib/agent/limits";
 import { fail, ok } from "@/lib/agent/http";
 import { emailConfigured, sendMail, type Attachment } from "@/lib/email";
 
@@ -61,13 +62,15 @@ export async function POST(req: NextRequest) {
 
   let v;
   try {
-    v = await verifyAccess({ kind, proof });
+    v = await verifyCached({ kind, proof });
+    if (!v.grant.applications) return fail("not-eligible");
+    if (!(await openAccount(v)).active) return fail("ended");
   } catch (err) {
     if (err instanceof AccessError) return fail(err.code);
     return fail("unavailable");
   }
 
-  const credit = await take("sends", v.key, v.plan).catch(() => null);
+  const credit = await takeSend(v.key).catch(() => null);
   if (!credit) return fail("unavailable");
   if (!credit.ok) return fail("limit", 429, { usage: credit.usage });
 
@@ -83,7 +86,7 @@ export async function POST(req: NextRequest) {
     });
     return ok({ ok: true, usage: credit.usage, sentAt: new Date().toISOString() });
   } catch (err) {
-    await giveBack("sends", v.key, v.plan);
+    await giveBackSend(v.key);
     console.error("[agent/send] email failed:", err instanceof Error ? err.message : err);
     return fail("The email could not be sent. Nothing was delivered; try again or apply another way.", 502);
   }

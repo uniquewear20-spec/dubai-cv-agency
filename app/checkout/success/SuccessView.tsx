@@ -1,14 +1,17 @@
 "use client";
 // app/checkout/success/SuccessView.tsx — what the customer sees after PayPal.
 import Link from "next/link";
+import { INFO, type ServiceId } from "@/lib/offer/services";
+import { fontsFor } from "@/components/site/arabicFonts";
 import React, { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle, Clock, XCircle } from "lucide-react";
 import type { TierKey } from "@/lib/checkout/catalog";
 import { packageByKey } from "@/lib/packages";
+import { nApps, nDays, type AgentPlan } from "@/lib/offer/plans";
 import { CONTACT_EMAIL, LANGS, isLang, pick, waLink, type L10n, type Lang } from "@/lib/site";
 
 export type OrderResult =
-  | { status: "paid"; lang: Lang; ref: string; orderId: string; amountUsd: string; amountAed: number; tier: TierKey | null; bundle: string | null; itemCount: number; ebook: boolean; ai: boolean }
+  | { status: "paid"; lang: Lang; ref: string; orderId: string; amountUsd: string; amountAed: number; tier: TierKey | null; bundle: string | null; items: string[]; ebook: boolean; plan: AgentPlan | null; brief: boolean }
   | { status: "pending"; lang: Lang; ref: string }
   | { status: "refunded"; lang: Lang; ref: string }
   | { status: "unfinished"; lang: Lang }
@@ -41,10 +44,17 @@ const T: Record<string, L10n> = {
     fr: "Votre formule inclut l'ebook The Global Horizon. Nous vous envoyons le PDF par e-mail.",
     ar: "تتضمن باقتك كتاب The Global Horizon الإلكتروني، وسنرسل إليك ملف PDF بالبريد.",
   },
-  ai: {
-    en: "Your package includes Pro access to the Zenith AI job agent. The button below opens it with your order already unlocked; the same link is in your order email.",
-    fr: "Votre formule inclut l'accès Pro à l'agent emploi Zenith AI. Le bouton ci-dessous l'ouvre avec votre commande déjà activée ; le même lien figure dans votre e-mail de commande.",
-    ar: "تتضمن باقتك وصول Pro إلى وكيل الوظائف Zenith AI. يفتحه الزر أدناه وطلبك مفعّل مسبقاً، والرابط نفسه موجود في رسالة طلبك.",
+  agentH: { en: "Your AI job agent is ready", fr: "Votre agent emploi IA est prêt", ar: "وكيل الوظائف جاهز" },
+  coachH: { en: "Your interview coach is ready", fr: "Votre coach d'entretien est prêt", ar: "مدرّب المقابلات جاهز" },
+  agentBody: {
+    en: "{a} over {d}. Your days start when you first open it, so you can wait for your new CV if you prefer. The same link is in your order email.",
+    fr: "{a} sur {d}. Vos jours commencent à votre première ouverture : vous pouvez attendre votre nouveau CV si vous préférez. Le même lien figure dans votre e-mail de commande.",
+    ar: "{a} خلال {d}. تبدأ أيامك حين تفتحه أول مرة، فيمكنك انتظار سيرتك الجديدة إن أردت. والرابط نفسه في رسالة طلبك.",
+  },
+  coachBody: {
+    en: "Open for {d}, counted from when you first open it. The same link is in your order email.",
+    fr: "Ouvert pendant {d}, à compter de votre première ouverture. Le même lien figure dans votre e-mail de commande.",
+    ar: "مفتوح لمدة {d} من أول فتح له. والرابط نفسه في رسالة طلبك.",
   },
   agent: { en: "Open the AI job agent", fr: "Ouvrir l'agent emploi IA", ar: "افتح وكيل الوظائف" },
   pendH1: { en: "Payment received, now under review.", fr: "Paiement reçu, en cours de vérification.", ar: "تم استلام الدفع وهو قيد المراجعة." },
@@ -110,7 +120,7 @@ const t = (k: string, l: Lang) => pick(T[k], l);
 
 function orderLabel(o: Extract<OrderResult, { status: "paid" }>, l: Lang): string {
   if (o.tier) return pick(packageByKey(o.tier).name, l);
-  return o.itemCount > 0 ? `${t("custom", l)} (${o.itemCount})` : t("custom", l);
+  return o.items.map(i => INFO[i as ServiceId]?.name[l]).filter(Boolean).join(l === "ar" ? "، " : ", ") || t("custom", l);
 }
 
 export default function SuccessView({ order }: { order: OrderResult }) {
@@ -144,7 +154,7 @@ export default function SuccessView({ order }: { order: OrderResult }) {
   const briefHref = paid ? `/order/brief/?token=${encodeURIComponent(paid.orderId)}` : null;
 
   return (
-    <div className="zs" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+    <div className="zs" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} style={fontsFor(lang)}>
       <style href="zenith-success" precedence="medium">{CSS}</style>
       <header className="ok-top z-wrap">
         <Link href="/" aria-label="Zenith Dubai CV">
@@ -173,24 +183,32 @@ export default function SuccessView({ order }: { order: OrderResult }) {
         )}
 
         {paid && (
-          <section className="ok-next" aria-labelledby="ok-next-h">
+          <>
+          {paid.brief && <section className="ok-next" aria-labelledby="ok-next-h">
             <h2 id="ok-next-h" className="z-h3">{t("nextH", lang)}</h2>
             <p className="z-body" style={{ marginTop: 8 }}>{t("nextBody", lang)}</p>
             {paid.ebook && <p className="z-small" style={{ marginTop: 10 }}>{t("ebook", lang)}</p>}
-            {paid.ai && <p className="z-small" style={{ marginTop: 10 }}>{t("ai", lang)}</p>}
             <div className="ok-actions">
               <a className="z-btn z-btn-primary" href={briefHref!}>{t("brief", lang)}</a>
-              {paid.ai && <a className="z-btn z-btn-quiet" href={`/agent/?access=${encodeURIComponent(paid.orderId)}`}>{t("agent", lang)}</a>}
               <a className="z-btn z-btn-quiet" href={wa} target="_blank" rel="noopener noreferrer">{t("whatsapp", lang)}</a>
             </div>
-          </section>
+          </section>}
+          {paid.plan && (
+            <section className="ok-next" aria-labelledby="ok-agent-h">
+              <h2 id="ok-agent-h" className="z-h3">{t(paid.plan.applications ? "agentH" : "coachH", lang)}</h2>
+              <p className="z-body" style={{ marginTop: 8 }}>{t(paid.plan.applications ? "agentBody" : "coachBody", lang).replace("{a}", nApps(paid.plan.applications)[lang]).replace("{d}", nDays(paid.plan.days)[lang])}</p>
+              <div className="ok-actions"><a className={`z-btn ${paid.brief ? "z-btn-quiet" : "z-btn-primary"}`} href={`/agent/?access=${encodeURIComponent(paid.orderId)}`}>{t("agent", lang)}</a></div>
+            </section>
+          )}
+          {!paid.brief && paid.ebook && <p className="z-small" style={{ marginTop: 18 }}>{t("ebook", lang)}</p>}
+          </>
         )}
 
         {!paid && (
           <div className="ok-actions">
             {order.status === "action" && <a className="z-btn z-btn-primary" href={order.url}>{t("actBtn", lang)}</a>}
             {order.status === "error" && <a className="z-btn z-btn-primary" href="">{t("refresh", lang)}</a>}
-            {(order.status === "unfinished" || order.status === "declined" || order.status === "cancelled") && <Link className="z-btn z-btn-primary" href="/#packages">{t("back", lang)}</Link>}
+            {(order.status === "unfinished" || order.status === "declined" || order.status === "cancelled") && <Link className="z-btn z-btn-primary" href="/pricing/">{t("back", lang)}</Link>}
             <a className="z-btn z-btn-quiet" href={wa} target="_blank" rel="noopener noreferrer">{t("whatsapp", lang)}</a>
           </div>
         )}

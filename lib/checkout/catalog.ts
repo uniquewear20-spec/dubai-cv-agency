@@ -33,8 +33,8 @@ export const TIERS: Record<TierKey, { name: string; price: number }> = {
 
 /** Packages that include The Global Horizon ebook (packages 2, 3 and 4). */
 export const EBOOK_TIERS: readonly TierKey[] = ["growth", "executive", "apex"];
-/** Packages that include Pro access to the Zenith AI job agent (sending for you; AI drafting when switched on). */
-export const AI_TIERS: readonly TierKey[] = ["executive", "apex"];
+/** Packages that open AI applications in the Zenith AI job agent: all four. How many and for how long: lib/offer/plans.ts. */
+export const AI_TIERS: readonly TierKey[] = ["foundation", "growth", "executive", "apex"];
 /** Packages that include the agent's interview coach (packages 2, 3 and 4). */
 export const COACH_TIERS: readonly TierKey[] = ["growth", "executive", "apex"];
 

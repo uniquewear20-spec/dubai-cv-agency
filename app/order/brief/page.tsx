@@ -19,7 +19,7 @@ async function lookup(token: string | undefined): Promise<BriefOrder | null> {
     const order = await getPayPalOrder(paypal, token);
     const f = orderFacts(order);
     if (order.status !== "COMPLETED" || !f.captureStatus || !["COMPLETED", "PENDING"].includes(f.captureStatus)) return null;
-    return { token, ref: f.ref, tier: f.tier, items: f.items.length, lang: f.lang, email: f.payerEmail ?? "", name: f.payerName ?? "" };
+    return { token, ref: f.ref, tier: f.tier, items: f.items, agent: f.plan !== null, lang: f.lang, email: f.payerEmail ?? "", name: f.payerName ?? "" };
   } catch (err) {
     console.error("[order/brief] lookup failed:", err instanceof Error ? err.message : err);
     return null;

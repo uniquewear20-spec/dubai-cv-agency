@@ -4,9 +4,7 @@
 // matched the statement to a real order (see lib/testimonials.ts).
 
 import React, { useState } from "react";
-import SiteHeader from "@/components/site/SiteHeader";
-import SiteFooter from "@/components/site/ContactFooter";
-import { useSitePrefs } from "@/components/site/useSitePrefs";
+import SiteShell, { useSite } from "@/components/site/SiteShell";
 import { pick, type L10n } from "@/lib/site";
 import { CONSENT_TEXT, REVIEW_LIMITS, REVIEW_SERVICES, type ReviewDisplay, type ReviewService } from "@/lib/review";
 
@@ -74,7 +72,12 @@ const ERRORS: Record<string, L> = {
 };
 
 export default function ReviewApp() {
-  const { dark, lang, setLang, toggleTheme } = useSitePrefs();
+  return <SiteShell current="/review/" className="rv"><Review /></SiteShell>;
+}
+
+function Review() {
+  const { lang } = useSite();
+
   const p = (v: L) => pick(v, lang);
   const [form, setForm] = useState({ name: "", email: "", order: "", service: "cv" as ReviewService, role: "", message: "", display: "initial" as ReviewDisplay, publish: false, website: "" });
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -97,11 +100,8 @@ export default function ReviewApp() {
   }
 
   return (
-    <div className="zs rv" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+    <>
       <style href="zenith-review" precedence="medium">{CSS}</style>
-      <a href="#main" className="z-skip">{p(T.skip)}</a>
-      <SiteHeader lang={lang} setLang={setLang} dark={dark} toggleTheme={toggleTheme} onHome={false} />
-      <main id="main" tabIndex={-1}>
         <header className="rv-hero">
           <div className="z-wrap">
             <h1 className="z-h1 rv-h1">{p(T.h1)}</h1>
@@ -177,9 +177,7 @@ export default function ReviewApp() {
             )}
           </div>
         </section>
-      </main>
-      <SiteFooter lang={lang} onHome={false} />
-    </div>
+    </>
   );
 }
 

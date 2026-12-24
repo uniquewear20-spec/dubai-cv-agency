@@ -1,68 +1,33 @@
-// components/site/ContactFooter.tsx — closing contact band and footer.
+// components/site/ContactFooter.tsx — the footer of every page (links from lib/offer/nav.ts) and the brand signature.
 import React from "react";
+import { COMPANY, LEGAL, MORE, NAV, type NavLink } from "@/lib/offer/nav";
 import { CONTACT_EMAIL, SOCIAL_LINKS, pick, waLink, type L10n, type Lang } from "@/lib/site";
 import { SOCIAL_ICONS } from "./socialIcons";
 
 const T: Record<string, L10n> = {
-  h2: { en: "Not sure which package fits?", fr: "Vous hésitez entre deux formules ?", ar: "لست متأكداً أي باقة تناسبك؟" },
-  body: {
-    en: "Tell us your current role and where you want to go next. We reply within 24 hours with a straight recommendation.",
-    fr: "Dites-nous votre poste actuel et ce que vous visez. Nous répondons sous 24 heures avec une recommandation claire.",
-    ar: "أخبرنا بمنصبك الحالي ووجهتك التالية، وسنرد خلال 24 ساعة بتوصية واضحة.",
-  },
-  whatsapp: { en: "Message us on WhatsApp", fr: "Écrire sur WhatsApp", ar: "راسلنا عبر واتساب" },
-  email: { en: "Send a message", fr: "Envoyer un message", ar: "أرسل رسالة" },
   tagline: {
-    en: "CVs, LinkedIn profiles and job applications, written in English, French and Arabic.",
-    fr: "CV, profils LinkedIn et candidatures, rédigés en français, en anglais et en arabe.",
-    ar: "سير ذاتية وملفات لينكدإن وطلبات توظيف، بالعربية والإنجليزية والفرنسية.",
+    en: "We position professionals, build their digital presence and develop websites for businesses. In English, French and Arabic.",
+    fr: "Nous positionnons les professionnels, construisons leur présence numérique et développons des sites pour les entreprises. En français, en anglais et en arabe.",
+    ar: "نضع المهنيين في موقعهم الصحيح، ونبني حضورهم الرقمي، ونطوّر مواقع للشركات. بالعربية والإنجليزية والفرنسية.",
   },
-  explore: { en: "Explore", fr: "Explorer", ar: "تصفّح" },
-  emailUs: { en: "Email us", fr: "Nous écrire par e-mail", ar: "راسلنا بالبريد الإلكتروني" },
+  tools: { en: "Websites and tools", fr: "Sites et outils", ar: "المواقع والأدوات" },
+  company: { en: "Zenith Dubai", fr: "Zenith Dubai", ar: "Zenith Dubai" },
+  help: { en: "Help", fr: "Aide", ar: "المساعدة" },
   legal: { en: "Policies", fr: "Informations légales", ar: "السياسات" },
-  contact: { en: "Contact", fr: "Contact", ar: "التواصل" },
-  privacy: { en: "Privacy policy", fr: "Politique de confidentialité", ar: "سياسة الخصوصية" },
-  terms: { en: "Terms of service", fr: "Conditions d'utilisation", ar: "شروط الخدمة" },
-  refund: { en: "Refund policy", fr: "Politique de remboursement", ar: "سياسة الاسترداد" },
   follow: { en: "Follow", fr: "Suivre", ar: "تابعنا" },
   signature: { en: "Zenith Dubai, wherever you follow", fr: "Zenith Dubai, là où vous suivez", ar: "زينيث دبي حيث تتابع" },
   on: { en: "Zenith Dubai on", fr: "Zenith Dubai sur", ar: "زينيث دبي على" },
   newTab: { en: "(opens in a new tab)", fr: "(nouvel onglet)", ar: "(في علامة تبويب جديدة)" },
-  designs: { en: "CV designs", fr: "CV", ar: "تصاميم السير" },
-  packages: { en: "Packages", fr: "Formules", ar: "الباقات" },
-  process: { en: "How it works", fr: "Déroulement", ar: "طريقة العمل" },
-  websites: { en: "Portfolio websites", fr: "Sites portfolio", ar: "المواقع التعريفية" },
-  agent: { en: "AI job agent", fr: "Agent emploi IA", ar: "وكيل الوظائف" },
-  faq: { en: "FAQ", fr: "FAQ", ar: "الأسئلة الشائعة" },
-  about: { en: "About Zenith", fr: "À propos de Zenith", ar: "عن Zenith" },
-  review: { en: "Share your experience", fr: "Partager votre expérience", ar: "شارك تجربتك" },
 };
 const t = (k: string, l: Lang) => pick(T[k], l);
-
-export function ContactSection({ lang, onEnquire }: { lang: Lang; onEnquire: () => void }) {
-  return (
-    <section id="contact" className="z-section ct" aria-labelledby="ct-title">
-      <style href="zenith-footer" precedence="medium">{CSS}</style>
-      <div className="z-wrap ct-inner">
-        <h2 id="ct-title" className="z-h2">{t("h2", lang)}</h2>
-        <p className="z-lede" style={{ marginTop: 16 }}>{t("body", lang)}</p>
-        <div className="ct-actions">
-          <a className="z-btn z-btn-primary" href={waLink("Hello Zenith Dubai CV. I'd like help choosing a package.")} target="_blank" rel="noopener noreferrer">{t("whatsapp", lang)}</a>
-          <button type="button" className="z-btn z-btn-quiet" onClick={onEnquire}>{t("email", lang)}</button>
-          <a className="z-btn z-btn-quiet" href={`mailto:${CONTACT_EMAIL}`}>{t("emailUs", lang)}</a>
-        </div>
-        <Signature lang={lang} />
-      </div>
-    </section>
-  );
-}
+const group = (id: string) => NAV.find(g => g.id === id)!;
 
 /**
  * The brand signature: the accounts Zenith Dubai runs, set on a shallow arc under the closing
  * call to action. Each mark is the platform's own, in one colour; each links to the account
  * listed in lib/site.ts (SOCIAL_LINKS) and nowhere else.
  */
-function Signature({ lang }: { lang: Lang }) {
+export function Signature({ lang }: { lang: Lang }) {
   const n = SOCIAL_LINKS.length;
   return (
     <nav className="sg" aria-label={t("follow", lang)}>
@@ -84,8 +49,17 @@ function Signature({ lang }: { lang: Lang }) {
   );
 }
 
-export default function SiteFooter({ lang, onHome = true }: { lang: Lang; onHome?: boolean }) {
-  const to = (hash: string) => (onHome ? hash : `/${hash}`);
+function Links({ title, links, lang, id }: { title: string; links: NavLink[]; lang: Lang; id: string }) {
+  return (
+    <nav aria-labelledby={`ft-${id}`}>
+      <h2 className="ft-h" id={`ft-${id}`}>{title}</h2>
+      {links.map(l => <a key={l.href} href={l.href}>{pick(l.name, lang)}</a>)}
+    </nav>
+  );
+}
+
+export default function SiteFooter({ lang }: { lang: Lang }) {
+  const career = group("career"), ai = group("ai"), pricing = group("pricing"), about = group("about");
   return (
     <>
       <style href="zenith-footer" precedence="medium">{CSS}</style>
@@ -94,33 +68,30 @@ export default function SiteFooter({ lang, onHome = true }: { lang: Lang; onHome
           <div className="ft-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/logo.png" alt="Zenith Dubai CV" width={110} height={62} />
-            <p className="z-small" style={{ marginTop: 14, maxWidth: "34ch" }}>{t("tagline", lang)}</p>
+            <p className="z-small" style={{ marginTop: 14, maxWidth: "36ch" }}>{t("tagline", lang)}</p>
+            <div className="ft-social" role="group" aria-label={t("follow", lang)}>
+              {SOCIAL_LINKS.map(s => (
+                <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${t("on", lang)} ${s.name} ${t("newTab", lang)}`}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d={SOCIAL_ICONS[s.id]} fill="currentColor" /></svg>
+                </a>
+              ))}
+            </div>
           </div>
-          <nav aria-label={t("explore", lang)}>
-            <h3 className="ft-h">{t("explore", lang)}</h3>
-            <a href={to("#cv-designs")}>{t("designs", lang)}</a>
-            <a href={to("#packages")}>{t("packages", lang)}</a>
-            <a href="/about/#working">{t("process", lang)}</a>
-            <a href={to("#websites")}>{t("websites", lang)}</a>
-            <a href="/agent/">{t("agent", lang)}</a>
-            <a href={to("#faq")}>{t("faq", lang)}</a>
-            <a href="/about/">{t("about", lang)}</a>
-            <a href="/review/">{t("review", lang)}</a>
-          </nav>
-          <nav aria-label={t("legal", lang)}>
-            <h3 className="ft-h">{t("legal", lang)}</h3>
-            <a href="/privacy/">{t("privacy", lang)}</a>
-            <a href="/terms/">{t("terms", lang)}</a>
-            <a href="/refund/">{t("refund", lang)}</a>
-          </nav>
+          <Links id="career" title={pick(career.name, lang)} lang={lang} links={[...career.links!, MORE[0], { href: pricing.href!, name: pricing.name }]} />
+          <Links id="tools" title={t("tools", lang)} lang={lang} links={[...group("websites").links!, ...ai.links!, { href: ai.href!, name: ai.all! }]} />
+          <Links id="company" title={t("company", lang)} lang={lang} links={[{ href: about.href!, name: about.name }, ...COMPANY]} />
           <div>
-            <h3 className="ft-h">{t("contact", lang)}</h3>
-            <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
+            <h2 className="ft-h">{t("help", lang)}</h2>
+            {MORE.slice(1).map(l => <a key={l.href} href={l.href}>{pick(l.name, lang)}</a>)}
             <a href={waLink("Hello Zenith Dubai CV.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a>
           </div>
         </div>
-        <div className="z-wrap z-wrap-wide ft-base">
-          <p className="z-micro" suppressHydrationWarning>© {new Date().getFullYear()} Zenith Dubai CV</p>
+        <div className="z-wrap z-wrap-wide">
+          <nav className="ft-base" aria-label={t("legal", lang)}>
+            <p className="z-micro" suppressHydrationWarning>© {new Date().getFullYear()} Zenith Dubai CV</p>
+            {LEGAL.map(l => <a key={l.href} href={l.href}>{pick(l.name, lang)}</a>)}
+          </nav>
         </div>
       </footer>
 
@@ -132,35 +103,22 @@ export default function SiteFooter({ lang, onHome = true }: { lang: Lang; onHome
 }
 
 const CSS = `
-.ct{background:linear-gradient(180deg,transparent,var(--z-gold-wash))}
-.ct-inner{text-align:center;display:flex;flex-direction:column;align-items:center}
-.ct-inner .z-lede{margin-inline:auto}
-.ct-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
 .ft{border-top:1px solid var(--z-rule);padding:56px 0 28px}
-.ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px}
-@media (max-width:900px){.ft-grid{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.ft-grid{grid-template-columns:1fr}}
+.ft-grid{display:grid;grid-template-columns:1.5fr 1.2fr 1.1fr 1fr 1.15fr;gap:32px}
+@media (max-width:1000px){.ft-grid{grid-template-columns:repeat(3,1fr)}.ft-brand{grid-column:1/-1}}
+@media (max-width:640px){.ft-grid{grid-template-columns:1fr 1fr;gap:28px 20px}}
 .ft-brand img{width:110px;height:auto;border-radius:6px}
 html[data-theme="light"] .ft-brand img{filter:brightness(0) saturate(0)}
-.ft nav,.ft-grid>div{display:flex;flex-direction:column;gap:8px}
+.ft nav,.ft-grid>div{display:flex;flex-direction:column;gap:3px}
 .ft-h{font-size:14px;font-weight:600;color:var(--z-fg);margin-bottom:4px}
-.ft a{font-size:14px;color:var(--z-fg-2);text-decoration:none;width:fit-content}
+.ft a{font-size:14px;line-height:1.5;padding:4px 0;color:var(--z-fg-2);text-decoration:none;width:fit-content}
+.ft-social{display:flex;gap:6px;margin-top:16px}
+.ft .ft-social a{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--z-rule);border-radius:50%}
+.ft .ft-social a:hover{border-color:var(--z-gold)}
 .ft a:hover{color:var(--z-gold-text);text-decoration:underline;text-underline-offset:3px}
-.sg{margin-top:clamp(56px,7vw,88px);display:flex;flex-direction:column;align-items:center;gap:22px}
-.sg-line{font-size:clamp(18px,1.6vw,21px);font-style:italic;font-weight:350;color:var(--z-fg-2);display:flex;align-items:center;gap:16px}
-.sg-line::before,.sg-line::after{content:"";width:clamp(28px,6vw,64px);height:1px;background:linear-gradient(90deg,transparent,var(--z-gold))}
-.sg-line::after{background:linear-gradient(270deg,transparent,var(--z-gold))}
-[dir="rtl"] .sg-line{font-style:normal}
-.sg-arc{list-style:none;margin:0;padding:0 0 26px;display:flex;align-items:flex-start;gap:clamp(10px,2.4vw,22px)}
-.sg-arc li{transform:translateY(calc(14px - var(--lift)))}
-.sg-link{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--z-rule-strong);color:var(--z-fg);text-decoration:none;transition:border-color .25s,background-color .25s,transform .25s cubic-bezier(.22,1,.36,1)}
-.sg-link:hover{border-color:var(--z-gold);background:var(--z-gold-wash);transform:translateY(-3px)}
-.sg-link:focus-visible{outline:2px solid var(--z-focus);outline-offset:3px}
-.sg-name{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);font-size:12px;line-height:1;white-space:nowrap;color:var(--z-gold-text);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
-.sg-link:hover .sg-name,.sg-link:focus-visible .sg-name{opacity:1;transform:translate(-50%,0)}
-@media (max-width:420px){.sg-link{width:44px;height:44px}.sg-arc{gap:8px}}
-@media (prefers-reduced-motion:reduce){.sg-link,.sg-name{transition:none}.sg-link:hover{transform:none}}
-.ft-base{margin-top:40px;padding-top:20px;border-top:1px solid var(--z-rule)}
+.ft .ft-base{display:flex;flex-flow:row wrap;gap:6px 24px;align-items:center;margin-top:40px;padding-top:18px;border-top:1px solid var(--z-rule)}
+.ft-base p{margin-inline-end:auto}
+.ft .ft-base a{font-size:13px}
 .ft-wa{position:fixed;bottom:20px;inset-inline-end:20px;z-index:40;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1f9d55;box-shadow:0 10px 26px -8px rgba(0,0,0,.5)}
 .ft-wa:hover{background:#1a8a4a}
 `;

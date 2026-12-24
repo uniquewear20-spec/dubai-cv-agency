@@ -1,377 +1,343 @@
 "use client";
-// components/site/Packages.tsx — the four packages, the ebook, payment information and
-// (behind a disclosure) individual services. Prices come from lib/checkout/catalog.ts; the
-// server re-prices every order, so nothing the browser sends can change an amount.
+// components/site/Packages.tsx — the four packages, shown by what sets them apart: how many applications the AI agent
+// writes and for how long. Each mark is one application and each line is the time the agent stays open, both drawn to
+// the same scale in every column, so the difference can be seen before it is read. All of it comes from lib/packages.ts
+// and lib/offer/plans.ts.
 
-import React, { useEffect, useState } from "react";
-import { AlertCircle, Check, Loader2, Minus, Sparkles } from "lucide-react";
-import { PACKAGES, packagePrice, type PackageDef } from "@/lib/packages";
-import { COACH_TIERS, aedToUsd, type TierKey } from "@/lib/checkout/catalog";
-import { startCheckout } from "@/lib/checkout/client";
-import { CURRENCIES, convertAed, formatAmount, type Currency, type Rates } from "@/lib/currency";
-import { EBOOK, pick, type L10n, type Lang } from "@/lib/site";
-import ServicesPanel from "./ServicesPanel";
-import { PayLogo } from "./payLogos";
-import { useAgentStatus } from "./useAgentStatus";
+import React, { useId, useState } from "react";
+import Link from "next/link";
+import { Check, Minus } from "lucide-react";
+import { waLink } from "@/lib/site";
+import { TIERS, type TierKey } from "@/lib/checkout/catalog";
+import { L, type L10n } from "@/lib/offer/l10n";
+import { PER_DAY, PLANS, RETURN_SHARE, SERVICE_PLANS, VERSIONS, nApps, nDays } from "@/lib/offer/plans";
+import { servicePrice } from "@/lib/offer/services";
+import { PACKAGES, type PackageDef } from "@/lib/packages";
+import { Price } from "./parts";
+import { useSite } from "./SiteShell";
 
-const T: Record<string, L10n> = {
-  h2: { en: "Four packages. Pick the one that matches your search.", fr: "Quatre formules. Choisissez celle qui correspond à votre recherche.", ar: "أربع باقات. اختر ما يناسب بحثك." },
-  lede: {
-    en: "Each package is written by a career specialist from your real experience. One payment, no subscription.",
-    fr: "Chaque formule est rédigée par un spécialiste à partir de votre parcours réel. Un seul paiement, sans abonnement.",
-    ar: "تُكتب كل باقة على يد مختص مهني من خبرتك الحقيقية. دفعة واحدة، بلا اشتراك.",
-  },
-  showIn: { en: "Show prices in", fr: "Afficher les prix en", ar: "عرض الأسعار بـ" },
-  approx: { en: "approx.", fr: "env.", ar: "تقريباً" },
-  charged: { en: "PayPal charges", fr: "PayPal débite", ar: "يخصم PayPal مبلغ" },
-  recommended: { en: "Our recommendation for most searches", fr: "Notre recommandation pour la plupart des recherches", ar: "توصيتنا لمعظم عمليات البحث" },
-  ebook: { en: "The Global Horizon ebook", fr: "L'ebook The Global Horizon", ar: "كتاب The Global Horizon الإلكتروني" },
-  ebookYes: { en: "The Global Horizon ebook included", fr: "Ebook The Global Horizon inclus", ar: "كتاب The Global Horizon مشمول" },
-  ebookNo: { en: "The Global Horizon ebook not included", fr: "Ebook The Global Horizon non inclus", ar: "كتاب The Global Horizon غير مشمول" },
-  aiYes: { en: "Zenith AI job agent: Pro access and the interview coach", fr: "Agent emploi Zenith AI : accès Pro et coach d'entretien", ar: "وكيل الوظائف Zenith AI: وصول Pro ومدرّب المقابلات" },
-  aiCoach: { en: "Zenith AI job agent: the interview coach", fr: "Agent emploi Zenith AI : coach d'entretien", ar: "وكيل الوظائف Zenith AI: مدرّب المقابلات" },
-  aiNo: { en: "Zenith AI job agent, free tools only", fr: "Agent emploi Zenith AI, outils gratuits seulement", ar: "وكيل الوظائف Zenith AI، الأدوات المجانية فقط" },
-  aiHead: { en: "AI tools included", fr: "Outils IA inclus", ar: "أدوات الذكاء الاصطناعي المشمولة" },
-  aiAgent: { en: "Zenith AI job agent: jobs from around the world, ranked against your CV", fr: "Agent emploi Zenith AI : des offres du monde entier, classées selon votre CV", ar: "وكيل الوظائف Zenith AI: وظائف من حول العالم مرتّبة حسب سيرتك الذاتية" },
-  aiCoachLine: { en: "AI interview coach: practise out loud with an animated interviewer, follow-up questions and a scored report", fr: "Coach d'entretien IA : entraînez-vous à voix haute avec un recruteur animé, des questions de relance et un rapport noté", ar: "مدرّب المقابلات بالذكاء الاصطناعي: تدرّب بصوتك مع محاوِر متحرك وأسئلة متابعة وتقرير بالدرجات" },
-  aiProLine: { en: "AI job agent Pro: we send the applications you approve, and replies come straight to you", fr: "Agent emploi IA Pro : nous envoyons les candidatures que vous validez, et les réponses vous arrivent directement", ar: "وكيل الوظائف Pro: نرسل الطلبات التي توافق عليها، وتصلك الردود مباشرة" },
-  secure: { en: "Secure checkout", fr: "Paiement sécurisé", ar: "دفع آمن" },
-  everything: { en: "Everything else included", fr: "Tout ce qui est inclus en plus", ar: "كل ما تشمله الباقة أيضاً" },
-  pay: { en: "Pay with PayPal", fr: "Payer avec PayPal", ar: "ادفع عبر PayPal" },
-  redirecting: { en: "Opening PayPal…", fr: "Ouverture de PayPal…", ar: "جارٍ فتح PayPal…" },
-  // Non-breaking spaces keep "Apple Pay" and "Google Pay" whole when a narrow card wraps the label.
-  wallet: { en: "Card, Apple\u00a0Pay or Google\u00a0Pay", fr: "Carte, Apple\u00a0Pay ou Google\u00a0Pay", ar: "بطاقة أو Apple\u00a0Pay أو Google\u00a0Pay" },
-  walletVia: {
-    en: "Checkout on Gumroad. Apple Pay and Google Pay show on devices that support them.",
-    fr: "Paiement sur Gumroad. Apple Pay et Google Pay s'affichent sur les appareils compatibles.",
-    ar: "الدفع عبر Gumroad. يظهر Apple Pay وGoogle Pay على الأجهزة التي تدعمهما.",
-  },
-  payError: {
-    en: "PayPal could not be opened. Try again, or message us on WhatsApp and we'll send you a payment link.",
-    fr: "PayPal n'a pas pu s'ouvrir. Réessayez, ou écrivez-nous sur WhatsApp et nous vous enverrons un lien de paiement.",
-    ar: "تعذّر فتح PayPal. حاول مجدداً، أو راسلنا عبر واتساب لنرسل لك رابط دفع.",
-  },
-  ebookTitle: { en: "The Global Horizon", fr: "The Global Horizon", ar: "The Global Horizon" },
-  ebookLine: {
-    en: "Our executive playbook for winning high-value roles across the Middle East, Europe, Canada, the UK, the USA and Singapore.",
-    fr: "Notre guide exécutif pour décrocher des postes à forte valeur au Moyen-Orient, en Europe, au Canada, au Royaume-Uni, aux États-Unis et à Singapour.",
-    ar: "دليلنا التنفيذي للفوز بوظائف رفيعة في الشرق الأوسط وأوروبا وكندا والمملكة المتحدة والولايات المتحدة وسنغافورة.",
-  },
-  ebookWhere: {
-    en: "Included with Career Advantage, Career Automation and Executive Career Suite. A PDF, sent to you by email once your payment is confirmed.",
-    fr: "Inclus dans Avantage Carrière, Carrière Automatisée et Suite Carrière Exécutive. Un PDF, envoyé par e-mail dès la confirmation de votre paiement.",
-    ar: "مشمول في الميزة المهنية وأتمتة المسار المهني والباقة التنفيذية المتكاملة. ملف PDF يُرسل إليك بالبريد الإلكتروني بعد تأكيد الدفع.",
-  },
-  ebookWhereGumroad: {
-    en: "Included with Career Advantage, Career Automation and Executive Career Suite. A PDF: paid on Gumroad, you download it straight after payment; paid with PayPal, we email it to you once your payment is confirmed.",
-    fr: "Inclus dans Avantage Carrière, Carrière Automatisée et Suite Carrière Exécutive. Un PDF : payé sur Gumroad, vous le téléchargez dès le paiement ; payé avec PayPal, nous vous l'envoyons par e-mail une fois le paiement confirmé.",
-    ar: "مشمول في الميزة المهنية وأتمتة المسار المهني والباقة التنفيذية المتكاملة. ملف PDF: عند الدفع عبر Gumroad تنزّله فور الدفع، وعند الدفع عبر PayPal نرسله إليك بالبريد الإلكتروني بعد تأكيد الدفع.",
-  },
-  aiNote: {
-    en: "The Zenith AI job agent is live and free for everyone: job search, ranking against your CV, template drafts and an application tracker. Pro access, included with Career Automation and Executive Career Suite, adds Zenith emailing the applications you approve, with replies going to you.",
-    fr: "L'agent emploi Zenith AI est en service et gratuit pour tous : recherche d'offres, classement selon votre CV, brouillons modèles et suivi des candidatures. L'accès Pro, inclus dans Carrière Automatisée et Suite Carrière Exécutive, ajoute l'envoi par Zenith des candidatures que vous validez, les réponses vous parvenant directement.",
-    ar: "وكيل الوظائف Zenith AI يعمل الآن ومجاني للجميع: البحث عن الوظائف، والترتيب حسب سيرتك الذاتية، ومسودات جاهزة، ومتابعة الطلبات. ويضيف وصول Pro، المشمول في أتمتة المسار المهني والباقة التنفيذية المتكاملة، إرسال Zenith للطلبات التي توافق عليها، مع وصول الردود إليك.",
-  },
-  aiOn: {
-    en: "Pro also includes AI-tailored drafts that only use what your CV says.",
-    fr: "Pro inclut aussi des brouillons adaptés par IA qui n'utilisent que ce que dit votre CV.",
-    ar: "ويشمل Pro أيضاً مسودات مكيّفة بالذكاء الاصطناعي لا تستخدم إلا ما تقوله سيرتك.",
-  },
-  aiOff: {
-    en: "AI-tailored drafts are not switched on yet; until they are, your specialist tailors the applications included in your package.",
-    fr: "Les brouillons adaptés par IA ne sont pas encore activés ; d'ici là, votre spécialiste adapte les candidatures incluses dans votre formule.",
-    ar: "المسودات المكيّفة بالذكاء الاصطناعي غير مفعّلة بعد، وحتى تفعيلها يكيّف مختصك الطلبات المشمولة في باقتك.",
-  },
-  agentLink: { en: "Open the agent", fr: "Ouvrir l'agent", ar: "افتح الوكيل" },
-  payHead: { en: "How payment works", fr: "Comment se passe le paiement", ar: "كيف يتم الدفع" },
-  payPaypal: {
-    en: "Checkout is handled by PayPal. Pay with your PayPal balance, or by debit or credit card where PayPal offers card checkout. Amounts are charged in US dollars at the official AED rate.",
-    fr: "Le paiement est assuré par PayPal : solde PayPal, ou carte de débit ou de crédit lorsque PayPal propose le paiement par carte. Les montants sont débités en dollars US au taux officiel du dirham.",
-    ar: "تتم عملية الدفع عبر PayPal: برصيدك في PayPal أو ببطاقة خصم أو ائتمان حيث يتيح PayPal الدفع بالبطاقة. تُخصم المبالغ بالدولار الأمريكي وفق السعر الرسمي للدرهم.",
-  },
-  payDeclined: {
-    en: "If a card, Apple Pay or Google Pay payment is declined, no money is taken and no order is created. Gumroad shows the message on its checkout (when the bank gives one) and emails a receipt only for completed payments, so Zenith isn't told about a declined attempt. Whether you get an SMS is up to your bank. Message us on WhatsApp if a payment keeps failing.",
-    fr: "Si un paiement par carte, Apple Pay ou Google Pay est refusé, rien n'est débité et aucune commande n'est créée. Gumroad affiche le message sur sa page de paiement (quand la banque en donne un) et n'envoie un reçu que pour les paiements aboutis : Zenith n'est donc pas informé d'une tentative refusée. L'envoi d'un SMS dépend de votre banque. Écrivez-nous sur WhatsApp si un paiement échoue à plusieurs reprises.",
-    ar: "إذا رُفض الدفع بالبطاقة أو Apple Pay أو Google Pay فلا يُخصم أي مبلغ ولا يُنشأ أي طلب. يعرض Gumroad الرسالة في صفحة الدفع لديه (حين يقدّمها البنك) ولا يرسل إيصالاً إلا للدفعات المكتملة، لذلك لا تُبلَّغ Zenith بالمحاولة المرفوضة. أما إرسال رسالة نصية فيعود إلى بنكك. راسلنا عبر واتساب إذا تكرر فشل الدفع.",
-  },
-  payGumroad: {
-    en: "Prefer a card, Apple Pay or Google Pay? Use the Gumroad checkout under each package, at the same US dollar price. Gumroad takes major cards, and shows Apple Pay or Google Pay on devices and browsers that support them. Gumroad may add sales tax or VAT where it applies.",
-    fr: "Vous préférez une carte, Apple Pay ou Google Pay ? Utilisez le paiement Gumroad sous chaque formule, au même prix en dollars US. Gumroad accepte les principales cartes et affiche Apple Pay ou Google Pay sur les appareils et navigateurs compatibles. Gumroad peut ajouter la TVA lorsqu'elle s'applique.",
-    ar: "تفضّل البطاقة أو Apple Pay أو Google Pay؟ استخدم الدفع عبر Gumroad أسفل كل باقة بالسعر نفسه بالدولار الأمريكي. يقبل Gumroad البطاقات الرئيسية ويعرض Apple Pay أو Google Pay على الأجهزة والمتصفحات التي تدعمهما. وقد يضيف Gumroad ضريبة المبيعات أو القيمة المضافة حيث تنطبق.",
-  },
-  refund: { en: "Full refund within 7 days of purchase.", fr: "Remboursement intégral dans les 7 jours suivant l'achat.", ar: "استرداد كامل خلال 7 أيام من الشراء." },
-  refundLink: { en: "Refund policy", fr: "Politique de remboursement", ar: "سياسة الاسترداد" },
-  guarantee: {
-    en: "We write to give you the strongest possible case, but no one can guarantee interviews, offers or salary outcomes: employers make those decisions.",
-    fr: "Nous écrivons pour défendre au mieux votre candidature, mais personne ne peut garantir d'entretiens, d'offres ou de salaire : ce sont les employeurs qui décident.",
-    ar: "نكتب لنقدّم أقوى صورة ممكنة لك، لكن لا أحد يستطيع ضمان المقابلات أو العروض أو الرواتب، فهذه قرارات أصحاب العمل.",
-  },
-};
-const t = (k: string, l: Lang) => pick(T[k], l);
-
-/** One line per package on what it changes for the candidate. */
-const PROMISE: Record<TierKey, L10n> = {
-  foundation: { en: "Your next opportunity starts with how you present yourself.", fr: "Votre prochaine opportunité commence par la façon dont vous vous présentez.", ar: "تبدأ فرصتك القادمة بالطريقة التي تقدّم بها نفسك." },
-  growth: { en: "Stop sending applications with a profile that undersells you.", fr: "Arrêtez de postuler avec un profil qui ne vous rend pas justice.", ar: "توقّف عن التقديم بملف لا يُظهر قيمتك الحقيقية." },
-  executive: { en: "Less time managing your job search, more time on the right opportunities.", fr: "Moins de temps à gérer vos recherches, plus de temps pour les bonnes opportunités.", ar: "وقت أقل في إدارة بحثك عن عمل، ووقت أكثر للفرص المناسبة." },
-  apex: { en: "Your career deserves more than another application. It deserves a strategy.", fr: "Votre carrière mérite plus qu'une candidature de plus : une stratégie.", ar: "مسيرتك تستحق أكثر من طلب توظيف آخر، إنها تستحق استراتيجية." },
+export const B = {
+  rec: L("Recommended for a full job search", "Recommandée pour une recherche complète", "نوصي بها لبحث كامل عن عمل"),
+  buy: L("Choose {name}", "Choisir {name}", "اختر {name}"),
+  choose: L("Choose", "Choisir", "اختر"),
+  over: L("{a} over {d}", "{a} sur {d}", "{a} خلال {d}"),
+  made: L("Written and designed for you", "Rédigé et conçu pour vous", "نكتبه ونصمّمه لك"),
+  prepare: L("Before the interview", "Avant l'entretien", "قبل المقابلة"),
+  none: L("Not included", "Non inclus", "غير مشمول"),
+  all: L("Everything in this package", "Tout le contenu de la formule", "كل ما في هذه الباقة"),
+  keyA: L("One mark is one AI application: a complete CV and a cover letter, written for one job you choose.", "Une marque, c'est une candidature IA : un CV complet et une lettre, écrits pour une offre que vous choisissez.", "العلامة الواحدة طلب واحد بالذكاء الاصطناعي: سيرة كاملة وخطاب تغطية لوظيفة تختارها."),
+  keyB: L("The line is how long the agent stays open, up to {d}.", "Le trait montre combien de temps l'agent reste ouvert, jusqu'à {d}.", "الخط يبيّن مدة بقاء الوكيل مفتوحاً، حتى {d}."),
 };
 
-function PriceLine({ aed, currency, rates, lang }: { aed: number; currency: Currency; rates: Rates; lang: Lang }) {
-  if (currency === "AED") {
-    return <><span className="pk-cur">AED</span><span className="pk-amt">{formatAmount(aed)}</span></>;
-  }
-  if (currency === "USD") {
-    return <><span className="pk-cur">US$</span><span className="pk-amt">{aedToUsd(aed)}</span></>;
-  }
-  const sym = CURRENCIES.find(c => c.code === currency)?.symbol ?? currency;
+const PER_ROW = 20, W = 7.5, H = 10, GX = 4, GY = 4;
+const LONGEST = Math.max(...PACKAGES.map(p => PLANS[p.key].days));
+
+/** The allowance as marks standing on the time they last, at one scale for every package. */
+export function Stack({ tier, tall }: { tier: TierKey; tall?: boolean }) {
+  const { applications: n, days } = PLANS[tier];
+  const rows = Math.ceil(n / PER_ROW), width = PER_ROW * (W + GX) - GX, height = rows * (H + GY) - GY;
+  let path = "";
+  for (let i = 0; i < n; i++) path += `M${(i % PER_ROW) * (W + GX)} ${height - H - Math.floor(i / PER_ROW) * (H + GY)}h${W}v${H}h-${W}z`;
   return (
-    <>
-      <span className="pk-cur">{t("approx", lang)} {sym}</span>
-      <span className="pk-amt">{formatAmount(convertAed(aed, currency, rates))}</span>
-    </>
+    <div className="pk-stack" data-tall={tall || undefined} aria-hidden="true">
+      <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}><path d={path} /></svg>
+      <span className="pk-time"><i style={{ width: `${(days / LONGEST) * 100}%` }} /></span>
+    </div>
   );
 }
 
-function PackageCard({
-  pkg, lang, currency, rates, busy, locked, error, onPay,
-}: {
-  pkg: PackageDef; lang: Lang; currency: Currency; rates: Rates; busy: boolean; locked: boolean; error: boolean; onPay: () => void;
-}) {
-  const aed = packagePrice(pkg.key);
-  const headingId = `pk-${pkg.key}`;
+function Column({ p }: { p: PackageDef }) {
+  const { t, buy } = useSite();
+  const id = useId(), plan = PLANS[p.key];
   return (
-    <article className="pk" data-recommended={pkg.recommended || undefined} aria-labelledby={headingId}>
-      <div className="pk-slot">{pkg.recommended && <p className="pk-rec">{t("recommended", lang)}</p>}</div>
-      <h3 id={headingId} className="pk-name z-serif">{pick(pkg.name, lang)}</h3>
-      <p className="pk-promise z-serif">{pick(PROMISE[pkg.key], lang)}</p>
-      <p className="pk-line">{pick(pkg.line, lang)}</p>
-      <p className="pk-price" dir="ltr"><PriceLine aed={aed} currency={currency} rates={rates} lang={lang} /></p>
-      <p className="pk-charge">{t("charged", lang)} <span dir="ltr">US${aedToUsd(aed)}</span></p>
-
-      <div className="pk-ai">
-        <p className="pk-ai-h"><Sparkles size={15} aria-hidden="true" />{t("aiHead", lang)}</p>
-        <ul>
-          {(pkg.ai === "pro" ? ["aiCoachLine", "aiProLine"] : COACH_TIERS.includes(pkg.key) ? ["aiCoachLine", "aiAgent"] : ["aiAgent"]).map(k => (
-            <li key={k}><Check size={16} strokeWidth={2} aria-hidden="true" />{t(k, lang)}</li>
-          ))}
-        </ul>
-      </div>
-
-      <ul className="pk-list">
-        {pkg.highlights.map(h => (
-          <li key={h.en}><Check size={16} strokeWidth={2} aria-hidden="true" />{pick(h, lang)}</li>
-        ))}
-      </ul>
-
-      <ul className="pk-inc">
-        <li data-yes={pkg.ebook || undefined}>
-          {pkg.ebook ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
-          <span>{pkg.ebook ? t("ebookYes", lang) : t("ebookNo", lang)}</span>
-        </li>
-      </ul>
-
-      <details className="pk-more z-details">
-        <summary>{t("everything", lang)}</summary>
-        <ul>{pkg.alsoIncluded.map(a => <li key={a.en}>{pick(a, lang)}</li>)}</ul>
-      </details>
-
-      <div className="pk-ctas">
-        <button type="button" className="z-btn z-btn-primary z-btn-block" onClick={onPay} disabled={locked} aria-busy={busy}>
-          {busy ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" />{t("redirecting", lang)}</> : t("pay", lang)}
-        </button>
-        {pkg.gumroadUrl && (
-          <>
-            <a className="z-btn z-btn-quiet z-btn-block" href={pkg.gumroadUrl} rel="noopener" aria-describedby={`${headingId}-via`}>{t("wallet", lang)}</a>
-            <p id={`${headingId}-via`} className="pk-via">{t("walletVia", lang)}</p>
-          </>
-        )}
-        {error && (
-          <p role="alert" className="pk-err"><AlertCircle size={15} aria-hidden="true" />{t("payError", lang)}</p>
-        )}
-      </div>
+    <article className={`pk${p.recommended ? " zs-paper pk-rec" : ""}`} aria-labelledby={id} id={`package-${p.slug}`}>
+      <p className="pk-flag">{p.recommended ? t(B.rec) : ""}</p>
+      <h3 id={id} className="pk-name z-serif"><Link href={`/pricing/${p.slug}/`}>{t(p.name)}</Link></h3>
+      <p className="pk-out">{t(p.outcome)}</p>
+      <p className="pk-price"><Price aed={TIERS[p.key].price} /></p>
+      <button type="button" className={`z-btn z-btn-block ${p.recommended ? "z-btn-primary" : "z-btn-quiet"}`} aria-label={t(B.buy, { name: t(p.name) })} onClick={() => buy({ tier: p.key })}>{t(B.choose)}</button>
+      <Stack tier={p.key} />
+      <p className="pk-n"><b className="z-serif">{plan.applications}</b><span>{t(B.over, { a: t(nApps(plan.applications)).replace(/^\d+ /, ""), d: t(nDays(plan.days)) })}</span></p>
+      <div className="pk-cell"><h4>{t(B.made)}</h4><ul>{p.made.map(m => <li key={m.en}>{t(m)}</li>)}</ul></div>
+      <div className="pk-cell" data-none={!p.prepare || undefined}><h4>{t(B.prepare)}</h4><p>{p.prepare ? t(p.prepare) : t(B.none)}</p></div>
+      <p className="pk-more"><Link className="z-link" href={`/pricing/${p.slug}/`} aria-label={`${t(B.all)}: ${t(p.name)}`}>{t(B.all)}</Link></p>
     </article>
   );
 }
 
-export default function Packages({
-  lang, currency, rates, onCurrency,
-}: {
-  lang: Lang; currency: Currency; rates: Rates; onCurrency: (c: Currency) => void;
-}) {
-  const [busy, setBusy] = useState<TierKey | null>(null);
-  const [error, setError] = useState<TierKey | null>(null);
-  const agent = useAgentStatus();
-  const anyGumroad = PACKAGES.some(p => p.gumroadUrl);
-  const ebookOnGumroad = PACKAGES.filter(p => p.ebook).every(p => p.gumroadUrl);
-
-  // Coming back from PayPal with the Back button restores this page from the cache.
-  useEffect(() => {
-    const reset = (e: PageTransitionEvent) => { if (e.persisted) setBusy(null); };
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
-  }, []);
-
-  async function pay(key: TierKey) {
-    if (busy) return;
-    setBusy(key);
-    setError(null);
-    try {
-      await startCheckout({ tier: key }, lang);
-    } catch {
-      setError(key);
-      setBusy(null);
-    }
-  }
-
+/** The four packages side by side. `brief`: on a phone, only what each is for, holds and costs, with a link to the rest. */
+export function PackageBoard({ brief }: { brief?: boolean }) {
   return (
-    <section id="packages" className="z-section" aria-labelledby="pk-title">
+    <div className="pk-wrap" data-brief={brief || undefined}>
       <style href="zenith-packages" precedence="medium">{CSS}</style>
-      <div className="z-wrap z-wrap-wide">
-        <div className="pk-head">
-          <div>
-            <h2 id="pk-title" className="z-h2">{t("h2", lang)}</h2>
-            <p className="z-lede" style={{ marginTop: 16 }}>{t("lede", lang)}</p>
-          </div>
-          <label className="pk-currency">
-            <span className="z-small">{t("showIn", lang)}</span>
-            <select value={currency} onChange={e => onCurrency(e.target.value as Currency)}>
-              {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
-            </select>
-          </label>
-        </div>
-
-        <div className="pk-grid">
-          {PACKAGES.map(p => (
-            <PackageCard
-              key={p.key}
-              pkg={p}
-              lang={lang}
-              currency={currency}
-              rates={rates}
-              busy={busy === p.key}
-              locked={busy !== null}
-              error={error === p.key}
-              onPay={() => pay(p.key)}
-            />
-          ))}
-        </div>
-
-        <div className="pk-ebook">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={EBOOK.cover} width={EBOOK.coverWidth} height={EBOOK.coverHeight} alt={`${EBOOK.title}: ${EBOOK.subtitle} (cover)`} loading="lazy" decoding="async" />
-          <div>
-            <p className="z-label">{t("ebook", lang)}</p>
-            <h3 className="z-h3" style={{ marginTop: 6 }}>{t("ebookTitle", lang)}: <span className="pk-ebook-sub">{EBOOK.subtitle}</span></h3>
-            <p className="z-body" style={{ marginTop: 10 }}>{t("ebookLine", lang)}</p>
-            <p className="z-small" style={{ marginTop: 10 }}>{t(ebookOnGumroad ? "ebookWhereGumroad" : "ebookWhere", lang)}</p>
-          </div>
-        </div>
-
-        <div className="pk-secure">
-          <span>{t("secure", lang)}</span>
-          <span className="pk-badge" title="Apple Pay"><PayLogo id="apple-pay" /><span className="z-sr">Apple Pay</span></span>
-          <span className="pk-badge" title="Google Pay"><PayLogo id="google-pay" /><span className="z-sr">Google Pay</span></span>
-          <span className="pk-badge" title="PayPal"><PayLogo id="paypal" height={17} /><b className="pk-pp" aria-hidden="true"><i>Pay</i>Pal</b><span className="z-sr">PayPal</span></span>
-        </div>
-
-        <div className="pk-info">
-          <div>
-            <h3 className="pk-info-h">{t("payHead", lang)}</h3>
-            <p className="z-small">{t("payPaypal", lang)}</p>
-            {anyGumroad && <p className="z-small" style={{ marginTop: 10 }}>{t("payGumroad", lang)}</p>}
-            {anyGumroad && <p className="z-small" style={{ marginTop: 10 }}>{t("payDeclined", lang)}</p>}
-            <p className="z-small" style={{ marginTop: 10 }}>
-              {t("refund", lang)} <a className="z-link" href="/refund/">{t("refundLink", lang)}</a>
-            </p>
-          </div>
-          <div>
-            <h3 className="pk-info-h">{pick({ en: "Zenith AI job agent", fr: "Agent emploi Zenith AI", ar: "وكيل الوظائف Zenith AI" }, lang)}</h3>
-            <p className="z-small">{t("aiNote", lang)} {agent?.ai ? t("aiOn", lang) : t("aiOff", lang)} <a className="z-link" href="/agent/">{t("agentLink", lang)}</a></p>
-            <p className="z-small" style={{ marginTop: 10 }}>{t("guarantee", lang)}</p>
-          </div>
-        </div>
-
-        <ServicesPanel lang={lang} currency={currency} rates={rates} />
-      </div>
-    </section>
+      <div className="pk-grid">{PACKAGES.map(p => <Column key={p.key} p={p} />)}</div>
+    </div>
   );
 }
 
+/** How to read the board: one mark, enlarged, and the line it stands on. */
+export function BoardKey() {
+  const { t } = useSite();
+  return (
+    <aside className="pk-key">
+      <style href="zenith-packages" precedence="medium">{CSS}</style>
+      <p><span className="pk-key-a" aria-hidden="true" />{t(B.keyA)}</p>
+      <p><span className="pk-key-b" aria-hidden="true"><i /></span>{t(B.keyB, { d: t(nDays(LONGEST)) })}</p>
+    </aside>
+  );
+}
+
+// ── One application, from the listing to the answer ──────────────────────────
+
+const WHO = {
+  auto: L("Automatic", "Automatique", "تلقائي"),
+  you: L("Your decision", "Votre décision", "قرارك"),
+  one: L("Uses 1 application", "Utilise 1 candidature", "يستخدم طلباً واحداً"),
+  both: L("Sent once you approve", "Envoi après votre accord", "يُرسل بعد موافقتك"),
+};
+const STAGES: { id: string; who: keyof typeof WHO; name: L10n; text: L10n }[] = [
+  { id: "find", who: "auto", name: L("It finds the jobs", "Il trouve les offres", "يجد الوظائف"), text: L("The agent searches public job sources for your titles and countries, and leaves out closed and repeated listings.", "L'agent interroge des sources d'offres publiques pour vos postes et vos pays, et écarte les annonces fermées ou en double.", "يبحث الوكيل في مصادر الوظائف العامة عن مسمياتك ودولك، ويستبعد الإعلانات المغلقة والمكررة.") },
+  { id: "match", who: "auto", name: L("It ranks them against your CV", "Il les classe selon votre CV", "يرتّبها حسب سيرتك"), text: L("Every listing gets a score out of 100, with the reasons. The AI then reads your twelve best and says which to apply to first.", "Chaque annonce reçoit une note sur 100, avec les raisons. L'IA lit ensuite vos douze meilleures et dit où postuler d'abord.", "يحصل كل إعلان على درجة من 100 مع الأسباب. ثم يقرأ الذكاء الاصطناعي أفضل اثني عشر ويقول أين تقدّم أولاً.") },
+  { id: "write", who: "one", name: L("It writes your application", "Il écrit votre candidature", "يكتب طلبك"), text: L("A complete CV and a cover letter for that job, from your own experience. Every line is traced back to your CV, and what it doesn't support is left out.", "Un CV complet et une lettre pour ce poste, à partir de votre parcours. Chaque ligne est reliée à votre CV, et ce qu'il ne confirme pas est écarté.", "سيرة كاملة وخطاب تغطية لتلك الوظيفة من خبرتك أنت. يعود كل سطر إلى سيرتك، ويُحذف ما لا تدعمه.") },
+  { id: "approve", who: "you", name: L("You approve it", "Vous la validez", "توافق عليه"), text: L("Read it, change a line, ask for another version. Nothing leaves your account before you say yes.", "Lisez, modifiez une ligne, demandez une autre version. Rien ne part avant votre accord.", "اقرأ وعدّل سطراً أو اطلب نسخة أخرى. لا يغادر شيء حسابك قبل موافقتك.") },
+  { id: "send", who: "both", name: L("It goes out", "Elle part", "يُرسل"), text: L("When the listing gives an email address, we send it with your CV and replies come to you. On an employer's own site you send it, with your files and answers ready to paste.", "Quand l'annonce donne une adresse, nous l'envoyons avec votre CV et les réponses vous parviennent. Sur le site d'un employeur, vous l'envoyez, fichiers et réponses prêts à coller.", "حين يذكر الإعلان بريداً نرسله مع سيرتك وتصلك الردود. وفي موقع صاحب العمل ترسله أنت، وملفاتك وإجاباتك جاهزة للنسخ.") },
+  { id: "track", who: "auto", name: L("It keeps track", "Il suit la réponse", "يتابع الرد"), text: L("Prepared, approved, submitted, interview, offer: each application keeps its stage and its follow-up date.", "Préparée, validée, envoyée, entretien, offre : chaque candidature garde son étape et sa date de relance.", "مُجهَّز، تمت الموافقة، مُقدَّم، مقابلة، عرض: لكل طلب مرحلته وتاريخ متابعته.") },
+];
+const X = {
+  example: L("Example. Sara Haddad is a fictional customer.", "Exemple. Sara Haddad est une cliente fictive.", "مثال. سارة حداد عميلة خيالية."),
+  name: L("Sara Haddad", "Sara Haddad", "سارة حداد"),
+  job: L("Restaurant manager", "Directrice de restaurant", "مديرة مطعم"),
+  jobs: [
+    { t: L("Restaurant manager, fine dining", "Directrice de restaurant gastronomique", "مديرة مطعم راقٍ"), p: L("Dubai Marina", "Dubai Marina", "مرسى دبي"), n: 94, v: L("Apply first", "À postuler d'abord", "قدّم أولاً") },
+    { t: L("Restaurant operations manager", "Responsable des opérations", "مديرة عمليات مطاعم"), p: L("Riyadh", "Riyad", "الرياض"), n: 81, v: L("Possible: asks for Excel", "Possible : demande Excel", "ممكنة: تطلب Excel") },
+    { t: L("Assistant restaurant manager", "Directrice adjointe", "مساعدة مدير مطعم"), p: L("Doha", "Doha", "الدوحة"), n: 68, v: L("Possible: a step down", "Possible : poste inférieur", "ممكنة: منصب أدنى") },
+  ],
+  found: L("Open listings for your two titles", "Annonces ouvertes pour vos deux postes", "إعلانات قائمة لمسمّييك الوظيفيين"),
+  dropped: L("Closed and repeated listings left out", "Annonces fermées ou en double écartées", "استُبعدت الإعلانات المغلقة والمكررة"),
+  exp: L("Experience", "Expérience", "الخبرة"),
+  b1: L("Raised revenue by 18% through menu engineering and upselling training", "Chiffre d'affaires en hausse de 18 % grâce au menu engineering et à la formation à la vente", "رفعت الإيرادات 18% عبر هندسة القائمة والتدريب على البيع"),
+  b2: L("Cut food cost from 31% to 27% with weekly stock counts", "Coût matière ramené de 31 % à 27 % avec un inventaire hebdomadaire", "خفضت كلفة الطعام من 31% إلى 27% بجرد أسبوعي"),
+  from: L("From her CV", "Dans son CV", "من سيرتها"),
+  dear: L("Dear hiring team,", "Madame, Monsieur,", "السادة فريق التوظيف،"),
+  let: L("Your listing asks for someone who can grow revenue without losing the room. In my current restaurant I did both.", "Votre annonce demande quelqu'un qui développe le chiffre d'affaires sans perdre la salle. Dans mon restaurant actuel, j'ai fait les deux.", "يطلب إعلانكم من ينمّي الإيرادات دون أن يفقد أجواء الصالة، وقد فعلت الأمرين في مطعمي الحالي."),
+  ok: L("I approve this application", "Je valide cette candidature", "أوافق على هذا الطلب"),
+  mail: L("By email", "Par e-mail", "بالبريد"), mail2: L("Sent with your CV. Replies go to you.", "Envoyée avec votre CV. Les réponses vous parviennent.", "أُرسل مع سيرتك وتصلك الردود."),
+  site: L("On the employer's site", "Sur le site de l'employeur", "في موقع صاحب العمل"), site2: L("CV and letter downloaded, answers copied, submitted by you.", "CV et lettre téléchargés, réponses copiées, envoyée par vous.", "نُزّلت السيرة والخطاب ونُسخت الإجابات، وقدّمتِه بنفسك."),
+  stages: [L("Approved", "Validée", "تمت الموافقة"), L("Submitted", "Envoyée", "مُقدَّم"), L("Interview", "Entretien", "مقابلة"), L("Offer", "Offre", "عرض")],
+  next: L("Follow up on Tuesday", "Relancer mardi", "تابعي يوم الثلاثاء"),
+};
+
+function Scene({ id }: { id: string }) {
+  const { t } = useSite();
+  if (id === "find") return (
+    <div className="oa-list"><p className="oa-h">{t(X.found)}</p>{X.jobs.map(j => <p key={j.n} className="oa-job"><b>{t(j.t)}</b><span>{t(j.p)}</span></p>)}<p className="oa-foot">{t(X.dropped)}</p></div>);
+  if (id === "match") return (
+    <div className="oa-list">{X.jobs.map(j => <p key={j.n} className="oa-job oa-ranked"><b>{t(j.t)}</b><span>{t(j.v)}</span><i className="z-serif">{j.n}</i></p>)}</div>);
+  if (id === "track") return (
+    <div className="oa-track"><p className="oa-h">{t(X.jobs[0].t)}</p><ol>{X.stages.map((s, i) => <li key={s.en} data-on={i < 3 || undefined}>{t(s)}</li>)}</ol><p className="oa-foot">{t(X.next)}</p></div>);
+  if (id === "send") return (
+    <div className="oa-ways"><p><b>{t(X.mail)}</b><span>{t(X.mail2)}</span></p><p><b>{t(X.site)}</b><span>{t(X.site2)}</span></p></div>);
+  return (
+    <div className="oa-docs">
+      <div className="oa-sheet"><p className="oa-who">{t(X.name)}</p><p className="oa-role">{t(X.job)}</p><h5>{t(X.exp)}</h5><ul><li>{t(X.b1)}{id === "write" && <small>{t(X.from)}</small>}</li><li>{t(X.b2)}{id === "write" && <small>{t(X.from)}</small>}</li></ul></div>
+      <div className="oa-sheet oa-letter"><p>{t(X.dear)}</p><p>{t(X.let)}</p><p>{t(X.name)}</p></div>
+      {id === "approve" && <p className="oa-ok"><Check size={17} aria-hidden="true" />{t(X.ok)}</p>}
+    </div>);
+}
+
+export function OneApplication() {
+  const { t } = useSite();
+  const [at, setAt] = useState(2);
+  const uid = useId();
+  return (
+    <div className="oa">
+      <style href="zenith-packages" precedence="medium">{CSS}</style>
+      <ol className="oa-steps" role="tablist" aria-orientation="vertical">
+        {STAGES.map((s, i) => (
+          <li key={s.id} role="presentation">
+            <button type="button" role="tab" id={`${uid}-${s.id}`} aria-selected={i === at} aria-controls={`${uid}-panel`} tabIndex={i === at ? 0 : -1} onClick={() => setAt(i)}
+              onKeyDown={e => { const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); const n = (i + d + STAGES.length) % STAGES.length; setAt(n); document.getElementById(`${uid}-${STAGES[n].id}`)?.focus(); } }}>
+              <span className="oa-name z-serif">{t(s.name)}</span><span className="oa-tag" data-who={s.who}>{t(WHO[s.who])}</span>
+              <span className="oa-text">{t(s.text)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className="oa-stage" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-${STAGES[at].id}`}>
+        <Scene id={STAGES[at].id} />
+        <p className="z-micro oa-note">{t(X.example)}</p>
+      </div>
+    </div>
+  );
+}
+
+// ── How the allowance works ──────────────────────────────────────────────────
+
+const PRO = SERVICE_PLANS["pro-30"];
+/** One in how many can come back, in words. */
+const share = ({ 5: { en: "five", fr: "cinq", ar: "خمسة" }, 4: { en: "four", fr: "quatre", ar: "أربعة" } } as Record<number, L10n>)[Math.round(1 / RETURN_SHARE)];
+const RULES: [L10n, L10n][] = [
+  [L("One application covers one job", "Une candidature couvre une offre", "الطلب الواحد لوظيفة واحدة"), L(`A complete CV and a cover letter, in up to ${VERSIONS} versions.`, `Un CV complet et une lettre, en ${VERSIONS} versions au plus.`, `سيرة كاملة وخطاب تغطية، بما يصل إلى ${VERSIONS} نسخ.`)],
+  [L("Your days start when you do", "Vos jours commencent avec vous", "تبدأ أيامك حين تبدأ"), L("They count from the day you first open the agent, not from the payment.", "Ils comptent à partir du jour où vous ouvrez l'agent, pas du paiement.", "تُحسب من يوم فتحك للوكيل أول مرة، لا من يوم الدفع.")],
+  [L(`Up to ${PER_DAY} a day`, `Jusqu'à ${PER_DAY} par jour`, `حتى ${PER_DAY} يومياً`), L("So that you read each one before it goes. The same limit applies to the emails we send for you.", "Pour que vous lisiez chacune avant l'envoi. La même limite vaut pour les e-mails que nous envoyons.", "لتقرأ كل طلب قبل إرساله. وينطبق الحد نفسه على الرسائل التي نرسلها عنك.")],
+  [L("You don't pay for what fails", "Vous ne payez pas ce qui échoue", "لا تدفع مقابل ما يتعذّر"), L(`If the writing fails, nothing is used. If a job closes before you apply, the application comes back, for up to one in ${share.en} of your package.`, `Si la rédaction échoue, rien n'est décompté. Si une offre ferme avant que vous ne postuliez, la candidature vous revient, jusqu'à une sur ${share.fr} de votre formule.`, `إن تعذّرت الكتابة فلا يُحتسب شيء. وإن أُغلقت الوظيفة قبل أن تقدّم يعود الطلب إليك، حتى طلب من كل ${share.ar} في باقتك.`)],
+  [L("When you have used them all", "Quand vous les avez toutes utilisées", "حين تستخدمها كلها"), L(`Everything you prepared stays yours. Add ${nApps(PRO.applications).en} and ${nDays(PRO.days).en} for {price}, or move to a larger package.`, `Tout ce que vous avez préparé reste à vous. Ajoutez ${nApps(PRO.applications).fr} et ${nDays(PRO.days).fr} pour {price}, ou passez à une formule supérieure.`, `يبقى لك كل ما جهّزته. أضف ${nApps(PRO.applications).ar} و${nDays(PRO.days).ar} مقابل {price}، أو انتقل إلى باقة أكبر.`)],
+  [L("When your days are over", "Quand vos jours sont écoulés", "حين تنتهي أيامك"), L("Writing, sending and the coach close. Your CV, applications and notes stay with you, and search, ranking and tracking stay free.", "La rédaction, l'envoi et le coach se ferment. Votre CV, vos candidatures et vos notes restent à vous ; la recherche, le classement et le suivi restent gratuits.", "تُغلق الكتابة والإرسال والمدرّب. وتبقى سيرتك وطلباتك وملاحظاتك معك، ويبقى البحث والترتيب والمتابعة مجاناً.")],
+];
+
+export function Allowance() {
+  const { t, price } = useSite();
+  return (
+    <dl className="al">
+      <style href="zenith-packages" precedence="medium">{CSS}</style>
+      {RULES.map(([a, b]) => <div key={a.en}><dt>{t(a)}</dt><dd>{t(b, { price: price(servicePrice("pro-30")) })}</dd></div>)}
+    </dl>
+  );
+}
+
+// ── Going further later ──────────────────────────────────────────────────────
+
+const U = {
+  renewH: L("Keep the agent open", "Garder l'agent ouvert", "أبقِ الوكيل مفتوحاً"),
+  renew: L("{a}, the interview coach and {d} more, on their own or after any package.", "{a}, le coach d'entretien et {d} de plus, seuls ou après n'importe quelle formule.", "{a} ومدرّب المقابلات و{d} إضافية، وحدها أو بعد أي باقة."),
+  add: L("Add it", "L'ajouter", "أضفه"),
+  upH: L("Move to a larger package", "Passer à une formule supérieure", "انتقل إلى باقة أكبر"),
+  up: L("Write to us with your order number and the package you want. We reply with what the change costs before anything is charged.", "Écrivez-nous avec votre numéro de commande et la formule voulue. Nous vous indiquons le coût du changement avant tout paiement.", "راسلنا برقم طلبك والباقة التي تريدها، ونخبرك بتكلفة التغيير قبل أي دفع."),
+  ask: L("Ask for an upgrade", "Demander un changement", "اطلب ترقية"),
+  msg: L("Hello Zenith Dubai CV. I would like to move to a larger package. My order number is: ", "Bonjour Zenith Dubai CV. Je souhaite passer à une formule supérieure. Mon numéro de commande : ", "مرحباً Zenith Dubai CV. أود الانتقال إلى باقة أكبر. رقم طلبي: "),
+};
+
+export function MoreLater() {
+  const { t, buy } = useSite();
+  return (
+    <div className="ml">
+      <style href="zenith-packages" precedence="medium">{CSS}</style>
+      <article><h3 className="z-h3">{t(U.renewH)}</h3><p className="z-body">{t(U.renew, { a: t(nApps(PRO.applications)), d: t(nDays(PRO.days)) })}</p>
+        <p className="ml-act"><Price aed={servicePrice("pro-30")} /><button type="button" className="z-btn z-btn-quiet z-btn-small" onClick={() => buy({ items: ["pro-30"] })}>{t(U.add)}</button></p></article>
+      <article><h3 className="z-h3">{t(U.upH)}</h3><p className="z-body">{t(U.up)}</p>
+        <p className="ml-act"><a className="z-btn z-btn-quiet z-btn-small" href={waLink(t(U.msg))} target="_blank" rel="noopener noreferrer">{t(U.ask)}</a></p></article>
+    </div>
+  );
+}
+
+/** A yes or no with its word for screen readers. */
+export function Mark({ on, label }: { on: boolean; label: string }) {
+  return on ? <><Check size={17} strokeWidth={2} aria-hidden="true" /><span className="z-sr">{label}</span></> : <><Minus size={17} aria-hidden="true" /><span className="z-sr">{label}</span></>;
+}
+
 const CSS = `
-.pk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;margin-bottom:40px}
-.pk-head .z-lede{max-width:56ch}
-.pk-currency{display:flex;align-items:center;gap:10px}
-.pk-currency select{min-height:42px;padding:0 34px 0 14px;border-radius:999px;border:1px solid var(--z-rule-strong);background:var(--z-surface);color:var(--z-fg);font:inherit;font-size:14px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23C8A96E' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
-[dir="rtl"] .pk-currency select{padding:0 14px 0 34px;background-position:left 12px center}
-.pk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:0;border:1px solid var(--z-rule);border-radius:20px;overflow:hidden;background:var(--z-surface)}
-.pk{position:relative;display:grid;grid-row:span 11;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-content:start;padding:28px 26px 28px;min-width:0}
+.pk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(10,auto);column-gap:0;border-top:1px solid var(--z-rule-strong);border-bottom:1px solid var(--z-rule-strong)}
+.pk{display:grid;grid-row:span 10;grid-template-rows:subgrid;padding:0 clamp(14px,1.6vw,26px) 26px;min-width:0;color:var(--z-fg)}
 .pk+.pk{border-inline-start:1px solid var(--z-rule)}
-.pk[data-recommended]{background:linear-gradient(180deg,var(--z-gold-wash),transparent 60%)}
-/* The banner has its own subgrid row, so a banner that wraps (French, narrow cards) moves every
-   title in that row down together instead of covering one of them. */
-.pk-slot{min-width:0}
-.pk-rec{margin:-28px -26px 18px;padding:7px 26px;font-size:13px;line-height:1.6;font-weight:600;color:var(--z-on-gold);background:var(--z-gold)}
-.pk-name{font-size:27px;line-height:1.15;font-weight:500;letter-spacing:-.01em}
-[dir="rtl"] .pk-name{font-family:var(--font-arabic-serif),serif;font-weight:700;font-size:24px}
-.pk-promise{margin-top:10px;font-size:18px;line-height:1.35;font-style:italic;color:var(--z-gold-text)}
-[dir="rtl"] .pk-promise{font-style:normal}
-.pk-line{margin-top:8px;font-size:15px;line-height:1.55;color:var(--z-fg-2)}
-.pk-ai{margin-top:20px;padding:14px 14px 12px;border:1px solid color-mix(in srgb,var(--z-gold) 45%,transparent);border-radius:12px;background:var(--z-gold-wash)}
-.pk-ai-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--z-gold-text);margin-bottom:8px}
-.pk-ai ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pk-ai li{display:grid;grid-template-columns:18px 1fr;gap:10px;font-size:14.5px;line-height:1.45;color:var(--z-fg);font-weight:500}
-.pk-ai li svg{margin-top:2px;color:var(--z-gold-text)}
-.pk-secure{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 10px;margin-top:22px}
-.pk-secure>span:first-child{font-size:13px;color:var(--z-fg-3);margin-inline-end:4px}
-.pk-badge{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,.12)}
-.pk-pp{font:italic 800 15px/1 var(--font-sans),Arial,sans-serif;color:#009cde;letter-spacing:-.02em}
-@media (max-width:640px){
-  .pk-secure{flex-wrap:nowrap;justify-content:center;gap:6px}
-  .pk-secure>span:first-child{font-size:11.5px;margin-inline-end:2px;white-space:nowrap}
-  .pk-badge{height:26px;padding:0 7px;border-radius:6px;gap:3px}
-  .pk-badge svg{height:13px;width:auto}
-  .pk-pp{font-size:11.5px}
+.pk-rec{background:var(--z-bg);margin-block:-14px;padding-block:0 40px;border-radius:6px;position:relative;box-shadow:var(--z-shadow);border-inline-start-color:transparent!important}
+.pk-rec+.pk{border-inline-start-color:transparent}
+.pk-flag{min-height:42px;display:flex;align-items:center;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--z-gold-text)}
+.pk-rec .pk-flag{padding-top:14px}
+.pk-name{font-size:clamp(22px,1.95vw,29px);line-height:1.15;font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+[dir="rtl"] .pk-name{font-weight:700;line-height:1.45;font-size:clamp(20px,1.7vw,25px)}
+.pk-name a{color:inherit;text-decoration:none}
+.pk-name a:hover{color:var(--z-gold-text)}
+.pk-out{margin-top:8px;font-size:15.5px;line-height:1.5;color:var(--z-fg-2);text-wrap:pretty}
+.pk-price{margin-top:18px;font-size:44px;line-height:1.05}
+.pk-price .pp-c{font-size:.36em}
+.pk>.z-btn{margin-top:16px;padding-inline:14px}
+.pk-stack{align-self:end;margin-top:34px;display:grid;gap:7px}
+.pk-stack svg{display:block;max-width:100%;height:auto;overflow:visible}
+[dir="rtl"] .pk-stack svg{transform:scaleX(-1)}
+.pk-stack path{fill:var(--z-gold)}
+.pk-time{display:block;height:3px;background:var(--z-rule-strong)}
+.pk-time i{display:block;height:100%;background:var(--z-fg)}
+.pk-n{margin-top:12px;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.4;color:var(--z-fg-2)}
+.pk-n b{font-size:46px;line-height:1;font-weight:400;color:var(--z-fg);font-variant-numeric:lining-nums tabular-nums}
+.pk-cell{margin-top:20px;padding-top:14px;border-top:1px solid var(--z-rule)}
+.pk-cell h4{font-size:13.5px;font-weight:600;color:var(--z-fg);margin-bottom:6px}
+.pk-cell ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pk-cell li,.pk-cell p{font-size:14.5px;line-height:1.5;color:var(--z-fg-2)}
+.pk-cell[data-none] p{color:var(--z-fg-3)}
+.pk-more{margin-top:18px;font-size:14.5px}
+.pk-key{display:grid;gap:20px;align-content:end;font-size:15.5px;line-height:1.55;color:var(--z-fg-2)}
+.pk-key p{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;align-items:center}
+.pk-key-a{width:42px;height:56px;background:var(--z-gold)}
+.pk-key-b{height:4px;background:var(--z-rule-strong)}
+.pk-key-b i{display:block;width:50%;height:100%;background:var(--z-fg)}
+@media (max-width:999px){
+  .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}
+  .pk{grid-row:span 10;padding-bottom:30px}
+  .pk:nth-child(3){border-inline-start-color:transparent}
+  .pk:nth-child(n+3){border-top:1px solid var(--z-rule-strong)}
+  .pk-rec{margin-block:0}
 }
-.pk-pp i{color:#003087}
-.pk-price{display:flex;align-items:baseline;align-self:end;gap:8px;margin-top:20px;font-family:var(--font-serif),Georgia,serif;color:var(--z-fg)}
-.pk-cur{font-family:var(--font-sans),sans-serif;font-size:14px;font-weight:600;color:var(--z-fg-2)}
-.pk-amt{font-size:48px;line-height:1;letter-spacing:-.02em;font-weight:400;font-variant-numeric:lining-nums}
-.pk-charge{margin-top:6px;font-size:13px;color:var(--z-fg-3)}
-.pk-list{list-style:none;margin:22px 0 0;padding:20px 0 0;border-top:1px solid var(--z-rule);display:grid;gap:10px;align-content:start}
-.pk-list li{display:grid;grid-template-columns:18px 1fr;gap:10px;font-size:15px;line-height:1.5;color:var(--z-fg)}
-.pk-list svg{margin-top:3px;color:var(--z-gold-text)}
-.pk-inc{list-style:none;margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--z-rule);display:grid;gap:8px;align-content:start}
-.pk-inc li{display:grid;grid-template-columns:18px 1fr;gap:10px;font-size:14px;line-height:1.45;color:var(--z-fg-3)}
-.pk-inc li svg{margin-top:2px}
-.pk-inc li[data-yes]{color:var(--z-fg);font-weight:500}
-.pk-inc li[data-yes] svg{color:var(--z-gold-text)}
-.pk-more{margin-top:16px;font-size:14px}
-.pk-more summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--z-gold-text);font-weight:500}
-.pk-more summary::after{content:"+";font-size:18px;line-height:1}
-.pk-more[open] summary::after{content:"−"}
-.pk-more ul{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:6px;color:var(--z-fg-2)}
-.pk-ctas{align-self:end;padding-top:22px;display:grid;gap:10px}
-.pk-ctas .z-btn{white-space:normal;text-align:center;padding:8px 16px}
-.pk-via{margin-top:-2px;font-size:12.5px;line-height:1.45;color:var(--z-fg-3)}
-.pk-err{display:flex;gap:8px;margin-top:12px;font-size:13px;line-height:1.5;color:var(--z-error)}
-.pk-err svg{flex:none;margin-top:2px}
-@media (max-width:1180px){
-  .pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pk:nth-child(odd){border-inline-start:0}
-  .pk:nth-child(n+3){border-top:1px solid var(--z-rule)}
+@media (max-width:639px){.pk-wrap[data-brief] .pk-cell{display:none}
+  .pk-grid{display:block;border:0}
+  .pk{display:block;padding:26px 0 30px}
+  .pk+.pk{border-inline-start:0;border-top:1px solid var(--z-rule-strong)}
+  .pk:not(.pk-rec) .pk-flag{display:none}
+  .pk-rec{margin-inline:calc(-1 * var(--pk-out,16px));padding:18px 16px 30px;border-radius:14px}
+  .pk-rec .pk-flag{padding:0;min-height:0;margin-bottom:10px}
+  .pk-name{font-size:28px}
+  .pk-stack{margin-top:28px}
+  .pk-stack svg{width:min(100%,300px)}
+  .pk-n{flex-direction:row;align-items:baseline;gap:10px;font-size:16px}
+  .pk-price{font-size:40px}
 }
-@media (max-width:680px){
-  .pk-grid{grid-template-columns:1fr;border-radius:16px}
-  .pk+.pk{border-inline-start:0;border-top:1px solid var(--z-rule)}
-  .pk{padding:28px 22px 26px}
-  .pk-rec{margin:-28px -22px 18px;padding:7px 22px}
-}
-.pk-ebook{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;margin-top:28px;padding:clamp(20px,3vw,32px);border:1px solid var(--z-rule);border-radius:20px;background:var(--z-surface)}
-.pk-ebook img{width:100%;height:auto;border-radius:10px;box-shadow:0 20px 50px -28px rgba(0,0,0,.8)}
-.pk-ebook-sub{color:var(--z-fg-2)}
-@media (max-width:760px){.pk-ebook{grid-template-columns:1fr}}
-.pk-info{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin-top:28px;padding-top:28px;border-top:1px solid var(--z-rule)}
-.pk-info-h{font-size:16px;font-weight:600;margin-bottom:8px;color:var(--z-fg)}
-@media (max-width:760px){.pk-info{grid-template-columns:1fr}}
+
+.oa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4.4vw,72px);align-items:start}
+.oa-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--z-rule-strong)}
+.oa-steps li{border-bottom:1px solid var(--z-rule)}
+.oa-steps button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:16px 0;text-align:start;background:none;border:0;color:var(--z-fg-2);font:inherit;cursor:pointer}
+.oa-steps button:hover{color:var(--z-fg)}
+.oa-steps [aria-selected="true"]{color:var(--z-fg)}
+.oa-name{font-size:22px;line-height:1.3;font-weight:500}
+[dir="rtl"] .oa-name{font-weight:700;font-size:20px}
+.oa-tag{font-size:13.5px;color:var(--z-fg-3)}
+.oa-tag[data-who="you"],.oa-tag[data-who="both"]{color:var(--z-gold-text)}
+.oa-tag[data-who="one"]{color:var(--z-fg)}
+.oa-text{grid-column:1/-1;font-size:15.5px;line-height:1.6;color:var(--z-fg-2);max-width:54ch;display:none}
+.oa-steps [aria-selected="true"] .oa-text{display:block}
+.oa-stage{position:sticky;top:100px;min-height:430px;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,2.6vw,36px);border-radius:20px;background:var(--z-surface-2)}
+.oa-note{margin-top:auto}
+.oa-h{font-size:15px;font-weight:600}
+.oa-foot{font-size:14px;color:var(--z-fg-3)}
+.oa-list,.oa-track,.oa-ways{display:grid;gap:12px;margin-block:auto}
+.oa-job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 16px;border-radius:12px;background:var(--z-surface);border:1px solid var(--z-rule)}
+.oa-job b{font-weight:600;font-size:16px;line-height:1.35}
+.oa-job span{grid-column:1;font-size:14px;color:var(--z-fg-2)}
+.oa-job i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:32px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.oa-ranked:first-child{border-color:var(--z-gold)}
+.oa-ranked:first-child span{color:var(--z-gold-text)}
+.oa-docs{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start;margin-block:auto}
+.oa-sheet{background:#fff;color:#1f1b16;border-radius:3px;padding:20px 18px;font-size:13px;line-height:1.55;box-shadow:0 20px 40px -26px rgba(0,0,0,.6);min-height:236px}
+.oa-sheet p+p{margin-top:8px}
+.oa-letter{margin-top:26px}
+.oa-who{font-size:19px;font-weight:600;line-height:1.2}
+.oa-role{margin-top:2px!important;color:#6b5a33}
+.oa-sheet h5{margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #b9a06a;font-size:13px;font-weight:600}
+.oa-sheet ul{margin:0;padding-inline-start:15px;display:grid;gap:8px;list-style:disc}
+.oa-sheet small{display:block;width:max-content;margin-top:3px;padding:1px 7px;border-radius:4px;background:#f6e7bd;font-size:11.5px}
+.oa-ok{position:absolute;inset-inline:18px;bottom:-16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:var(--z-gold);color:var(--z-on-gold);font-size:15px;font-weight:600}
+.oa-ways p{display:grid;gap:3px;padding:18px;border-radius:12px;background:var(--z-surface);border:1px solid var(--z-rule)}
+.oa-ways b{font-weight:600;font-size:16px}
+.oa-ways span{font-size:14.5px;line-height:1.55;color:var(--z-fg-2)}
+.oa-track ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.oa-track li{padding-top:10px;border-top:3px solid var(--z-rule-strong);font-size:14px;color:var(--z-fg-3)}
+.oa-track li[data-on]{border-color:var(--z-gold);color:var(--z-fg)}
+@media (max-width:899px){.oa{grid-template-columns:minmax(0,1fr)}.oa-stage{position:static;order:-1;min-height:380px}}
+@media (max-width:480px){.oa-docs{grid-template-columns:minmax(0,1fr)}.oa-letter{margin-top:0;min-height:0}.oa-sheet{min-height:0}.oa-name{font-size:20px}}
+
+.al{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(24px,3.4vw,56px)}
+.al>div{padding-top:16px;border-top:1px solid var(--z-rule-strong)}
+.al dt{font-size:17.5px;font-weight:600;line-height:1.35}
+.al dd{margin-top:7px;font-size:15.5px;line-height:1.6;color:var(--z-fg-2)}
+@media (max-width:899px){.al{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:599px){.al{grid-template-columns:minmax(0,1fr);gap:22px}}
+
+.ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-block:1px solid var(--z-rule-strong)}
+.ml article{padding:26px clamp(20px,2.6vw,40px) 28px 0}
+.ml article+article{padding-inline:clamp(20px,2.6vw,40px) 0;border-inline-start:1px solid var(--z-rule)}
+.ml .z-body{margin-top:8px;max-width:48ch}
+.ml-act{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:18px;font-size:30px}
+.ml-act .pp-c{font-size:.45em}
+[dir="rtl"] .ml article{padding:26px 0 28px clamp(20px,2.6vw,40px)}
+[dir="rtl"] .ml article+article{padding-inline:clamp(20px,2.6vw,40px) 0}
+@media (max-width:759px){.ml{grid-template-columns:minmax(0,1fr)}.ml article,.ml article+article,[dir="rtl"] .ml article,[dir="rtl"] .ml article+article{padding:22px 0 24px;border-inline-start:0}.ml article+article{border-top:1px solid var(--z-rule)}}
 `;

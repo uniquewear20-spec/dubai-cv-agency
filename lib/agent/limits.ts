@@ -1,30 +1,17 @@
-// lib/agent/limits.ts — server only. Counts AI drafts and Zenith-sent applications per purchase.
-//
-// The allowances below are DEFAULTS awaiting the owner's approval (see docs/zenith-ai-agent.md).
-// They can be changed in Vercel without a code change:
-//   AGENT_AI_DRAFTS_CAREER_AUTOMATION         AI drafts per Career Automation order (default 30,
-//                                             matching the package's 30 applications)
-//   AGENT_AI_DRAFTS_EXECUTIVE_SUITE_PER_DAY   AI drafts per day for Executive Career Suite (default 20;
-//                                             the package's applications are unlimited, so there is
-//                                             no total, only a daily cap against abuse)
-//   AGENT_SENDS_PER_DAY                       applications Zenith may email per day per order (default 10)
+// lib/agent/limits.ts — server only. Counts emails sent for customers, AI spending and request rates. What a package
+// allows is written in lib/offer/plans.ts; how much of it is used is kept by lib/agent/account.ts.
 //
 // Counts live in Redis when one is connected (Vercel KV / Upstash: KV_REST_API_URL + KV_REST_API_TOKEN,
 // or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN). Without it, each server instance counts
 // on its own, which is best-effort only.
 
-import type { Plan, Usage } from "./types";
+import { PER_DAY } from "@/lib/offer/plans";
+import type { Usage } from "./types";
 
 const num = (name: string, fallback: number) => {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && v >= 0 ? Math.floor(v) : fallback;
 };
-
-export function planLimits(plan: Plan): { drafts: number; period: Usage["period"]; sends: number } {
-  return plan === "career-automation"
-    ? { drafts: num("AGENT_AI_DRAFTS_CAREER_AUTOMATION", 30), period: "order", sends: num("AGENT_SENDS_PER_DAY", 10) }
-    : { drafts: num("AGENT_AI_DRAFTS_EXECUTIVE_SUITE_PER_DAY", 20), period: "day", sends: num("AGENT_SENDS_PER_DAY", 10) };
-}
 
 function redisConfig(): { url: string; token: string } | null {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)?.trim();
@@ -34,7 +21,7 @@ function redisConfig(): { url: string; token: string } | null {
 
 export const sharedLimits = (): boolean => redisConfig() !== null;
 
-async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
+export async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
   const cfg = redisConfig()!;
   const res = await fetch(`${cfg.url}/pipeline`, {
     method: "POST",
@@ -60,34 +47,26 @@ function memIncr(k: string, by: number, ttl: number): number {
   return entry.n;
 }
 
-type Counter = "drafts" | "sends";
-
-function counterKey(counter: Counter, key: string, period: Usage["period"]): { k: string; ttl: number } {
-  const day = new Date().toISOString().slice(0, 10);
-  return period === "day" || counter === "sends"
-    ? { k: `zagent:${counter}:${key}:${day}`, ttl: 2 * 86400 }
-    : { k: `zagent:${counter}:${key}`, ttl: 400 * 86400 };
-}
-
 async function incr(k: string, by: number, ttl: number): Promise<number> {
   if (!redisConfig()) return memIncr(k, by, ttl);
   const out = await redis([["SET", k, "0", "EX", ttl, "NX"], ["INCRBY", k, by]]);
   return Number(out[1]);
 }
 
-/** Takes one unit of an allowance. Returns the usage after taking it, or ok:false when none is left. */
-export async function take(counter: Counter, key: string, plan: Plan): Promise<{ ok: boolean; usage: Usage }> {
-  const lim = planLimits(plan);
-  const limit = counter === "drafts" ? lim.drafts : lim.sends;
-  const period: Usage["period"] = counter === "drafts" ? lim.period : "day";
-  const { k, ttl } = counterKey(counter, key, period);
-  const used = await incr(k, 1, ttl);
-  if (used > limit) {
-    await incr(k, -1, ttl);
-    return { ok: false, usage: { used: limit, limit, period } };
-  }
-  return { ok: true, usage: { used, limit, period } };
+// ── Emails sent for a customer, per UTC day ──────────────────────────────────
+
+const sendsKey = (key: string) => `zagent:sends:${key}:${new Date().toISOString().slice(0, 10)}`;
+const sendsUsage = (used: number): Usage => ({ used: Math.min(used, PER_DAY), limit: PER_DAY, period: "day" });
+
+/** Takes one email from today's allowance. */
+export async function takeSend(key: string): Promise<{ ok: boolean; usage: Usage }> {
+  const used = await incr(sendsKey(key), 1, 2 * 86400);
+  if (used <= PER_DAY) return { ok: true, usage: sendsUsage(used) };
+  await incr(sendsKey(key), -1, 2 * 86400);
+  return { ok: false, usage: sendsUsage(PER_DAY) };
 }
+export const giveBackSend = (key: string): Promise<unknown> => incr(sendsKey(key), -1, 2 * 86400).catch(() => undefined);
+export const sendsToday = async (key: string): Promise<Usage> => sendsUsage(await incr(sendsKey(key), 0, 2 * 86400));
 
 // ── Site-wide AI ceiling ─────────────────────────────────────────────────────
 //   AGENT_AI_DRAFTS_SITE_PER_DAY   AI drafts per UTC day for the whole site, all customers together
@@ -146,22 +125,6 @@ export async function recordAiCost(usd: number): Promise<AiSpend> {
   const micros = Math.max(0, Math.ceil(usd * 1e6));
   await Promise.all([incr(dayCostKey(), micros, 2 * 86400), incr(monthCostKey(), micros, 40 * 86400)]);
   return aiSpend();
-}
-
-/** Gives a unit back, for example when the AI call failed after the unit was taken. */
-export async function giveBack(counter: Counter, key: string, plan: Plan): Promise<void> {
-  const lim = planLimits(plan);
-  const { k, ttl } = counterKey(counter, key, counter === "drafts" ? lim.period : "day");
-  await incr(k, -1, ttl).catch(() => undefined);
-}
-
-export async function usageOf(counter: Counter, key: string, plan: Plan): Promise<Usage> {
-  const lim = planLimits(plan);
-  const period: Usage["period"] = counter === "drafts" ? lim.period : "day";
-  const limit = counter === "drafts" ? lim.drafts : lim.sends;
-  const { k, ttl } = counterKey(counter, key, period);
-  const used = await incr(k, 0, ttl);
-  return { used: Math.min(used, limit), limit, period };
 }
 
 // ── Request rate limits (per IP, per instance) ───────────────────────────────

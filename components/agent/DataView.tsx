@@ -11,7 +11,7 @@ import { IV_COPY } from "@/lib/agent/interview/copy";
 import { download } from "@/lib/agent/links";
 
 export default function DataView() {
-  const { t, lang, profile, apps, search, access, reload, saveProfile } = useAgent();
+  const { t, k, lang, profile, apps, search, access, reload, saveProfile, status, synced, syncOff } = useAgent();
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const id = useId();
@@ -46,11 +46,16 @@ export default function DataView() {
   const hasCv = Boolean(profile.cvText || profile.experience?.length || profile.education?.length || profile.certifications?.length || profile.cvFileName);
 
   const deleteAll = async () => {
+    if (synced) await syncOff();
     await wipeAll();
     await reload();
     setConfirm(false);
     setMsg({ tone: "ok", text: t.data.deleted });
   };
+
+  // The table names the AI service in use and says what the server keeps for a customer.
+  const rows = t.data.rows.map(([what, where], i): [string, string] => [what, i === 1 ? k.data.where : i === 8 ? k.data.ai(k.consent.who[status?.aiProvider ?? "workers-ai"]) : where]);
+  rows.push(k.data.account);
 
   return (
     <div className="za-stack">
@@ -63,7 +68,7 @@ export default function DataView() {
         <table className="za-table">
           <thead><tr><th scope="col">{t.data.what}</th><th scope="col">{t.data.where}</th></tr></thead>
           <tbody>
-            {t.data.rows.map(([what, where]) => <tr key={what}><th scope="row">{what}</th><td>{where}</td></tr>)}
+            {rows.map(([what, where]) => <tr key={what}><th scope="row">{what}</th><td>{where}</td></tr>)}
           </tbody>
         </table>
         <p className="za-hint"><Link href="/privacy/" className="za-textlink">{t.data.policy}</Link></p>
@@ -94,7 +99,7 @@ export default function DataView() {
       </section>
 
       <Modal open={confirm} onClose={() => setConfirm(false)} title={t.data.deleteAll} closeLabel={t.common.close}>
-        <p className="za-body-text">{t.data.deleteAllConfirm}</p>
+        <p className="za-body-text">{t.data.deleteAllConfirm} {synced && k.data.deleteToo}</p>
         <div className="za-actions">
           <button type="button" className="z-btn z-btn-quiet" onClick={() => setConfirm(false)}>{t.common.cancel}</button>
           <button type="button" className="z-btn z-btn-primary" onClick={() => void deleteAll()}>{t.data.deleteAll}</button>

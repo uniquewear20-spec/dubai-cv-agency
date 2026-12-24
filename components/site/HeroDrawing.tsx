@@ -20,13 +20,13 @@ const T = {
   k1: { en: "Career engineering", fr: "Ingénierie de carrière", ar: "هندسة المسارات المهنية" } as L,
   v1: { en: "English, French, Arabic", fr: "Français, anglais, arabe", ar: "العربية، الإنجليزية، الفرنسية" } as L,
   lede: {
-    en: "CVs, LinkedIn profiles and applications for professionals moving across the Gulf, Europe, North America and Asia.",
-    fr: "CV, profils LinkedIn et candidatures pour les professionnels qui évoluent entre le Golfe, l'Europe, l'Amérique du Nord et l'Asie.",
-    ar: "سير ذاتية وملفات LinkedIn وطلبات توظيف للمهنيين المتنقلين بين الخليج وأوروبا وأمريكا الشمالية وآسيا.",
+    en: "We position professionals, build their digital presence and develop websites for businesses.",
+    fr: "Nous positionnons les professionnels, construisons leur présence en ligne et développons des sites pour les entreprises.",
+    ar: "نضع المهنيين في مكانهم الصحيح، ونبني حضورهم الرقمي، ونطوّر مواقع للشركات.",
   } as L,
-  cta: { en: "Run the free CV X-Ray", fr: "Lancer la radiographie gratuite", ar: "ابدأ فحص السيرة المجاني" } as L,
-  packages: { en: "See packages", fr: "Voir les formules", ar: "عرض الباقات" } as L,
-  note: { en: "First draft within 48 hours of your brief", fr: "Première version sous 48 heures après votre brief", ar: "مسودة أولى خلال 48 ساعة من استلام ملخصك" } as L,
+  cta: { en: "Explore career services", fr: "Découvrir les services carrière", ar: "استكشف الخدمات المهنية" } as L,
+  build: { en: "Build your website", fr: "Créer votre site", ar: "أنشئ موقعك" } as L,
+  xray: { en: "Check your CV free with the X-Ray", fr: "Vérifier votre CV gratuitement", ar: "افحص سيرتك مجاناً" } as L,
 };
 
 // Markets, plotted at their true coordinates on the sheet. Each label sits on the side its routes leave free:
@@ -125,10 +125,10 @@ export default function HeroDrawing({ lang }: { lang: Lang }) {
             <div className="hx-row"><span>{p(T.k1)}</span><span>{p(T.v1)}</span></div>
             <p className="hx-lede">{p(T.lede)}</p>
             <div className="hx-actions">
-              <a className="z-btn z-btn-primary" href="/x-ray/">{p(T.cta)}</a>
-              <a className="hx-link" href="#packages">{p(T.packages)}</a>
+              <a className="z-btn z-btn-primary" href="/career/">{p(T.cta)}</a>
+              <a className="z-btn z-btn-quiet" href="/websites/">{p(T.build)}</a>
             </div>
-            <p className="hx-note">{p(T.note)}</p>
+            <p className="hx-note"><a className="hx-link" href="/x-ray/">{p(T.xray)}</a></p>
           </div>
         </div>
       </div>
@@ -176,7 +176,7 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 
 /* Headline: the edit */
 .hx-body{position:relative;z-index:1;display:grid;gap:40px;padding-inline-start:clamp(0px,3vw,32px)}
-@media (min-width:1100px){.hx-body{grid-template-columns:minmax(0,1fr) 380px;align-items:end;gap:56px}}
+@media (min-width:1100px){.hx-body{grid-template-columns:minmax(0,1fr) 442px;align-items:end;gap:40px}.hx-actions{flex-wrap:nowrap;gap:10px}.hx-actions .z-btn{padding-inline:20px;white-space:nowrap}}
 .hx-title{margin:0;font-family:var(--font-serif),Georgia,serif;font-optical-sizing:auto;font-weight:300;color:var(--z-fg)}
 .hx-l1{display:block;font-size:clamp(34px,5.4vw,88px);line-height:1;letter-spacing:-.025em;color:var(--z-fg-3)}
 .hx-strike{position:relative;text-decoration:none;color:inherit}

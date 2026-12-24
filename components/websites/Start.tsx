@@ -11,9 +11,9 @@ const L = (en: string, fr: string, ar: string): L10n => ({ en, fr, ar });
 const T = {
   h: L("Tell us about yours", "Parlez-nous du vôtre", "حدّثنا عن موقعك"),
   body: L(
-    "Business websites start from {a}. Send us four answers and we reply within 24 hours with a quote and a timeline.",
-    "Les sites d’entreprise commencent à {a}. Envoyez-nous quatre réponses : nous répondons sous 24 heures avec un devis et un délai.",
-    "تبدأ مواقع الأعمال من {a}. أرسل لنا أربع إجابات وسنرد خلال 24 ساعة بعرض سعر وجدول زمني.",
+    "Business websites start from {a}. Send us four answers and we reply within one working day with a quote and a timeline.",
+    "Les sites d’entreprise commencent à {a}. Envoyez-nous quatre réponses : nous répondons sous un jour ouvré avec un devis et un délai.",
+    "تبدأ مواقع الأعمال من {a}. أرسل لنا أربع إجابات وسنرد خلال يوم عمل واحد بعرض سعر وجدول زمني.",
   ),
   field: L("My field", "Mon secteur", "مجالي"),
   style: L("The style", "Le style", "الأسلوب"),

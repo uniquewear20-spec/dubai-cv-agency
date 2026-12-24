@@ -9,7 +9,7 @@ import { analyse, groupRe } from "../lib/agent/interview/analyze";
 import { answerTurn, startInterview } from "../lib/agent/interview/engine";
 import { buildReport } from "../lib/agent/interview/report";
 import { parseInput, parseState } from "../lib/agent/interview/state";
-import { featuresOf } from "../lib/agent/access";
+import { PLANS } from "../lib/offer/plans";
 import { norm } from "../lib/agent/text";
 import { chooseVoice, shortVoiceName, utteranceLang, voiceGender } from "../lib/agent/interview/speech";
 import { LOOKS, LOOK_IDS } from "../lib/agent/interview/looks";
@@ -121,11 +121,9 @@ check("the state sent back by the browser is checked", () => {
   assert.equal(parseInput({ text: "hi", mode: "telepathy" }), null);
 });
 
-check("the coach is in packages 2 to 4, Pro in packages 3 and 4", () => {
-  assert.deepEqual(featuresOf("foundation"), { plan: null, coach: false });
-  assert.deepEqual(featuresOf("growth"), { plan: null, coach: true });
-  assert.deepEqual(featuresOf("executive"), { plan: "career-automation", coach: true });
-  assert.deepEqual(featuresOf("apex"), { plan: "executive-suite", coach: true });
+check("the coach is in packages 2 to 4, AI applications in every package", () => {
+  assert.deepEqual(Object.values(PLANS).map(p => p.coach), [false, true, true, true]);
+  assert.ok(Object.values(PLANS).every(p => p.applications > 0 && p.days >= 30));
 });
 
 const V = (name: string, lang: string, localService = true, voiceURI = name) => ({ name, lang, localService, default: false, voiceURI }) as unknown as SpeechSynthesisVoice;

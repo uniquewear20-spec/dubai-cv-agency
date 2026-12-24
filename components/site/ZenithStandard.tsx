@@ -40,9 +40,9 @@ const COMMIT: L[] = [
     ar: "مسودة أولى خلال 48 ساعة من استلام ملخصك كاملاً.",
   },
   {
-    en: "Unlimited revisions for 30 days after delivery, within your brief.",
-    fr: "Des révisions illimitées pendant 30 jours après la livraison, dans le cadre de votre brief.",
-    ar: "تعديلات غير محدودة لمدة 30 يوماً بعد التسليم، ضمن نطاق ملخصك.",
+    en: "As many changes as you need for 30 days after delivery, within your brief.",
+    fr: "Autant de changements que nécessaire pendant 30 jours après la livraison, dans le cadre de votre brief.",
+    ar: "ما تحتاجه من تعديلات لمدة 30 يوماً بعد التسليم، ضمن معلوماتك.",
   },
   {
     en: "A full refund if you ask within 7 days of purchase.",
@@ -57,6 +57,11 @@ const COMMIT: L[] = [
 ];
 
 const NEVER: L[] = [
+  {
+    en: "Say an application was sent when it was only written.",
+    fr: "Dire qu'une candidature est partie alors qu'elle n'est qu'écrite.",
+    ar: "أن نقول إن طلباً أُرسل بينما كُتب فقط.",
+  },
   {
     en: "Promise interviews, job offers, salaries or visas. Employers and authorities decide those.",
     fr: "Promettre des entretiens, des offres, des salaires ou des visas. Ce sont les employeurs et les autorités qui en décident.",

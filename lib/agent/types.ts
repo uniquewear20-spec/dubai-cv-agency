@@ -166,7 +166,17 @@ export interface Profile {
   updatedAt: string | null;
 }
 
-export type AppStatus = "saved" | "prepared" | "submitted" | "interview" | "offer" | "rejected" | "withdrawn";
+/** "approved": the customer said yes to this exact kit. "submitted" is set only when the mail server accepted the
+ *  email, or when the customer confirms that they applied. */
+export type AppStatus = "saved" | "prepared" | "approved" | "submitted" | "interview" | "offer" | "rejected" | "withdrawn";
+
+/** One job in the tailored CV. Title, employer and dates are checked against the CV; every bullet quotes it. */
+export interface TailoredRole {
+  title: string;
+  employer: string;
+  dates: string;
+  bullets: { text: string; evidence: string }[];
+}
 
 export interface Draft {
   kind: "ai" | "template";
@@ -183,6 +193,10 @@ export interface Draft {
   /** Requirements of the job that the CV doesn't show. */
   gaps: string[];
   keywords: string[];
+  /** The complete tailored CV (AI kits only): the candidate's own jobs, reworded for this one. */
+  experience?: TailoredRole[];
+  skills?: string[];
+  education?: string[];
   /** Things the candidate must check before using the draft. */
   warnings: DraftWarning[];
 }
@@ -204,12 +218,36 @@ export interface Application {
   followUpOn: string | null; // YYYY-MM-DD
   notes: string;
   draft: Draft | null;
+  /** When the customer approved this exact kit; cleared when the kit changes afterwards. */
+  approvedAt?: string | null;
+  /** The AI versions of this job's kit, newest first (at most three). */
+  versions?: Draft[];
+  /** The listing had closed before the customer applied, and the application was given back. */
+  closed?: boolean;
+  /** What the AI said about this job when it read the best matches. */
+  verdict?: Verdict;
   /** How it was submitted, as confirmed by the candidate. */
   channel: "employer site" | "email" | "zenith email" | "other" | null;
   history: { at: string; status: AppStatus }[];
 }
 
-export type Plan = "career-automation" | "executive-suite";
+/** The AI's reading of one listing against the CV. */
+export interface Verdict { verdict: "strong" | "possible" | "weak"; reason: string }
+
+/** What opened the agent: a package, or a single service bought on its own. */
+export type Plan = "package" | "pro-30" | "coach-30";
+
+/** The customer's account in the agent, as the server keeps it. */
+export interface AccountView {
+  applications: { total: number; used: number; left: number };
+  today: { used: number; limit: number };
+  startedAt: string;
+  endsAt: string;
+  active: boolean;
+  coach: boolean;
+  /** Versions of one job's kit that a single application covers. */
+  versions: number;
+}
 
 /** Package keys (see lib/checkout/catalog.ts): 1 foundation, 2 growth, 3 executive, 4 apex. */
 export type PackageKey = "foundation" | "growth" | "executive" | "apex";
@@ -218,10 +256,14 @@ export interface Access {
   kind: "paypal" | "gumroad" | "trial";
   /** PayPal order id or Gumroad license key (or a free trial's session id). Kept only in this browser. */
   proof: string;
-  /** Pro plan (AI drafting and sending), or null when the package doesn't include it. */
+  /** What was bought, or null for a free trial. */
   plan: Plan | null;
+  /** The account behind it: applications left, start and end of access. */
+  account?: AccountView;
   /** The package bought (absent in access saved before 23 Oct 2026; filled in at the next check). */
   tier?: PackageKey;
+  /** A test purchase (sandbox). */
+  test?: boolean;
   /** The package includes the interview coach. */
   coach?: boolean;
   ref: string;
@@ -239,13 +281,14 @@ export interface AgentStatus {
   /** AI drafting is on but paused by the daily or monthly spending cap. */
   aiPaused?: boolean;
   /** Which AI service writes drafts: free Cloudflare Workers AI, or Anthropic only if chosen explicitly. */
-  aiProvider?: "workers-ai" | "anthropic" | null;
+  aiProvider?: "workers-ai" | "anthropic" | "gateway" | null;
   model: string | null;
   /** "shared" when usage is counted in a shared store; "per-instance" otherwise. */
   limits: "shared" | "per-instance";
   email: boolean;
+  /** Customers can keep their work on all their devices (needs the shared store). */
+  sync?: boolean;
   sources: { id: SourceId; name: string; configured: boolean }[];
-  plans: { plan: Plan; drafts: number; period: Usage["period"]; sends: number }[];
 }
 
 export interface TailorRequest {
@@ -253,16 +296,21 @@ export interface TailorRequest {
   lang: "en" | "fr" | "ar";
   profile: Pick<Profile, "name" | "headline" | "roles" | "languages" | "skills">;
   cvText: string;
-  job: Pick<Job, "title" | "company" | "location" | "description" | "url">;
+  job: Pick<Job, "title" | "company" | "location" | "description" | "url"> & { id?: string };
 }
 
 export interface TailorResponse {
   draft: Draft;
-  usage: Usage;
+  account: AccountView;
+  /** False when this version was covered by an application already used for the same job. */
+  charged: boolean;
+  version: number;
   /** Highlights removed because their quoted evidence isn't in the CV. */
   dropped: number;
 }
 
 export type AccessErrorCode =
   | "not-found" | "not-paid" | "pending" | "not-eligible" | "refunded"
-  | "unavailable" | "not-configured" | "limit" | "ai-off" | "ai-budget" | "invalid";
+  | "unavailable" | "not-configured" | "limit" | "ai-off" | "ai-budget" | "invalid"
+  /** Access is over; no applications left; today's most is reached. */
+  | "ended" | "used-up" | "daily";

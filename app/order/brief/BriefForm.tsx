@@ -4,17 +4,22 @@
 // Photos are resized in the browser before upload so a request stays under 4 MB.
 
 import Link from "next/link";
+import { fontsFor } from "@/components/site/arabicFonts";
 import React, { useEffect, useId, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import type { TierKey } from "@/lib/checkout/catalog";
-import { packageByKey } from "@/lib/packages";
+import { PACKAGES, packageByKey } from "@/lib/packages";
+import { questionsFor } from "@/lib/offer/brief";
+import { INFO, type ServiceId } from "@/lib/offer/services";
 import { CONTACT_EMAIL, LANGS, pick, waLink, type L10n, type Lang } from "@/lib/site";
 
 export interface BriefOrder {
   token: string;
   ref: string;
   tier: TierKey | null;
-  items: number;
+  items: string[];
+  /** The order opens the AI job agent. */
+  agent: boolean;
   lang: Lang;
   email: string;
   name: string;
@@ -42,6 +47,13 @@ const T: Record<string, L10n> = {
     ar: "لم نتمكن من تأكيد طلب PayPal تلقائياً. يمكنك إرسال معلوماتك مع كتابة رقم الطلب أدناه وسنطابقه.",
   },
   orderNo: { en: "Order number or reference", fr: "Numéro ou référence de commande", ar: "رقم الطلب أو مرجعه" },
+  bought: { en: "What did you buy?", fr: "Qu'avez-vous acheté ?", ar: "ماذا اشتريت؟" },
+  single: { en: "Single services", fr: "Services à l'unité", ar: "خدمات منفردة" },
+  chooseOne: { en: "Choose", fr: "Choisir", ar: "اختر" },
+  forOrder: { en: "For your order", fr: "Pour votre commande", ar: "لطلبك" },
+  byMail: { en: "Send it by email", fr: "L'envoyer par e-mail", ar: "أرسلها بالبريد" },
+  agentNow: { en: "While we write, you can open your AI job agent. Your days start when you first open it.", fr: "Pendant que nous écrivons, vous pouvez ouvrir votre agent emploi IA. Vos jours commencent à la première ouverture.", ar: "بينما نكتب، يمكنك فتح وكيل الوظائف. وتبدأ أيامك حين تفتحه أول مرة." },
+  openAgent: { en: "Open the AI job agent", fr: "Ouvrir l'agent emploi IA", ar: "افتح وكيل الوظائف" },
   name: { en: "Full name", fr: "Nom complet", ar: "الاسم الكامل" },
   email: { en: "Email", fr: "E-mail", ar: "البريد الإلكتروني" },
   phone: { en: "WhatsApp number (optional)", fr: "Numéro WhatsApp (facultatif)", ar: "رقم واتساب (اختياري)" },
@@ -111,6 +123,8 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
     orderNo: "", name: order?.name ?? "", email: order?.email ?? "", phone: "", roles: "", places: "",
     langs: { en: true, fr: false, ar: false } as Record<Lang, boolean>, notes: "", noCv: false, consent: false, website: "",
   });
+  const [extra, setExtra] = useState<Record<string, string>>({});
+  const [bought, setBought] = useState<TierKey | "single" | "">("");
   const [cv, setCv] = useState<File | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -122,12 +136,19 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
   }, [lang]);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(p => ({ ...p, [k]: v }));
-  const pkgName = order?.tier ? pick(packageByKey(order.tier).name, lang) : null;
+  const pkgName = order?.tier ? pick(packageByKey(order.tier).name, lang) : order?.items.length ? order.items.map(i => INFO[i as ServiceId]?.name[lang] ?? i).join(", ") : t("single", lang);
+  const tier = order ? order.tier : bought && bought !== "single" ? bought : null;
+  const questions = questionsFor(tier, order?.items ?? []);
+  /** What was typed, for WhatsApp or email when the form can't be sent: nothing has to be written twice. */
+  const asText = () => [
+    `Zenith Dubai CV, brief${order ? ` for order ${order.ref}` : f.orderNo ? ` for order ${f.orderNo}` : ""}`, `${t("name", lang)}: ${f.name}`, `${t("email", lang)}: ${f.email}`, `${t("roles", lang)}: ${f.roles}`, `${t("places", lang)}: ${f.places}`,
+    ...questions.filter(q => extra[q.id]).map(q => `${pick(q.q, lang)}: ${extra[q.id]}`), f.notes ? `${t("notes", lang)}: ${f.notes}` : "",
+  ].filter(Boolean).join("\n");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (state === "sending") return;
-    if (!f.name.trim() || !f.roles.trim() || !f.places.trim() || (!order && !f.orderNo.trim())) return setError(t("errRequired", lang));
+    if (!f.name.trim() || !f.roles.trim() || !f.places.trim() || (!order && (!f.orderNo.trim() || !bought)) || questions.some(q => q.required && !(extra[q.id] ?? "").trim())) return setError(t("errRequired", lang));
     if (!validEmail(f.email)) return setError(t("errEmail", lang));
     if (!cv && !(f.noCv && f.notes.trim().length >= 50)) return setError(t("errCv", lang));
     if (cv && (!CV_TYPES.includes(cv.type) || cv.size > MAX_CV)) return setError(t("errCvType", lang));
@@ -146,6 +167,8 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
     fd.append("places", f.places.trim());
     fd.append("languages", (Object.keys(f.langs) as Lang[]).filter(l => f.langs[l]).join(","));
     fd.append("notes", f.notes.trim());
+    fd.append("bought", bought);
+    fd.append("extra", JSON.stringify(Object.fromEntries(questions.map(q => [q.id, (extra[q.id] ?? "").trim()]).filter(([, v]) => v))));
     fd.append("lang", lang);
     fd.append("website", f.website);
     if (cv) fd.append("cv", cv);
@@ -165,7 +188,7 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
   const req = <span className="bf-req">({t("required", lang)})</span>;
 
   return (
-    <div className="zs" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+    <div className="zs" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} style={fontsFor(lang)}>
       <style href="zenith-brief" precedence="medium">{CSS}</style>
       <header className="ok-top z-wrap">
         <Link href="/" aria-label="Zenith Dubai CV">
@@ -183,6 +206,7 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
             <CheckCircle size={30} aria-hidden="true" />
             <h1 className="z-h2">{t("done", lang)}</h1>
             <p className="z-lede">{t("doneBody", lang)}</p>
+            {order?.agent && <div className="bf-agent"><p className="z-body">{t("agentNow", lang)}</p><a className="z-btn z-btn-primary" href={`/agent/?access=${encodeURIComponent(order.token)}`}>{t("openAgent", lang)}</a></div>}
             <p className="z-small"><Link className="z-link" href="/">Zenith Dubai CV</Link> · <a className="z-link" href={`mailto:${CONTACT_EMAIL}`} dir="ltr">{CONTACT_EMAIL}</a></p>
           </div>
         ) : (
@@ -190,7 +214,7 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
             <h1 className="z-h2">{t("h1", lang)}</h1>
             <p className="z-lede" style={{ marginTop: 14 }}>{t("intro", lang)}</p>
             {order ? (
-              <p className="bf-verified"><CheckCircle size={16} aria-hidden="true" />{t("verified", lang).replace("{ref}", order.ref).replace("{pkg}", pkgName ?? `${order.items}`)}</p>
+              <p className="bf-verified"><CheckCircle size={16} aria-hidden="true" />{t("verified", lang).replace("{ref}", order.ref).replace("{pkg}", pkgName)}</p>
             ) : (
               <p className="bf-note">{tokenGiven ? t("badToken", lang) : t("unverifiedNote", lang)}</p>
             )}
@@ -200,6 +224,16 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
                 <div className="bf-field">
                   <label htmlFor={`${uid}-o`}>{t("orderNo", lang)} {req}</label>
                   <input id={`${uid}-o`} dir="ltr" value={f.orderNo} onChange={e => set("orderNo", e.target.value)} maxLength={80} required disabled={busy} />
+                </div>
+              )}
+              {!order && (
+                <div className="bf-field">
+                  <label htmlFor={`${uid}-b`}>{t("bought", lang)} {req}</label>
+                  <select id={`${uid}-b`} value={bought} onChange={e => setBought(e.target.value as typeof bought)} required disabled={busy}>
+                    <option value="">{t("chooseOne", lang)}</option>
+                    {PACKAGES.map(p => <option key={p.key} value={p.key}>{pick(p.name, lang)}</option>)}
+                    <option value="single">{t("single", lang)}</option>
+                  </select>
                 </div>
               )}
               <div className="bf-two">
@@ -241,6 +275,24 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
                   <span>{t("noCv", lang)}</span>
                 </label>
               </div>
+              {questions.length > 0 && (
+                <div className="bf-extra" role="group" aria-labelledby={`${uid}-x`}>
+                  <h2 id={`${uid}-x`} className="z-h3">{t("forOrder", lang)}</h2>
+                  {questions.map(q => {
+                    const id = `${uid}-x-${q.id}`, value = extra[q.id] ?? "", put = (v: string) => setExtra(x => ({ ...x, [q.id]: v.slice(0, 1500) }));
+                    if (q.kind === "choice") return (
+                      <fieldset key={q.id} className="bf-field"><legend>{pick(q.q, lang)} {q.required && req}</legend>
+                        {q.options!.map(o => <label key={o.id} className="bf-check"><input type="radio" name={id} checked={value === o.id} onChange={() => put(o.id)} disabled={busy} /><span>{pick(o.name, lang)}</span></label>)}
+                      </fieldset>);
+                    return (
+                      <div key={q.id} className="bf-field"><label htmlFor={id}>{pick(q.q, lang)} {q.required && req}</label>
+                        {q.kind === "area" ? <textarea id={id} rows={3} value={value} onChange={e => put(e.target.value)} aria-describedby={q.hint ? `${id}-h` : undefined} disabled={busy} dir="auto" />
+                          : <input id={id} type="text" inputMode={q.kind === "url" ? "url" : undefined} dir={q.kind === "url" ? "ltr" : "auto"} value={value} onChange={e => put(e.target.value)} aria-describedby={q.hint ? `${id}-h` : undefined} disabled={busy} />}
+                        {q.hint && <p id={`${id}-h`} className="z-micro">{pick(q.hint, lang)}</p>}
+                      </div>);
+                  })}
+                </div>
+              )}
               <div className="bf-field">
                 <label htmlFor={`${uid}-t`}>{t("notes", lang)}</label>
                 <textarea id={`${uid}-t`} rows={5} value={f.notes} onChange={e => set("notes", e.target.value)} placeholder={t("notesPh", lang)} maxLength={4000} disabled={busy} />
@@ -263,7 +315,7 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
                   <AlertCircle size={16} aria-hidden="true" />
                   <div>
                     <p>{error}</p>
-                    {state === "error" && <a className="z-link" href={waLink(`Hello Zenith Dubai CV. My brief did not go through.${order ? ` Order ${order.ref}.` : ""}`)} target="_blank" rel="noopener noreferrer">{t("whatsapp", lang)}</a>}
+                    {state === "error" && <p className="bf-other"><a className="z-link" href={waLink(asText())} target="_blank" rel="noopener noreferrer">{t("whatsapp", lang)}</a><a className="z-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Brief${order ? ` ${order.ref}` : ""}`)}&body=${encodeURIComponent(asText())}`}>{t("byMail", lang)}</a></p>}
                   </div>
                 </div>
               )}
@@ -297,8 +349,14 @@ html[data-theme="light"] .ok-logo{filter:brightness(0) saturate(0)}
 .bf-req{font-weight:400;font-size:13px;color:var(--z-fg-3)}
 .bf-field input:not([type=checkbox]):not([type=file]),.bf-field textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--z-rule-strong);background:var(--z-surface);color:var(--z-fg);font:inherit;font-size:16px}
 .bf-field textarea{resize:vertical;line-height:1.55}
-.bf-field input[type=file]{font-size:15px;color:var(--z-fg-2)}
+.bf-field input[type=file]{width:100%;padding:8px;border-radius:12px;border:1px dashed var(--z-rule-strong);font-size:15px;color:var(--z-fg-2)}
+.bf-field input[type=file]::file-selector-button{min-height:40px;margin-inline-end:14px;padding:0 18px;border:1px solid var(--z-rule-strong);border-radius:999px;background:none;color:var(--z-fg);font:inherit;font-weight:500;cursor:pointer}
+.bf-field input[type=file]::file-selector-button:hover{border-color:var(--z-gold)}
 .bf-field input:focus,.bf-field textarea:focus{outline:2px solid var(--z-focus);outline-offset:1px}
+.bf-field select{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--z-rule-strong);background:var(--z-surface);color:var(--z-fg);font:inherit;font-size:16px}
+.bf-extra{display:grid;gap:18px;padding:22px 0;border-block:1px solid var(--z-rule)}
+.bf-other{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.bf-agent{display:grid;gap:12px;justify-items:start;padding:20px;border-radius:14px;background:var(--z-surface-2)}
 .bf-langs{display:flex;flex-wrap:wrap;gap:8px 22px}
 .bf-langs legend{margin-bottom:8px;width:100%}
 .bf-check{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;color:var(--z-fg-2);cursor:pointer}

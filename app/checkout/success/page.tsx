@@ -48,9 +48,10 @@ function toResult(order: PayPalOrder): OrderResult {
     amountAed: f.amountAed,
     tier: f.tier,
     bundle: meta?.bundle ?? null,
-    itemCount: f.items.length,
+    items: f.items,
     ebook: f.ebook,
-    ai: f.ai,
+    plan: f.plan,
+    brief: f.brief,
   };
 }
 

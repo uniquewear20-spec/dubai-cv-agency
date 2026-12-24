@@ -16,7 +16,7 @@ export default function NotFound() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 10 }}>
           <Link className="z-btn z-btn-primary" href="/">Zenith Dubai CV</Link>
           <Link className="z-btn z-btn-quiet" href="/x-ray/">Free CV X-Ray</Link>
-          <Link className="z-btn z-btn-quiet" href="/#packages">Packages</Link>
+          <Link className="z-btn z-btn-quiet" href="/pricing/">Packages</Link>
           <Link className="z-btn z-btn-quiet" href="/agent/">AI job agent</Link>
         </div>
       </main>

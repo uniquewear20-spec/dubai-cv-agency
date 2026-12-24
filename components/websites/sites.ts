@@ -20,9 +20,18 @@ const known = (c: Concept | undefined): c is Concept => !!c;
 export const SITES: Concept[] = [...ORDER.map(bySlug).filter(known), ...live.filter((c) => !ORDER.includes(c.slug))];
 export const INDUSTRIES = CATEGORIES.filter((k) => SITES.some((c) => c.category === k.id));
 export const industry = (id: CategoryId, lang: Lang): string => CATEGORIES.find((k) => k.id === id)?.name[lang] ?? id;
+/** One word each, for the row of industries above the film. */
+const SHORT: Partial<Record<CategoryId, L10n>> = {
+  ecommerce: { en: "Shops", fr: "Boutiques", ar: "المتاجر" }, architecture: { en: "Architecture", fr: "Architecture", ar: "العمارة" }, healthcare: { en: "Healthcare", fr: "Santé", ar: "الصحة" },
+  automotive: { en: "Cars", fr: "Automobile", ar: "السيارات" }, professional: { en: "Finance", fr: "Finance", ar: "المال" },
+};
+export const industryShort = (id: CategoryId, lang: Lang): string => SHORT[id]?.[lang] ?? industry(id, lang);
 
-/** The real website. The concept sites speak English and Arabic, so Arabic visitors arrive in Arabic. */
-export const siteHref = (c: Concept, lang: Lang) => `/showcase/${c.slug}/${lang === "ar" ? "?lang=ar" : ""}`;
+/** The websites that also speak Arabic; the others are in English. */
+const ARABIC = new Set(["albora", "halo-ridge", "hayrat", "khayyal", "mabsam", "mawqid", "muskana", "oriel-88", "shoreline-9", "thahab", "tifawt", "zill"]);
+export const inArabic = (c: Concept) => ARABIC.has(c.slug);
+/** The real website. Arabic visitors arrive in Arabic where the website speaks it. */
+export const siteHref = (c: Concept, lang: Lang) => `/showcase/${c.slug}/${lang === "ar" && inArabic(c) ? "?lang=ar" : ""}`;
 
 /** Cover pictures, made at build time and served from this domain (app/websites/covers). */
 export const COVER_WIDTHS = [720, 1440, 2200] as const;

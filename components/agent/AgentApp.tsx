@@ -3,17 +3,21 @@
 // lives in this browser (lib/agent/store.ts), and lays out the sections.
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { fontsFor } from "@/components/site/arabicFonts";
 import Link from "next/link";
 import { Moon, Sun } from "lucide-react";
 import { COPY, nameList } from "@/lib/agent/i18n";
+import { KIT } from "@/lib/agent/kit-copy";
+import { forgetStored, syncNow } from "@/lib/agent/sync";
 import { AI_TIERS, COACH_TIERS } from "@/lib/checkout/catalog";
 import { packageName } from "@/lib/packages";
 import { allApps, delApp, delKV, getKV, persistent as hasStorage, putApp, setKV, type SavedSearch } from "@/lib/agent/store";
 import { candidateSkills, scoreJob } from "@/lib/agent/score";
 import { countriesIn, countryName } from "@/lib/agent/countries";
-import type { Access, AgentStatus, Application, PackageKey, Profile, SearchQuery, SearchRequest, SearchResponse, Usage } from "@/lib/agent/types";
+import type { Access, AccountView, AgentStatus, Application, Draft, Job, PackageKey, Profile, SearchQuery, SearchRequest, SearchResponse, Usage, Verdict } from "@/lib/agent/types";
 import XrayView from "./XrayView";
-import { AgentContext, queryFromProfile, type AgentState, type Lang, type Scored, type View } from "./context";
+import { AgentContext, queryFromProfile, type AgentState, type KitResult, type Lang, type Scored, type View } from "./context";
+import { Modal } from "./parts";
 import Overview from "./Overview";
 import ProfileView from "./ProfileView";
 import JobsView from "./JobsView";
@@ -56,12 +60,17 @@ export default function AgentApp() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const [access, setAccess] = useState<Access | null>(null);
-  const [usage, setUsageState] = useState<{ drafts: Usage; sends: Usage } | null>(null);
+  const [sends, setSends] = useState<Usage | null>(null);
   const [consent, setConsent] = useState(false);
+  /** What waits for the customer's agreement that the AI reads the CV. */
+  const [asking, setAsking] = useState<{ then: () => void } | null>(null);
+  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
+  const [synced, setSynced] = useState<string | null>(null);
   const [view, setView] = useState<View>("overview");
   const [appId, setAppId] = useState<string | null>(null);
   const [ivJob, setIvJob] = useState<string | null>(null);
   const t = COPY[lang];
+  const k = KIT[lang];
   const langRef = useRef<Lang>("en");
   useEffect(() => { langRef.current = lang; }, [lang]);
 
@@ -129,13 +138,13 @@ export default function AgentApp() {
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.tier) {
         const code = String(data?.error ?? "unavailable");
-        if (["not-found", "refunded", "not-eligible", "not-paid"].includes(code) && quiet) { await delKV("access"); setAccess(null); setUsageState(null); }
-        return copy.access.err[code] ?? data?.error ?? copy.common.error;
+        if (["not-found", "refunded", "not-eligible", "not-paid"].includes(code) && quiet) { await delKV("access"); setAccess(null); setSends(null); }
+        return copy.access.err[code] ?? KIT[langRef.current].err[code] ?? data?.error ?? copy.common.error;
       }
-      const a: Access = { kind, proof, plan: data.plan ?? null, tier: data.tier, coach: Boolean(data.coach), ref: data.ref, verifiedAt: data.verifiedAt };
+      const a: Access = { kind, proof, plan: data.plan ?? null, tier: data.tier, coach: Boolean(data.coach), ref: data.ref, verifiedAt: data.verifiedAt, account: data.account, test: Boolean(data.test) };
       await setKV("access", a);
       setAccess(a);
-      setUsageState(data.drafts && data.sends ? { drafts: data.drafts, sends: data.sends } : null);
+      setSends(data.sends ?? null);
       return null;
     } catch {
       return copy.access.err.unavailable;
@@ -143,7 +152,7 @@ export default function AgentApp() {
   }, []);
 
   const load = useCallback(async () => {
-    const [p, a, s, h, acc, c, q] = await Promise.all([getKV("profile"), allApps(), getKV("search"), getKV("hidden"), getKV("access"), getKV("ai-consent"), getKV("search-query")]);
+    const [p, a, s, h, acc, c, q, sy, vd] = await Promise.all([getKV("profile"), allApps(), getKV("search"), getKV("hidden"), getKV("access"), getKV("ai-consent"), getKV("search-query"), getKV("sync"), getKV("verdicts")]);
     setPersistent(await hasStorage());
     setProfile(p ? { ...EMPTY_PROFILE, ...p } : EMPTY_PROFILE);
     setApps(a);
@@ -152,6 +161,8 @@ export default function AgentApp() {
     setHidden(h ?? []);
     setAccess(acc ?? null);
     setConsent(Boolean(c));
+    setSynced(sy?.at ?? null);
+    setVerdicts(vd ?? {});
     return acc ?? null;
   }, []);
 
@@ -171,6 +182,9 @@ export default function AgentApp() {
       } else if (acc) {
         await verify(acc.proof, true);
       }
+      // Work saved on another device arrives here.
+      const [now, on] = await Promise.all([getKV("access"), getKV("sync")]);
+      if (now && on && !cancelled) { const r = await syncNow(now); if (r.changed) await load(); else if (r.ok) setSynced(new Date().toISOString()); }
     })();
     return () => { cancelled = true; };
   }, [load, verify]);
@@ -189,6 +203,7 @@ export default function AgentApp() {
 
   const removeApp = useCallback(async (jobId: string) => {
     await delApp(jobId);
+    await setKV("gone", { ...((await getKV("gone")) ?? {}), [jobId]: new Date().toISOString() });
     setApps(list => list.filter(x => x.jobId !== jobId));
   }, []);
 
@@ -247,19 +262,118 @@ export default function AgentApp() {
   }, [hidden]);
 
   const forgetAccess = useCallback(async () => {
-    await delKV("access");
+    await Promise.all([delKV("access"), delKV("sync")]);
     setAccess(null);
-    setUsageState(null);
+    setSends(null);
+    setSynced(null);
   }, []);
 
-  const giveConsent = useCallback(async () => {
-    await setKV("ai-consent", { at: new Date().toISOString() });
-    setConsent(true);
+  const setAccount = useCallback(async (account: AccountView) => {
+    const cur = await getKV("access");
+    if (!cur) return;
+    const next = { ...cur, account, coach: account.coach };
+    await setKV("access", next);
+    setAccess(next);
   }, []);
 
-  const setUsage = useCallback((u: Partial<{ drafts: Usage; sends: Usage }>) => {
-    setUsageState(prev => (prev ? { ...prev, ...u } : prev));
+  const withConsent = useCallback((then: () => void) => { if (consent) then(); else setAsking({ then }); }, [consent]);
+
+  // One application: the server writes the kit, checks it and counts it; the result is saved here.
+  const writeKit = useCallback(async (app: Application, inLang: Lang): Promise<KitResult> => {
+    const copy = COPY[langRef.current], words = KIT[langRef.current];
+    if (!access) return { ok: false, error: words.kit.needPlan };
+    try {
+      const { job } = app;
+      const res = await fetch("/api/agent/tailor/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access: { kind: access.kind, proof: access.proof },
+          lang: inLang,
+          profile: { name: profile.name, headline: profile.headline, roles: profile.roles, languages: profile.languages, skills: profile.skills },
+          cvText: profile.cvText,
+          job: { id: app.jobId, title: job.title, company: job.company, location: job.location, description: job.description, url: job.url },
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.account) await setAccount(data.account as AccountView);
+      if (!res.ok || !data?.draft) {
+        const code = String(data?.error ?? "");
+        return { ok: false, code, error: words.err[code] ?? copy.access.err[code] ?? data?.error ?? copy.common.error };
+      }
+      const draft = data.draft as Draft;
+      const now = new Date().toISOString();
+      const before = app.status === "saved" || app.status === "approved" || app.status === "prepared";
+      const next: Application = {
+        ...app, draft, approvedAt: null, versions: [draft, ...(app.versions ?? [])].slice(0, 3),
+        status: before ? "prepared" : app.status,
+        history: app.status === "saved" ? [...app.history, { at: now, status: "prepared" }] : app.history,
+      };
+      await upsertApp(next);
+      return { ok: true, app: next, charged: Boolean(data.charged), dropped: Number(data.dropped) || 0, account: data.account as AccountView };
+    } catch {
+      return { ok: false, error: copy.common.error };
+    }
+  }, [access, profile, setAccount, upsertApp]);
+
+  const returnApp = useCallback(async (app: Application): Promise<boolean> => {
+    let back = false;
+    if (access && app.versions?.length) {
+      try {
+        const res = await fetch("/api/agent/return/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access: { kind: access.kind, proof: access.proof }, jobId: app.jobId }) });
+        const data = await res.json().catch(() => null);
+        if (data?.account) await setAccount(data.account as AccountView);
+        back = Boolean(res.ok && data?.ok);
+      } catch { /* told to the customer as not given back */ }
+    }
+    await upsertApp({ ...app, closed: true, status: "withdrawn", history: [...app.history, { at: new Date().toISOString(), status: "withdrawn" }] });
+    return back;
+  }, [access, setAccount, upsertApp]);
+
+  const readMatches = useCallback(async (jobs: Job[]): Promise<string | null> => {
+    const copy = COPY[langRef.current], words = KIT[langRef.current];
+    if (!access) return words.kit.needPlan;
+    try {
+      const res = await fetch("/api/agent/shortlist/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access: { kind: access.kind, proof: access.proof }, lang: langRef.current, name: profile.name, cvText: profile.cvText, jobs: jobs.map(j => ({ id: j.id, title: j.title, company: j.company, location: j.location, description: j.description.slice(0, 3000) })) }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !Array.isArray(data?.verdicts)) { const code = String(data?.error ?? ""); return words.err[code] ?? copy.access.err[code] ?? data?.error ?? copy.common.error; }
+      const next = { ...verdicts };
+      for (const v of data.verdicts as ({ id: string } & Verdict)[]) next[v.id] = { verdict: v.verdict, reason: v.reason };
+      setVerdicts(next);
+      await setKV("verdicts", next);
+      return null;
+    } catch {
+      return copy.common.error;
+    }
+  }, [access, profile, verdicts]);
+
+  // Kept on all devices: saved a few seconds after the last change, and on request.
+  const syncOn = useCallback(async () => {
+    const acc = await getKV("access");
+    if (!acc) return false;
+    const r = await syncNow(acc);
+    if (r.changed) await load();
+    if (r.ok) setSynced(new Date().toISOString());
+    return r.ok;
+  }, [load]);
+  const syncOff = useCallback(async () => {
+    const acc = await getKV("access");
+    if (acc) await forgetStored(acc);
+    await delKV("sync");
+    setSynced(null);
   }, []);
+  const isSynced = synced !== null;
+  const firstChange = useRef(true);
+  useEffect(() => {
+    if (!ready || !isSynced) return;
+    if (firstChange.current) { firstChange.current = false; return; }
+    const id = window.setTimeout(() => { void syncOn(); }, 4000);
+    return () => window.clearTimeout(id);
+  }, [apps, profile, hidden, ready, isSynced, syncOn]);
 
   const skills = useMemo(() => candidateSkills(profile), [profile]);
   const scored = useMemo<Scored[]>(() => {
@@ -283,10 +397,13 @@ export default function AgentApp() {
     pro: nameList(AI_TIERS.map(k => packageName(k, lang)), lang),
   }), [lang]);
 
+  const account = access?.account ?? null;
+  const canWrite = Boolean(status?.ai && !status.aiPaused && account?.active && account.applications.left > 0);
+
   const state: AgentState = {
-    lang, t, ready, persistent, status, profile, saveProfile, apps, upsertApp, removeApp, saveJob,
-    search, scored, searching, searchError, query, setQuery, runSearch, hidden, hideJob, access, usage, verifyAccess: verify,
-    forgetAccess, setUsage, consent, giveConsent, go, practise, view, appId, ivJob, countryLabel, pkg, reload: async () => { await load(); },
+    lang, t, k, ready, persistent, status, profile, saveProfile, apps, upsertApp, removeApp, saveJob,
+    search, scored, searching, searchError, query, setQuery, runSearch, hidden, hideJob, access, account, canWrite, sends, setSends, verifyAccess: verify,
+    forgetAccess, writeKit, returnApp, verdicts, readMatches, withConsent, synced, syncOn, syncOff, go, practise, view, appId, ivJob, countryLabel, pkg, reload: async () => { await load(); },
   };
 
   const counts: Partial<Record<View, number>> = {
@@ -297,7 +414,7 @@ export default function AgentApp() {
 
   return (
     <AgentContext.Provider value={state}>
-      <div className="zs za" dir={t.dir} lang={lang}>
+      <div className="zs za" dir={t.dir} lang={lang} style={fontsFor(lang)}>
         <a href="#za-main" className="z-skip">{lang === "fr" ? "Aller au contenu" : lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>
         <header className="za-top">
           <div className="za-top-in">
@@ -355,9 +472,23 @@ export default function AgentApp() {
           </main>
         </div>
 
+        <Modal open={asking !== null} onClose={() => setAsking(null)} title={k.consent.h} closeLabel={t.common.close}>
+          <p className="za-body-text">{k.consent.body(k.consent.who[status?.aiProvider ?? "workers-ai"])}</p>
+          <div className="za-actions">
+            <button type="button" className="z-btn z-btn-primary" onClick={async () => {
+              const then = asking?.then;
+              setAsking(null);
+              await setKV("ai-consent", { at: new Date().toISOString() });
+              setConsent(true);
+              then?.();
+            }}>{k.consent.ok}</button>
+            <button type="button" className="z-btn z-btn-quiet" onClick={() => setAsking(null)}>{t.common.cancel}</button>
+          </div>
+        </Modal>
+
         <footer className="za-foot">
           <p>
-            <Link href="/">Zenith Dubai CV</Link> · <Link href="/privacy/">{t.data.policy}</Link> · <Link href="/#packages">{t.access.packages}</Link>
+            <Link href="/">Zenith Dubai CV</Link> · <Link href="/privacy/">{t.data.policy}</Link> · <Link href="/pricing/">{t.access.packages}</Link>
           </p>
         </footer>
       </div>
