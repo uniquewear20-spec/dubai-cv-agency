@@ -21,12 +21,17 @@ function redisConfig(): { url: string; token: string } | null {
 
 export const sharedLimits = (): boolean => redisConfig() !== null;
 
+// The preview and the live site share one store (the free plan has one database), so everything the preview writes
+// carries a prefix of its own: a test never touches a customer's account, the counts or the spending of the live site.
+const SPACE = process.env.VERCEL_ENV === "preview" ? "preview:" : "";
+
+/** Runs commands in one round trip. The second word of every command is its key. */
 export async function redis(cmds: (string | number)[][]): Promise<unknown[]> {
   const cfg = redisConfig()!;
   const res = await fetch(`${cfg.url}/pipeline`, {
     method: "POST",
     headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmds),
+    body: JSON.stringify(cmds.map(([op, key, ...rest]) => [op, `${SPACE}${key}`, ...rest])),
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   });
