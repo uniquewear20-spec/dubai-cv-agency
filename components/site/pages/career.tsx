@@ -216,7 +216,7 @@ function Coaching() {
       <PageHead title={t(CO.h)} lede={t(CO.lede)}><Link className="z-btn z-btn-primary" href="/agent/#interview">{t(CO.try)}</Link></PageHead>
       <Section id="sessions" title={t(CO.talkH)}><Offers ids={["strategy", "narrative"]} /></Section>
       <Section id="interviews" title={t(CO.ivH)} intro={t(CO.ivI)} tone="paper"><Offers ids={["coach-30"]} /></Section>
-      <Section id="ebook" title={t(CO.readH)}>
+      <Section id="global-horizon" title={t(CO.readH)}>
         <div className="cs-book">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/the-global-horizon.webp" alt="" loading="lazy" />

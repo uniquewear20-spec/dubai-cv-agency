@@ -196,7 +196,7 @@ export default function BriefForm({ order, tokenGiven }: { order: BriefOrder | n
           <img src="/images/logo.png" alt="" width={92} height={52} className="ok-logo" />
         </Link>
         <div className="hd-lang" role="group" aria-label="Language">
-          {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={l.name} onClick={() => setLang(l.code)}>{l.label}</button>)}
+          {LANGS.map(l => <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={`${l.label} ${l.name}`} onClick={() => setLang(l.code)}>{l.label}</button>)}
         </div>
       </header>
 

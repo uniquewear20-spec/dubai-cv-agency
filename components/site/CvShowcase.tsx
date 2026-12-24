@@ -6,7 +6,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMedia } from "./useMedia";
 import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { CV_CONCEPTS, CV_FILTERS, FIELD_LABELS, type CvConcept, type CvField } from "@/lib/cv-concepts";
 import { pick, type L10n, type Lang } from "@/lib/site";
@@ -101,7 +102,7 @@ const Sheet = ({ n, size, className }: { n: number; size: 600 | 1400; className?
 );
 
 export default function CvShowcase({ lang }: { lang: Lang }) {
-  const reduce = useReducedMotion();
+  const reduce = useMedia("(prefers-reduced-motion: reduce)");
   const [filter, setFilter] = useState<Filter>("all");
   // /cv-examples/#ats opens on that kind.
   useEffect(() => {
@@ -256,7 +257,7 @@ export default function CvShowcase({ lang }: { lang: Lang }) {
                   <span className="z-tag">{t("sample", lang)}</span>
                 )}
               </div>
-              <h3 className="cvs-style z-serif">{itemName(active, lang)}</h3>
+              <h2 className="cvs-style z-serif">{itemName(active, lang)}</h2>
               {active.kind === "concept" ? (
                 <dl className="cvs-dl">
                   <div><dt>{t("approach", lang)}</dt><dd>{pick(active.concept.approach, lang)}</dd></div>
@@ -387,6 +388,7 @@ function Reader({ item, lang, onClose, onStep, canStep }: { item: Item; lang: La
 }
 
 const CSS = `
+html[data-theme="light"] .cvs .z-tag-gold{color:#6b5019}
 .cvs-h1{font-size:clamp(38px,4.8vw,64px);max-width:16ch;text-wrap:balance}
 .cvs-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px;margin-bottom:36px}
 .cvs-head .z-lede{max-width:58ch}
@@ -394,7 +396,7 @@ const CSS = `
 @media (max-width:900px){.cvs-head{grid-template-columns:1fr;gap:20px}.cvs-fictional{max-width:none}}
 .cvs-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 28px;scrollbar-width:none}
 .cvs-filters::-webkit-scrollbar{display:none}
-.cvs-count{font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}
+.cvs-count{font-size:12px;opacity:.82;font-variant-numeric:tabular-nums}
 .cvs-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 @media (max-width:1023px){
   .cvs-main{grid-template-columns:1fr}

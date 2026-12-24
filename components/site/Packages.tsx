@@ -139,7 +139,7 @@ function Scene({ id }: { id: string }) {
     <div className="oa-ways"><p><b>{t(X.mail)}</b><span>{t(X.mail2)}</span></p><p><b>{t(X.site)}</b><span>{t(X.site2)}</span></p></div>);
   return (
     <div className="oa-docs">
-      <div className="oa-sheet"><p className="oa-who">{t(X.name)}</p><p className="oa-role">{t(X.job)}</p><h5>{t(X.exp)}</h5><ul><li>{t(X.b1)}{id === "write" && <small>{t(X.from)}</small>}</li><li>{t(X.b2)}{id === "write" && <small>{t(X.from)}</small>}</li></ul></div>
+      <div className="oa-sheet"><p className="oa-who">{t(X.name)}</p><p className="oa-role">{t(X.job)}</p><p className="oa-exp">{t(X.exp)}</p><ul><li>{t(X.b1)}{id === "write" && <small>{t(X.from)}</small>}</li><li>{t(X.b2)}{id === "write" && <small>{t(X.from)}</small>}</li></ul></div>
       <div className="oa-sheet oa-letter"><p>{t(X.dear)}</p><p>{t(X.let)}</p><p>{t(X.name)}</p></div>
       {id === "approve" && <p className="oa-ok"><Check size={17} aria-hidden="true" />{t(X.ok)}</p>}
     </div>);
@@ -295,7 +295,7 @@ const CSS = `
 .oa-text{grid-column:1/-1;font-size:15.5px;line-height:1.6;color:var(--z-fg-2);max-width:54ch;display:none}
 .oa-steps [aria-selected="true"] .oa-text{display:block}
 .oa-stage{position:sticky;top:100px;min-height:430px;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(18px,2.6vw,36px);border-radius:20px;background:var(--z-surface-2)}
-.oa-note{margin-top:auto}
+.oa-stage .oa-note{margin-top:auto;color:var(--z-fg-2)}
 .oa-h{font-size:15px;font-weight:600}
 .oa-foot{font-size:14px;color:var(--z-fg-3)}
 .oa-list,.oa-track,.oa-ways{display:grid;gap:12px;margin-block:auto}
@@ -311,7 +311,7 @@ const CSS = `
 .oa-letter{margin-top:26px}
 .oa-who{font-size:19px;font-weight:600;line-height:1.2}
 .oa-role{margin-top:2px!important;color:#6b5a33}
-.oa-sheet h5{margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #b9a06a;font-size:13px;font-weight:600}
+.oa-sheet .oa-exp{margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid #b9a06a;font-size:13px;font-weight:600}
 .oa-sheet ul{margin:0;padding-inline-start:15px;display:grid;gap:8px;list-style:disc}
 .oa-sheet small{display:block;width:max-content;margin-top:3px;padding:1px 7px;border-radius:4px;background:#f6e7bd;font-size:11.5px}
 .oa-ok{position:absolute;inset-inline:18px;bottom:-16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:var(--z-gold);color:var(--z-on-gold);font-size:15px;font-weight:600}

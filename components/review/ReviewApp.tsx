@@ -205,7 +205,7 @@ html[data-theme="light"] .rv-paper{background:#ECE4D8}
 .rv-consent span{max-width:64ch}
 .rv-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .rv-privacy{font-size:14px;line-height:1.6;color:var(--ink3)}
-.rv-privacy a,.rv-done a{color:#7D5F22}
+.rv-privacy a,.rv-done a{color:#7D5F22;text-decoration:underline;text-underline-offset:3px}
 .rv-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .rv-error{font-size:15px;color:#A03232;min-height:1em}
 .rv-done{max-width:640px;display:grid;gap:12px}

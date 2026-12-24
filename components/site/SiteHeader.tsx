@@ -30,7 +30,7 @@ function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
   return (
     <div className="hd-lang" role="group" aria-label={t("language", lang)}>
       {LANGS.map(l => (
-        <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={l.name} onClick={() => setLang(l.code)}>
+        <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={`${l.label} ${l.name}`} onClick={() => setLang(l.code)}>
           {l.label}
         </button>
       ))}

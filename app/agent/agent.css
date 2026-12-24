@@ -537,3 +537,5 @@
 .za-inline .za-input { min-width: 0; max-width: 100%; }
 .za-holes .za-inline .za-input { flex: 1 1 100%; }
 @media (min-width: 641px) { .za-holes .za-inline .za-input { flex: 1 1 220px; } }
+
+html[data-theme="light"] .za-next li[data-done="false"] > span { color: var(--z-fg-2); }

@@ -35,7 +35,7 @@ function Body() {
   return (
     <>
       <PageHead title={t(T.h)} lede={t(T.lede)} aside={<BoardKey />}><CurrencySelect /><p className="z-small">{t(T.one)}</p></PageHead>
-      <section id="packages" className="pk-section" aria-label={t(T.board)}><div className="z-wrap z-wrap-wide"><PackageBoard /></div></section>
+      <section id="packages" className="pk-section" aria-labelledby="packages-h"><div className="z-wrap z-wrap-wide"><h2 id="packages-h" className="z-sr">{t(T.board)}</h2><PackageBoard /></div></section>
       <Section id="find" title={t(T.findH)} intro={t(T.findI)}><FindPackage /></Section>
       <Section id="application" title={t(T.appH)} intro={t(T.appI)}><OneApplication /></Section>
       <Section id="allowance" title={t(T.alH)}><Allowance /></Section>

@@ -20,7 +20,6 @@ const T = {
   hint: L("Choose someone to meet them. One is a real client; the others are fictional, with websites that work.", "Choisissez quelqu'un pour faire sa connaissance. L'un est un vrai client ; les autres sont fictifs, avec des sites qui fonctionnent.", "اختر شخصاً لتتعرّف عليه. أحدهم عميل حقيقي، والآخرون متخيَّلون ومواقعهم تعمل."),
   from: L("Yours starts from {p}.", "Le vôtre dès {p}.", "وموقعك ابتداءً من {p}."), real: L("Real client", "Vrai client", "عميل حقيقي"),
   show: L("Show portfolios made to", "Montrer les portfolios faits pour", "أظهر المواقع المصمَّمة من أجل"), all: L("Everyone", "Tout le monde", "الجميع"),
-  meet: L("Meet {n}, {r}", "Rencontrer {n}, {r}", "تعرّف على {n}، {r}"),
   and: L("And you.", "Et vous.", "وأنت."), place: L("This place is free.", "Cette place est libre.", "هذا المكان لك."),
 };
 
@@ -52,12 +51,12 @@ export default function Wall({ filter, setFilter, onMeet }: { filter: PurposeId 
           const [a, b] = twoLines(p.name), off = !fits(p);
           return (
             <li key={p.slug} data-off={off || undefined} style={{ viewTransitionName: `pw-${p.slug}` }}>
-              <a href={p.url} tabIndex={off ? -1 : undefined} aria-hidden={off || undefined} aria-label={t(T.meet, { n: p.name, r: p.role[lang] })}
+              <a href={p.url} tabIndex={off ? -1 : undefined} aria-hidden={off || undefined}
                 onPointerEnter={e => { if (e.pointerType === "mouse") setNear(off ? null : p); }} onFocus={() => setNear(p)} onBlur={() => setNear(null)}
                 onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onMeet(p, e.currentTarget.querySelector("img")!.getBoundingClientRect()); }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={preview.small(p.slug)} alt="" width={320} height={693} loading={i < 22 ? "eager" : "lazy"} decoding="async" draggable={false} style={{ backgroundColor: p.tone }} />
-                <span><bdi>{a}</bdi><b dir="ltr">{b}</b>{p.kind === "live" && <em>{t(T.real)}</em>}</span>
+                <span><bdi>{a}</bdi> <b dir="ltr">{b}</b>{p.kind === "live" && <em>{t(T.real)}</em>}<span className="z-sr">, {p.role[lang]}</span></span>
               </a>
             </li>);
         })}

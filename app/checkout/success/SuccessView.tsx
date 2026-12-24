@@ -163,7 +163,7 @@ export default function SuccessView({ order }: { order: OrderResult }) {
         </Link>
         <div className="hd-lang" role="group" aria-label="Language">
           {LANGS.map(l => (
-            <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={l.name} onClick={() => setLang(l.code)}>{l.label}</button>
+            <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} aria-label={`${l.label} ${l.name}`} onClick={() => setLang(l.code)}>{l.label}</button>
           ))}
         </div>
       </header>
