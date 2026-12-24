@@ -64,7 +64,6 @@ export const MORE: NavLink[] = [
 
 export const COMPANY: NavLink[] = [
   { href: "/about/#philosophy", name: L("Our approach", "Notre approche", "نهجنا") },
-  { href: "/about/#founder", name: L("Founder", "Le fondateur", "المؤسس") },
   { href: "/about/#working", name: L("How we work", "Notre façon de travailler", "طريقة عملنا") },
   { href: "/review/", name: L("Share your experience", "Partager votre expérience", "شارك تجربتك") },
 ];

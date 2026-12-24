@@ -27,6 +27,7 @@ const T = {
   pkH: L("Four packages, one AI job agent", "Quatre formules, un agent emploi IA", "أربع باقات ووكيل وظائف واحد"),
   pkI: L("A specialist writes your CV. The agent then writes an application for each job you choose, and you approve every one.", "Un spécialiste écrit votre CV. L'agent écrit ensuite une candidature pour chaque offre choisie, et vous validez chacune.", "يكتب مختص سيرتك، ثم يكتب الوكيل طلباً لكل وظيفة تختارها وتوافق أنت على كل طلب."),
   pkAll: L("Compare everything and see how it works", "Tout comparer et voir comment cela marche", "قارن كل شيء وشاهد كيف يعمل"),
+  pkT: L("First draft within 48 hours of your complete brief, changes for 30 days, and a full refund if you ask within 7 days.", "Première version sous 48 heures après votre brief complet, modifications pendant 30 jours, remboursement intégral sur demande sous 7 jours.", "المسودة الأولى خلال 48 ساعة من استلام معلوماتك كاملة، وتعديلات لمدة 30 يوماً، واسترداد كامل إذا طلبته خلال 7 أيام."),
   pfH: L("A website for one person: you", "Un site pour une personne : vous", "موقع لشخص واحد: أنت"),
   pfI: L("Personal portfolio websites for chefs, doctors, artists, engineers and executives. Each one is designed around the person, so no two look alike.", "Des sites portfolio pour chefs, médecins, artistes, ingénieurs et dirigeants. Chacun est conçu autour de la personne : aucun ne ressemble à un autre.", "مواقع تعريفية للطهاة والأطباء والفنانين والمهندسين والمديرين. كل موقع مصمَّم حول صاحبه، فلا يتشابه اثنان."),
   pfAll: L("Meet all {n}", "Découvrir les {n}", "تعرّف على الـ{n}"),
@@ -36,9 +37,6 @@ const T = {
   wsOpen: L("Open {name}", "Ouvrir {name}", "افتح {name}"),
   wsNote: L("The businesses are fictional.", "Les entreprises sont fictives.", "الشركات خيالية."),
   aiH: L("Three tools, and what each one costs", "Trois outils, et ce que chacun coûte", "ثلاث أدوات وتكلفة كل منها"),
-  whyH: L("A small practice with clear terms", "Un petit cabinet aux conditions claires", "مكتب صغير بشروط واضحة"),
-  whyT: L("Zenith was founded by Abdelilah El Khayir after more than eleven years in hospitality operations, including international luxury hospitality. The work is done with you, from what you have really done.", "Zenith a été fondé par Abdelilah El Khayir après plus de onze ans dans l'exploitation hôtelière, notamment dans l'hôtellerie de luxe internationale. Le travail se fait avec vous, à partir de ce que vous avez réellement accompli.", "أسس Zenith عبد الإله الخاير بعد أكثر من أحد عشر عاماً في تشغيل قطاع الضيافة، بما في ذلك الضيافة الفاخرة الدولية. ننجز العمل معك ومما أنجزته فعلاً."),
-  whyA: L("Meet the founder and read how we work", "Rencontrer le fondateur et notre façon de travailler", "تعرّف على المؤسس وطريقة عملنا"),
   goH: L("Where would you like to start?", "Par où souhaitez-vous commencer ?", "من أين تود أن تبدأ؟"),
 };
 
@@ -153,13 +151,6 @@ const TOOLS: { href: string; name: L10n; free: L10n; paid: L10n | null; go: L10n
 ];
 const A = { free: L("Free", "Gratuit", "مجاناً"), paid: L("Paid", "Payant", "مدفوع"), all: L("Free and paid, compared", "Gratuit et payant, comparés", "المجاني والمدفوع، مقارنةً") };
 
-const TERMS: [L10n, L10n][] = [
-  [L("48 hours", "48 heures", "48 ساعة"), L("to your first draft, counted from your complete brief", "jusqu'à votre première version, à compter de votre brief complet", "حتى المسودة الأولى من استلام معلوماتك كاملة")],
-  [L("30 days", "30 jours", "30 يوماً"), L("of changes after delivery, within your brief", "de modifications après livraison, dans le cadre du brief", "من التعديلات بعد التسليم ضمن معلوماتك")],
-  [L("7 days", "7 jours", "7 أيام"), L("to ask for a full refund", "pour demander un remboursement intégral", "لطلب استرداد كامل")],
-];
-const NEVER = L("We never invent experience or figures, and we never promise interviews, offers or visas. Employers decide those.", "Nous n'inventons jamais d'expérience ni de chiffres, et ne promettons jamais d'entretien, d'offre ou de visa. Ce sont les employeurs qui décident.", "لا نختلق خبرة أو أرقاماً، ولا نعد بمقابلات أو عروض أو تأشيرات. فهذه قرارات أصحاب العمل.");
-
 function Body() {
   const { t } = useSite();
   // Links to the old homepage sections go to the pages that hold them now.
@@ -193,6 +184,7 @@ function Body() {
 
       <Section id="packages" title={t(T.pkH)} intro={t(T.pkI)}>
         <PackageBoard brief />
+        <p className="z-body hm-terms">{t(T.pkT)}</p>
         <p className="hm-more"><Link className="z-link" href="/pricing/#application">{t(T.pkAll)}</Link></p>
       </Section>
 
@@ -231,19 +223,6 @@ function Body() {
         <p className="hm-more"><Link className="z-link" href="/ai-tools/">{t(A.all)}</Link></p>
       </Section>
 
-      <Section id="why" title={t(T.whyH)} tone="paper">
-        <div className="wz">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/about/founder-800.webp" alt={t(L("Abdelilah El Khayir, founder of Zenith Dubai", "Abdelilah El Khayir, fondateur de Zenith Dubai", "عبد الإله الخاير، مؤسس Zenith Dubai"))} loading="lazy" />
-          <div>
-            <p className="wz-t">{t(T.whyT)}</p>
-            <dl>{TERMS.map(([a, b]) => <div key={a.en}><dt className="z-serif">{t(a)}</dt><dd>{t(b)}</dd></div>)}</dl>
-            <p className="z-body">{t(NEVER)}</p>
-            <p><Link className="z-link" href="/about/">{t(T.whyA)}</Link></p>
-          </div>
-        </div>
-      </Section>
-
       <Section id="start" title={t(T.goH)}>
         <Rows>{START.map(s => <RowLink key={s.href} href={s.href} name={t(s.name)} line={s.line ? t(s.line) : ""} />)}</Rows>
       </Section>
@@ -257,6 +236,8 @@ export default function HomePage() {
 
 const CSS = `
 .hm-more{margin-top:30px}
+.hm-terms{margin-top:30px}
+.hm-terms+.hm-more{margin-top:12px}
 .wy{padding-block:clamp(64px,8vw,112px)}
 .wy-l{list-style:none;margin:clamp(28px,3.6vw,46px) 0 0;padding:0;display:flex;gap:14px;height:clamp(500px,46vw,620px)}
 .wy-i{flex:1 1 0;min-width:0;border-radius:18px;overflow:hidden;background:var(--z-surface-2);transition:flex-grow .7s cubic-bezier(.22,1,.36,1)}
@@ -339,14 +320,5 @@ const CSS = `
 @media (min-width:960px){.at .z-btn{justify-self:end}}
 @media (max-width:599px){.at li{grid-template-columns:minmax(0,1fr)}.at p[data-none]{display:none}}
 
-.wz{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center}
-.wz img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%;border-radius:4px;background:#0a0907}
-.wz-t{font-family:var(--font-serif),Georgia,serif;font-size:clamp(20px,1.9vw,26px);line-height:1.5;text-wrap:pretty}
-[dir="rtl"] .wz-t{font-family:var(--font-arabic-serif),var(--font-arabic),serif;line-height:1.8}
-.wz dl{margin:30px 0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-block:1px solid var(--z-rule-strong);padding:20px 0}
-.wz dt{font-size:28px;line-height:1.2}
-.wz dd{margin-top:4px;font-size:14.5px;line-height:1.5;color:var(--z-fg-2)}
-.wz .z-body+p{margin-top:16px}
-@media (max-width:799px){.wz{grid-template-columns:minmax(0,1fr)}.wz img{max-width:320px}.wz dl{grid-template-columns:minmax(0,1fr);gap:14px}}
 @media (prefers-reduced-motion:reduce){.wy-i,.wy-i *,.cx-page,.hp-row img,.hw>img,.hw-now button{transition:none}}
 `;

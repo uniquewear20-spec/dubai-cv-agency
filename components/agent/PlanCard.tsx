@@ -7,6 +7,7 @@ import Link from "next/link";
 import Ticks from "@/components/site/Ticks";
 import { servicePrice } from "@/lib/offer/services";
 import { SERVICE_PLANS } from "@/lib/offer/plans";
+import { AI_NOTE } from "@/lib/offer/aiNote";
 import { useAgent } from "./context";
 import { Notice, fmtDate } from "./parts";
 
@@ -59,6 +60,7 @@ export default function PlanCard() {
         <div>
           <h2 className="za-h2">{k.plan.noneH}</h2>
           <p className="za-body-text">{k.plan.noneBody}</p>
+          {status?.aiState && status.aiState !== "ok" && <Notice tone="info">{AI_NOTE.tool[status.aiState][lang]}</Notice>}
           <p><Link href="/pricing/" className="z-btn z-btn-primary z-btn-small">{k.plan.see}</Link></p>
         </div>
         <Unlock />

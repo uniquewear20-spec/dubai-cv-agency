@@ -1,8 +1,5 @@
 // components/about/copy.ts — every word on the About page, in English, French and Arabic.
-// Founder facts come only from the verified background the founder supplied (Nov 2026):
-// 11+ years hospitality operations and management, including international luxury hospitality;
-// 7+ years in Dubai; 7+ years building businesses (business development, e-commerce, UI/UX,
-// web development, digital media). No degrees, awards, employers or results are claimed.
+// It speaks for the practice and names nobody (owner's decision, 24 Dec 2026).
 // Service promises match lib/offer and the policies: first draft within 48 hours of a complete brief,
 // changes for 30 days within the brief, refund within 7 days.
 
@@ -10,17 +7,15 @@ import type { L10n } from "@/lib/site";
 
 type L = L10n;
 
-export const FOUNDER_NAME = "Abdelilah El Khayir";
-
 export const META = {
   title: "About Zenith Dubai",
   description:
-    "Zenith Dubai was founded by a hospitality operator: CVs, LinkedIn profiles, AI-prepared applications and interview practice for professionals, and websites for people and businesses.",
+    "How Zenith Dubai works: CVs, LinkedIn profiles, AI-prepared applications and interview practice for professionals, and websites for people and businesses.",
 };
 
 export const CHAPTERS: { id: string; label: L }[] = [
   { id: "philosophy", label: { en: "Philosophy", fr: "Philosophie", ar: "فلسفتنا" } },
-  { id: "founder", label: { en: "Founder", fr: "Fondateur", ar: "المؤسس" } },
+  { id: "hospitality", label: { en: "From hospitality", fr: "Esprit hôtelier", ar: "روح الضيافة" } },
   { id: "disciplines", label: { en: "Disciplines", fr: "Disciplines", ar: "التخصصات" } },
   { id: "markets", label: { en: "Markets", fr: "Marchés", ar: "الأسواق" } },
   { id: "working", label: { en: "Working together", fr: "Travailler ensemble", ar: "العمل معاً" } },
@@ -85,64 +80,23 @@ export const PHILOSOPHY = {
   ],
 };
 
-export const FOUNDER = {
-  role: { en: "Founder & CEO", fr: "Fondateur et PDG", ar: "المؤسس والرئيس التنفيذي" } as L,
-  statement: {
+export const HOSPITALITY = {
+  h2: {
     en: "A first impression is designed, not improvised.",
     fr: "Une première impression se conçoit, elle ne s'improvise pas.",
     ar: "الانطباع الأول يُصمَّم، لا يُرتجل.",
   } as L,
-  story: [
-    {
-      en: `${FOUNDER_NAME} spent more than eleven years in hospitality operations and management, including international luxury hospitality, and more than seven years in Dubai. In that world, guests never see the preparation behind a flawless evening. They only feel the result.`,
-      fr: `${FOUNDER_NAME} a passé plus de onze ans dans l'exploitation et le management hôteliers, notamment dans l'hôtellerie de luxe internationale, et plus de sept ans à Dubaï. Dans cet univers, le client ne voit jamais la préparation derrière une soirée parfaite. Il n'en ressent que le résultat.`,
-      ar: "أمضى مؤسس Zenith Dubai أكثر من أحد عشر عاماً في تشغيل قطاع الضيافة وإدارته، بما في ذلك الضيافة الفاخرة الدولية، وأكثر من سبع سنوات في دبي. في ذلك العالم، لا يرى الضيف التحضير الذي يقف خلف أمسية مثالية، بل يشعر بالنتيجة فقط.",
-    },
-    {
-      en: "Alongside operations, he spent more than seven years building businesses of his own, across business development, e-commerce, UI/UX design, web development and digital media.",
-      fr: "En parallèle, il a consacré plus de sept ans à bâtir ses propres activités : développement commercial, e-commerce, design UI/UX, développement web et médias numériques.",
-      ar: "وإلى جانب العمليات، أمضى أكثر من سبع سنوات في بناء مشاريعه الخاصة في تطوير الأعمال والتجارة الإلكترونية وتصميم واجهات المستخدم وتجربته وتطوير المواقع والإعلام الرقمي.",
-    },
-    {
-      en: "Zenith Dubai joins the two. Hospitality taught him that the way a person is presented decides how they are received. Building digital products taught him how to make that quality repeatable. The company runs on both: human judgement on every document, and technology that carries the heavy work around it.",
-      fr: "Zenith Dubai réunit les deux. L'hôtellerie lui a appris que la manière dont une personne est présentée décide de la façon dont elle est reçue. La création de produits numériques lui a appris à rendre cette qualité reproductible. L'entreprise repose sur les deux : un jugement humain sur chaque document, et une technologie qui prend en charge le travail lourd autour.",
-      ar: "تجمع Zenith Dubai بين العالمين. علّمته الضيافة أن طريقة تقديم الشخص تحدد كيف يُستقبَل، وعلّمه بناء المنتجات الرقمية كيف يجعل هذه الجودة قابلة للتكرار. وتقوم الشركة على الأمرين معاً: حكم بشري على كل مستند، وتقنية تتولى العمل الثقيل من حوله.",
-    },
-  ] as L[],
-  quote: {
-    en: "A well-written document is not enough. A career needs positioning, strategy, technology, presentation and execution.",
-    fr: "Un document bien écrit ne suffit pas. Une carrière demande un positionnement, une stratégie, de la technologie, une présentation et une exécution.",
-    ar: "المستند المكتوب جيداً لا يكفي. المسيرة المهنية تحتاج إلى تموضع واستراتيجية وتقنية وحسن تقديم وتنفيذ.",
+  intro: {
+    en: "Luxury hospitality runs on habits the guest rarely notices. Three of them shape every order here.",
+    fr: "L'hôtellerie de luxe repose sur des habitudes que le client remarque rarement. Trois d'entre elles guident chaque commande ici.",
+    ar: "تقوم الضيافة الفاخرة على عادات نادراً ما يلاحظها الضيف. وثلاث منها توجّه كل طلب لدينا.",
   } as L,
-  /** What hospitality taught him, and where the customer meets it. */
+  /** The habit, and where the customer meets it. */
   means: [
     [{ en: "Know the guest before they arrive", fr: "Connaître le client avant son arrivée", ar: "اعرف الضيف قبل وصوله" }, { en: "We read your career and the job you want before we write a line.", fr: "Nous lisons votre parcours et le poste visé avant d'écrire une ligne.", ar: "نقرأ مسيرتك والوظيفة التي تريدها قبل أن نكتب سطراً." }],
     [{ en: "The guest never sees the preparation", fr: "Le client ne voit jamais la préparation", ar: "الضيف لا يرى التحضير" }, { en: "You receive finished work to read and correct, not questions about our process.", fr: "Vous recevez un travail abouti à relire et corriger, pas des questions sur notre méthode.", ar: "تستلم عملاً مكتملاً تقرؤه وتصححه، لا أسئلة عن طريقتنا." }],
     [{ en: "Promise only what the house can serve", fr: "Ne promettre que ce que la maison peut servir", ar: "لا تعد إلا بما تستطيع تقديمه" }, { en: "Every price, number and limit is written on the page before you pay.", fr: "Chaque prix, chaque nombre et chaque limite est écrit sur la page avant le paiement.", ar: "كل سعر ورقم وحد مكتوب في الصفحة قبل أن تدفع." }],
   ] as [L, L][],
-  facts: [
-    {
-      value: { en: "11+ years", fr: "11+ ans", ar: "أكثر من 11 عاماً" } as L,
-      label: { en: "Hospitality operations and management", fr: "Exploitation et management hôteliers", ar: "تشغيل قطاع الضيافة وإدارته" } as L,
-    },
-    {
-      value: { en: "7+ years", fr: "7+ ans", ar: "أكثر من 7 سنوات" } as L,
-      label: { en: "Working in Dubai", fr: "À Dubaï", ar: "في دبي" } as L,
-    },
-    {
-      value: { en: "7+ years", fr: "7+ ans", ar: "أكثر من 7 سنوات" } as L,
-      label: {
-        en: "Building businesses: business development, e-commerce, UI/UX, web, digital media",
-        fr: "Création d'entreprises : développement commercial, e-commerce, UI/UX, web, médias numériques",
-        ar: "بناء المشاريع: تطوير الأعمال، التجارة الإلكترونية، تجربة المستخدم، الويب، الإعلام الرقمي",
-      } as L,
-    },
-  ],
-  alt: {
-    en: `${FOUNDER_NAME}, founder and CEO of Zenith Dubai`,
-    fr: `${FOUNDER_NAME}, fondateur et PDG de Zenith Dubai`,
-    ar: `${FOUNDER_NAME}، مؤسس Zenith Dubai ورئيسها التنفيذي`,
-  } as L,
 };
 
 export const DISCIPLINES = {

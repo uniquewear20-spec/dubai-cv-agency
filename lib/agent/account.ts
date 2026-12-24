@@ -49,7 +49,26 @@ const jobKey = (id: string) => createHash("sha256").update(id).digest("hex").sli
 
 /** Days on which the AI could not write because of us (a cap, the provider's refusal). Each one is added to every account open on it. */
 const DOWN = "zagent:ai-down";
-export const noteAiDown = (): Promise<unknown> => run([["HSETNX", DOWN, new Date().toISOString().slice(0, 10), "1"], ["EXPIRE", DOWN, KEEP]]).catch(() => undefined);
+const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
+const daysFrom = (since: string): string[] => {
+  const out: string[] = [];
+  for (let t = Date.parse(since); t <= Date.now() && out.length < 400; t += DAY) out.push(dayOf(t));
+  return out;
+};
+/** The AI can't write: today is lost, and so is every day from now until aiBack(), also those on which nobody looks. */
+export const noteAiDown = (): Promise<unknown> =>
+  run([["HSETNX", DOWN, dayOf(Date.now()), "1"], ["HSETNX", DOWN, "since", dayOf(Date.now())], ["EXPIRE", DOWN, KEEP]]).catch(() => undefined);
+/** The day the AI stopped writing, or null while it works. */
+export const aiDownSince = async (): Promise<string | null> => {
+  const [since] = await run([["HGET", DOWN, "since"]]).catch(() => [null]);
+  return typeof since === "string" ? since : null;
+};
+/** The AI writes again: the days in between are written down and the count stops. */
+export async function aiBack(): Promise<void> {
+  const since = await aiDownSince();
+  if (since) await run([...daysFrom(since).map(d => ["HSETNX", DOWN, d, "1"]), ["HDEL", DOWN, "since"]]).catch(() => undefined);
+}
+const lostDays = (h: Record<string, string>): string[] => [...new Set([...Object.keys(h).filter(k => k !== "since"), ...(h.since ? daysFrom(h.since) : [])])];
 
 function view(p: Purchase, a: Record<string, string>, down: string[] = []): AccountView {
   const start = Date.parse(a.start ?? "") || p.paidAt;
@@ -75,7 +94,7 @@ export async function openAccount(p: Purchase): Promise<AccountView> {
     ["HGETALL", acct(p)],
     ["HGETALL", DOWN],
   ]);
-  return view(p, toMap(out[2]), Object.keys(toMap(out[3])));
+  return view(p, toMap(out[2]), lostDays(toMap(out[3])));
 }
 
 export type TakeResult = { ok: true; charged: boolean; version: number; account: AccountView } | { ok: false; why: "ended" | "used-up" | "daily"; account: AccountView };

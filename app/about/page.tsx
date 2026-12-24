@@ -1,4 +1,4 @@
-// app/about/page.tsx — About Zenith Dubai: the founder, the four disciplines, the method, the markets.
+// app/about/page.tsx — About Zenith Dubai: the approach, the four disciplines, the markets, the method.
 import type { Metadata } from "next";
 import { ICONS } from "@/lib/offer/meta";
 import AboutApp from "@/components/about/AboutApp";

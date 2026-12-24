@@ -248,6 +248,7 @@ async function messages(via: "anthropic" | "gateway", ask: Ask, user: string, ti
     if (data?.stop_reason === "refusal") throw new AiError("The AI declined to write this draft.");
     if (data?.stop_reason === "max_tokens") throw new AiError("The draft came back incomplete. Try again.", true);
     if (!ask.light) workingModel = model;
+    await noteAnswer();
     // The answer comes after what the model thought, which arrives as blocks of another type.
     return { text: data?.content?.filter(b => b.type === "text").map(b => b.text ?? "").join("") ?? "", model };
   }
@@ -324,8 +325,13 @@ async function workersAi(ask: Ask, user: string, timeoutMs: number): Promise<{ t
 /** What the owner has to solve, in words: the provider answered 401, 402 or 403 for every model. */
 const BLOCKED = "ai-blocked";
 export const aiBlocked = (): Promise<boolean> => wasMarked(BLOCKED).catch(() => false);
+/** It answered in the last six hours; it has answered at all in the last month. */
+const ANSWERED = "ai-answered", KNOWN = "ai-known";
+const noteAnswer = (): Promise<unknown> => Promise.all([firstTime(ANSWERED, 6 * 3600), firstTime(KNOWN, 30 * 86_400)]).catch(() => undefined);
+export const aiAnswered = (): Promise<boolean> => wasMarked(ANSWERED).catch(() => false);
+export const aiKnown = (): Promise<boolean> => wasMarked(KNOWN).catch(() => false);
 async function blockAi(via: string, status: number, type: string, message: string): Promise<void> {
-  await firstTime(BLOCKED, 600).catch(() => true);
+  await Promise.all([firstTime(BLOCKED, 600), unmark(ANSWERED)]).catch(() => undefined);
   const to = adminAddress();
   if (!to || !emailConfigured() || !(await firstTime(`ai-blocked-mail:${new Date().toISOString().slice(0, 10)}`, 86_400).catch(() => false))) return;
   await sendMail({
@@ -341,12 +347,13 @@ const askAi = (ask: Ask, user: string, timeoutMs: number, identity?: string): Pr
 
 export interface AiCheck { ok: boolean; provider: AiProvider | null; model?: string; ms?: number; /** "owner": a card, credit or a key is missing. */ problem?: "off" | "owner" | "failed" | "limit"; checkedAt: string }
 let lastCheck: { at: number; result: AiCheck } | null = null;
-/** Asks the writing model for one word, to know whether it answers. A fifth of a cent; remembered for five minutes. */
-export async function checkAi(identity?: string): Promise<AiCheck> {
+/** Asks the writing model for one word, to know whether it answers. A fifth of a cent; remembered for five minutes.
+ *  "ready": the website asking for itself (lib/agent/ready.ts), which happens at most every ten minutes. */
+export async function checkAi(identity?: string, why: "asked" | "ready" = "asked"): Promise<AiCheck> {
   if (lastCheck && Date.now() - lastCheck.at < 5 * 60_000) return lastCheck.result;
   const provider = aiProvider(), started = Date.now(), base = { provider, checkedAt: new Date().toISOString() };
   if (!provider) return { ok: false, problem: "off", ...base };
-  if (!(await takeDaily("ai-check", 24).catch(() => false))) return { ok: false, problem: "limit", ...base };
+  if (!(await takeDaily(why === "ready" ? "ai-ready" : "ai-check", why === "ready" ? 200 : 24).catch(() => false))) return { ok: false, problem: "limit", ...base };
   let result: AiCheck;
   try {
     const out = await askAi({

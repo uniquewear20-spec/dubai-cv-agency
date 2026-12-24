@@ -9,6 +9,7 @@ import { START } from "@/lib/offer/nav";
 import { PER_DAY, PLANS, SERVICE_PLANS, VERSIONS } from "@/lib/offer/plans";
 import { servicePrice } from "@/lib/offer/services";
 import { CONTACT_EMAIL, waLink } from "@/lib/site";
+import AiNotice from "../AiNotice";
 import CvShowcase from "../CvShowcase";
 import Inside, { Shot } from "../Inside";
 import { OneApplication } from "../Packages";
@@ -67,13 +68,14 @@ const TABLE: { name: L10n; free: L10n | boolean; pack: L10n | boolean }[] = [
 ];
 
 function AiTools() {
-  const { t, buy, price } = useSite();
+  const { t, lang, buy, price } = useSite();
   const cell = (v: L10n | boolean) => (typeof v === "boolean" ? <span data-no={!v || undefined}>{t(v ? AI.yes : AI.no)}</span> : <>{t(v)}</>);
   return (
     <>
       <Css />
       <PageHead title={t(AI.h)} lede={t(AI.lede)}><Link className="z-btn z-btn-primary" href="/x-ray/">{t(AI.xray)}</Link><Link className="z-btn z-btn-quiet" href="/agent/">{t(AI.open)}</Link></PageHead>
       <Section id="compare" title={t(AI.tableH)}>
+        <AiNotice lang={lang} kind="tool" />
         <table className="mt">
           <thead><tr><th scope="col">{t(AI.what)}</th><th scope="col">{t(AI.free)}</th><th scope="col">{t(AI.pack)}</th></tr></thead>
           <tbody>{TABLE.map(r => <tr key={r.name.en}><th scope="row">{t(r.name)}</th><td>{cell(r.free)}</td><td>{cell(r.pack)}</td></tr>)}</tbody>

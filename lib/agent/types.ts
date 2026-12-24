@@ -287,6 +287,8 @@ export interface AgentStatus {
   ai: boolean;
   /** AI drafting is on but paused by the daily or monthly spending cap. */
   aiPaused?: boolean;
+  /** Whether it writes right now; "soon" until it has answered for the first time. */
+  aiState?: import("@/lib/offer/aiNote").AiState;
   /** Which AI service writes drafts: free Cloudflare Workers AI, or Anthropic only if chosen explicitly. */
   aiProvider?: "workers-ai" | "anthropic" | "gateway" | null;
   model: string | null;

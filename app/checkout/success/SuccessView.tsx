@@ -1,5 +1,6 @@
 "use client";
 // app/checkout/success/SuccessView.tsx — what the customer sees after PayPal.
+import AiNotice from "@/components/site/AiNotice";
 import Link from "next/link";
 import { INFO, type ServiceId } from "@/lib/offer/services";
 import { fontsFor } from "@/components/site/arabicFonts";
@@ -197,6 +198,7 @@ export default function SuccessView({ order }: { order: OrderResult }) {
             <section className="ok-next" aria-labelledby="ok-agent-h">
               <h2 id="ok-agent-h" className="z-h3">{t(paid.plan.applications ? "agentH" : "coachH", lang)}</h2>
               <p className="z-body" style={{ marginTop: 8 }}>{t(paid.plan.applications ? "agentBody" : "coachBody", lang).replace("{a}", nApps(paid.plan.applications)[lang]).replace("{d}", nDays(paid.plan.days)[lang])}</p>
+              {paid.plan.applications > 0 && <AiNotice lang={lang} />}
               <div className="ok-actions"><a className={`z-btn ${paid.brief ? "z-btn-quiet" : "z-btn-primary"}`} href={`/agent/?access=${encodeURIComponent(paid.orderId)}`}>{t("agent", lang)}</a></div>
             </section>
           )}

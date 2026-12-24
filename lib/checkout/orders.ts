@@ -14,6 +14,8 @@ import { NO_BRIEF } from "@/lib/offer/brief";
 import { PLANS, SERVICE_PLANS, nApps, nDays, type AgentPlan } from "@/lib/offer/plans";
 import { INFO, type ServiceId } from "@/lib/offer/services";
 import { firstTime } from "@/lib/agent/limits";
+import { aiStateSeen } from "@/lib/agent/ready";
+import { AI_NOTE } from "@/lib/offer/aiNote";
 
 export interface OrderFacts {
   orderId: string;
@@ -168,7 +170,8 @@ export async function sendPaidOrderEmails(f: OrderFacts, source: "confirmation p
   const c = CUSTOMER[f.lang];
   const localLabel = f.tier ? pick(packageByKey(f.tier).name, f.lang) : f.items.length ? f.items.map(i => INFO[i as ServiceId]?.name[f.lang] ?? i).join(", ") : f.label;
   const agent = f.plan ? (f.plan.applications ? c.agent : c.coach)(f.plan, agentUrl(f.orderId)) : "";
-  const lines = [c.thanks(localLabel), f.brief ? c.next : "", f.ebook ? c.ebook : "", agent, f.brief ? c.timing : ""].filter(Boolean);
+  const ai = f.plan?.applications ? await aiStateSeen().catch(() => "ok" as const) : "ok";
+  const lines = [c.thanks(localLabel), f.brief ? c.next : "", f.ebook ? c.ebook : "", agent, ai === "ok" ? "" : AI_NOTE.pack[ai][f.lang], f.brief ? c.timing : ""].filter(Boolean);
   // The one thing to do next: the brief, or opening the agent when nothing else was bought.
   const cta = f.brief ? { label: c.cta, href: link } : f.plan ? { label: c.open, href: agentUrl(f.orderId) } : undefined;
   try {

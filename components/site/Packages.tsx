@@ -13,6 +13,7 @@ import { L, type L10n } from "@/lib/offer/l10n";
 import { PER_DAY, PLANS, RETURN_SHARE, SERVICE_PLANS, VERSIONS, nApps, nDays } from "@/lib/offer/plans";
 import { servicePrice } from "@/lib/offer/services";
 import { PACKAGES, type PackageDef } from "@/lib/packages";
+import AiNotice from "./AiNotice";
 import { Price } from "./parts";
 import { useSite } from "./SiteShell";
 
@@ -67,9 +68,11 @@ function Column({ p }: { p: PackageDef }) {
 
 /** The four packages side by side. `brief`: on a phone, only what each is for, holds and costs, with a link to the rest. */
 export function PackageBoard({ brief }: { brief?: boolean }) {
+  const { lang } = useSite();
   return (
     <div className="pk-wrap" data-brief={brief || undefined}>
       <style href="zenith-packages" precedence="medium">{CSS}</style>
+      <AiNotice lang={lang} />
       <div className="pk-grid">{PACKAGES.map(p => <Column key={p.key} p={p} />)}</div>
     </div>
   );

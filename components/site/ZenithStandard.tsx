@@ -1,6 +1,6 @@
 // components/site/ZenithStandard.tsx — the trust chapter: what Zenith commits to, what it will never
 // do, and (only when they exist) client statements published with written consent.
-// No ratings, review counts or invented statements, by design. Used on the homepage and About.
+// No ratings, review counts or invented statements, by design. Used on About.
 
 import React from "react";
 import { pick, type L10n, type Lang } from "@/lib/site";
@@ -19,13 +19,6 @@ const T = {
     ar: "لا تظهر آراء العملاء هنا إلا بموافقتهم الكتابية.",
   } as L,
   share: { en: "Are you a Zenith client? Share your experience", fr: "Vous êtes client de Zenith ? Partagez votre expérience", ar: "هل أنت عميل لدى Zenith؟ شارك تجربتك" } as L,
-  founder: {
-    en: "Founded by Abdelilah El Khayir, after more than eleven years in hospitality operations, including international luxury hospitality.",
-    fr: "Fondée par Abdelilah El Khayir, après plus de onze ans dans l'exploitation hôtelière, notamment dans l'hôtellerie de luxe internationale.",
-    ar: "أسسها Abdelilah El Khayir بعد أكثر من أحد عشر عاماً في تشغيل قطاع الضيافة، بما في ذلك الضيافة الفاخرة الدولية.",
-  } as L,
-  about: { en: "About Zenith", fr: "À propos de Zenith", ar: "عن Zenith" } as L,
-  founderAlt: { en: "Abdelilah El Khayir, founder of Zenith Dubai", fr: "Abdelilah El Khayir, fondateur de Zenith Dubai", ar: "Abdelilah El Khayir، مؤسس Zenith Dubai" } as L,
 };
 
 const COMMIT: L[] = [
@@ -109,16 +102,13 @@ html[data-theme="light"] .zst{--p:#ECE4D8}
 [dir="rtl"] .zst-quotes blockquote{font-family:var(--font-arabic-serif),serif}
 .zst-quotes figcaption{margin-top:12px;font-size:14px;color:var(--ink3)}
 .zst-foot{margin-top:clamp(40px,5vw,64px);display:grid;gap:20px}
-.zst-founder{display:flex;align-items:center;gap:16px;max-width:640px}
-.zst-founder img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 16%;flex:none;background:#0A0907}
-.zst-founder p{font-size:16px;line-height:1.6;color:var(--ink2)}
 .zst a{color:var(--gold-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .zst a:hover{text-decoration-thickness:2px}
 .zst a:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px;border-radius:2px}
 .zst-note{font-size:15px;line-height:1.6;color:var(--ink3)}
 `;
 
-export default function ZenithStandard({ lang, withFounder = false }: { lang: Lang; withFounder?: boolean }) {
+export default function ZenithStandard({ lang }: { lang: Lang }) {
   const quotes = publishedTestimonials();
   return (
     <section id="standard" className="zst" aria-labelledby="zst-h">
@@ -158,12 +148,6 @@ export default function ZenithStandard({ lang, withFounder = false }: { lang: La
         </div>
 
         <div className="zst-foot">
-          {withFounder && (
-            <div className="zst-founder">
-              <img src="/about/founder-480.webp" alt={pick(T.founderAlt, lang)} width={56} height={56} loading="lazy" decoding="async" />
-              <p>{pick(T.founder, lang)} <a href="/about/">{pick(T.about, lang)}</a></p>
-            </div>
-          )}
           <p className="zst-note">
             {quotes.length === 0 && <>{pick(T.consentNote, lang)} </>}
             <a href="/review/">{pick(T.share, lang)}</a>

@@ -13,6 +13,8 @@ import { PLANS, SERVICE_PLANS, nApps, nDays } from "@/lib/offer/plans";
 import { INFO, type ServiceId } from "@/lib/offer/services";
 import { betterPackage, packageByKey, packagePrice } from "@/lib/packages";
 import { waLink } from "@/lib/site";
+import { AI_NOTE } from "@/lib/offer/aiNote";
+import { useAiState } from "./AiNotice";
 import { PayLogo } from "./payLogos";
 import { useSite } from "./SiteShell";
 
@@ -45,24 +47,8 @@ const T = {
   wa: L("Message us on WhatsApp", "Écrire sur WhatsApp", "راسلنا عبر واتساب"),
   checking: L("Checking that AI applications are available right now…", "Vérification de la disponibilité des candidatures IA…", "نتحقق من توفر الطلبات بالذكاء الاصطناعي الآن…"),
   paused: L("AI applications aren't available right now, so this isn't on sale until they are. The agent's free tools work as usual.", "Les candidatures IA ne sont pas disponibles pour le moment : ce service n'est donc pas en vente d'ici là. Les outils gratuits de l'agent fonctionnent normalement.", "الطلبات بالذكاء الاصطناعي غير متاحة حالياً، لذلك لا تُباع هذه الخدمة حتى تعود. وتعمل أدوات الوكيل المجانية كالمعتاد."),
-  pausedPack: L("AI applications aren't available right now. Your days in the agent start only when you first open it, so you don't lose any while you wait.", "Les candidatures IA ne sont pas disponibles pour le moment. Vos jours ne commencent qu'à votre première ouverture de l'agent : vous n'en perdez aucun en attendant.", "الطلبات بالذكاء الاصطناعي غير متاحة حالياً. ولا تبدأ أيامك إلا حين تفتح الوكيل أول مرة، فلا تفقد شيئاً أثناء الانتظار."),
   agent: L("{a} over {d}, counted from the day you first open the agent.", "{a} sur {d}, à compter du jour où vous ouvrez l'agent.", "{a} خلال {d}، تُحسب من يوم فتحك للوكيل أول مرة."),
 };
-
-/** Whether AI applications are switched on here, asked only when someone is about to buy them. */
-function useAgentOpen(ask: boolean): "unknown" | "checking" | "ok" | "down" {
-  const [state, setState] = useState<"unknown" | "ok" | "down">("unknown");
-  useEffect(() => {
-    if (!ask || state !== "unknown") return;
-    let gone = false;
-    fetch("/api/agent/status/")
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (!gone) setState(d?.ai ? "ok" : "down"); })
-      .catch(() => { if (!gone) setState("down"); });
-    return () => { gone = true; };
-  }, [ask, state]);
-  return ask && state === "unknown" ? "checking" : state;
-}
 
 export default function Checkout({ what, onClose }: { what: Purchase | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -92,9 +78,9 @@ function Sheet({ what, close }: { what: Purchase; close: () => void }) {
   const aed = tier ? packagePrice(tier) : quote.total;
   const better = tier ? null : betterPackage(items, quote.total);
   const plan = tier ? PLANS[tier] : items.includes("pro-30") ? SERVICE_PLANS["pro-30"] : null;
-  const hasPro = plan !== null;
-  const sending = useAgentOpen(hasPro);
-  const blocked = !tier && hasPro && sending !== "ok";
+  // AI applications are only sold on their own while they can be written. A package says so and starts with the documents.
+  const hasPro = plan !== null, ai = useAiState(hasPro);
+  const blocked = !tier && hasPro && ai !== "ok";
   const noBrief = !tier && items.length > 0 && items.every(i => NO_BRIEF.includes(i));
 
   // Coming back from PayPal with the Back button restores this page as it was left.
@@ -134,8 +120,9 @@ function Sheet({ what, close }: { what: Purchase; close: () => void }) {
           <button type="button" className="z-link" onClick={() => buy({ tier: better.key })}>{t(T.instead, { name: t(better.name) })}</button>
         </div>
       )}
-      {hasPro && sending === "checking" && !tier && <p className="ck-note" role="status">{t(T.checking)}</p>}
-      {hasPro && sending === "down" && <p className="ck-note" role="status">{t(tier ? T.pausedPack : T.paused)}</p>}
+      {blocked && ai === "asking" && <p className="ck-note" role="status">{t(T.checking)}</p>}
+      {blocked && ai !== "asking" && <p className="ck-note" role="status">{t(T.paused)}</p>}
+      {tier && (ai === "soon" || ai === "paused") && <p className="ck-note" role="status">{t(AI_NOTE.pack[ai])}</p>}
 
       <h3 className="ck-sub" id={`${uid}-how`}>{t(T.how)}</h3>
       <div className="ck-ways" role="group" aria-labelledby={`${uid}-how`}>

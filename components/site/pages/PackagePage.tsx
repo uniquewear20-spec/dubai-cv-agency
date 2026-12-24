@@ -7,6 +7,7 @@ import { faqs } from "@/lib/offer/faq";
 import { L } from "@/lib/offer/l10n";
 import { PLANS, VERSIONS, nApps, nDays, pace } from "@/lib/offer/plans";
 import { COMPARE, PACKAGES, packagePrice, type PackageDef } from "@/lib/packages";
+import AiNotice from "../AiNotice";
 import Inside, { type InsideId } from "../Inside";
 import SiteShell, { useSite } from "../SiteShell";
 import { Allowance, B, OneApplication, Stack } from "../Packages";
@@ -43,7 +44,7 @@ const T = {
 const LOOK: Record<PackageDef["key"], [InsideId, InsideId]> = { foundation: ["cv", "kit"], growth: ["coach", "list"], executive: ["reads", "kit"], apex: ["site", "list"] };
 
 function Body({ p }: { p: PackageDef }) {
-  const { t, buy, price } = useSite();
+  const { t, lang, buy, price } = useSite();
   const i = PACKAGES.indexOf(p), prev = PACKAGES[i - 1], next = PACKAGES[i + 1], plan = PLANS[p.key];
   const name = t(p.name);
   const rows = COMPARE.flatMap(g => g.rows.map(r => ({ r, v: r.cells[i] }))).filter(x => x.v !== false);
@@ -57,6 +58,7 @@ function Body({ p }: { p: PackageDef }) {
           [t(T.draft), t(T.draftV)], [t(T.changes), t(T.changesV)], [t(T.refund), t(T.refundV)],
         ]}>{buyBtn}</Spec>}>
         <p className="z-body pp-who">{t(p.who)}</p>
+        <AiNotice lang={lang} />
         <Link href="/pricing/" className="z-link">{t(T.back)}</Link>
       </PageHead>
 

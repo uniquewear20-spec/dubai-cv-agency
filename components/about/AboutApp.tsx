@@ -1,9 +1,7 @@
 "use client";
-// components/about/AboutApp.tsx — the About page: who Zenith is, the founder and what his background means for the
-// customer, the four disciplines, the markets, how an order runs and the commitments.
+// components/about/AboutApp.tsx — the About page: what Zenith is, the three habits it takes from hospitality, the four
+// disciplines, the markets, how an order runs and the commitments.
 // Chapters alternate between "night" (narrative) and "paper" (evidence, set like a document).
-// One orchestrated moment only: the founder's portrait emerging from the dark as the gold rule draws,
-// scroll-linked in CSS (shown as-is where unsupported or when reduced motion is set).
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -11,7 +9,7 @@ import SiteShell, { useSite } from "@/components/site/SiteShell";
 import ZenithStandard from "@/components/site/ZenithStandard";
 import { pick, waLink, type L10n } from "@/lib/site";
 import {
-  CHAPTERS, CLOSING, DISCIPLINES, FOUNDER, FOUNDER_NAME, HERO, MARKETS, PHILOSOPHY, UI, WORKING,
+  CHAPTERS, CLOSING, DISCIPLINES, HERO, HOSPITALITY, MARKETS, PHILOSOPHY, UI, WORKING,
 } from "./copy";
 
 const CHAPTER_IDS = CHAPTERS.map(c => c.id);
@@ -84,42 +82,13 @@ function About() {
             </div>
           </section>
 
-          {/* 3 — Founder: the one orchestrated moment */}
-          <section id="founder" className="ab-ch ab-dark ab-founder" aria-labelledby="founder-h">
-            <div className="z-wrap z-wrap-wide ab-founder-grid">
-              <figure className="ab-founder-photo">
-                <img
-                  src="/about/founder-1200.webp"
-                  srcSet="/about/founder-800.webp 800w, /about/founder-1200.webp 1200w"
-                  sizes="(min-width: 960px) 42vw, 92vw"
-                  width={1200}
-                  height={1347}
-                  alt={p(FOUNDER.alt)}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-              <div className="ab-founder-text">
-                <span className="ab-rule" aria-hidden="true" />
-                <h2 id="founder-h" className="ab-name">
-                  <span className="ab-role">{p(FOUNDER.role)}</span>
-                  {FOUNDER_NAME}
-                </h2>
-                <p className="ab-statement">{p(FOUNDER.statement)}</p>
-                {FOUNDER.story.map((s, i) => <p key={i} className="ab-body">{p(s)}</p>)}
-                <dl className="ab-means">{FOUNDER.means.map(([a, b]) => <div key={a.en}><dt>{p(a)}</dt><dd>{p(b)}</dd></div>)}</dl>
-                <blockquote className="ab-quote">
-                  <p>{p(FOUNDER.quote)}</p>
-                  <footer><cite>{FOUNDER_NAME}</cite></footer>
-                </blockquote>
-                <dl className="ab-facts">
-                  {FOUNDER.facts.map((f, i) => (
-                    <div key={i}>
-                      <dt>{p(f.value)}</dt>
-                      <dd>{p(f.label)}</dd>
-                    </div>
-                  ))}
-                </dl>
+          {/* 3 — What hospitality teaches */}
+          <section id="hospitality" className="ab-ch ab-dark" aria-labelledby="hospitality-h">
+            <div className="z-wrap z-wrap-wide ab-split">
+              <h2 id="hospitality-h" className="ab-statement">{p(HOSPITALITY.h2)}</h2>
+              <div>
+                <p className="ab-body-lg">{p(HOSPITALITY.intro)}</p>
+                <dl className="ab-means">{HOSPITALITY.means.map(([a, b]) => <div key={a.en}><dt>{p(a)}</dt><dd>{p(b)}</dd></div>)}</dl>
               </div>
             </div>
           </section>
@@ -247,45 +216,15 @@ html[data-theme="light"] .ab{--ab-paper:#ECE4D8}
 .ab-principles dd{margin:0;font-size:16px;line-height:1.65;color:var(--ab-ink2)}
 @media (max-width:560px){.ab-principles>div{grid-template-columns:1fr;gap:6px}}
 
-/* Founder */
-.ab-founder-grid{display:grid;gap:44px;align-items:start}
-@media (min-width:960px){.ab-founder-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(48px,6vw,104px)}}
-.ab-founder-photo{margin:0;max-width:560px;position:relative}
-@media (min-width:960px){.ab-founder-photo{position:sticky;top:140px}}
-.ab-founder-photo img{display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 40%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 40%,#000 58%,transparent 100%)}
-.ab-founder-text{position:relative;padding-inline-start:30px}
-.ab-rule{position:absolute;inset-inline-start:0;top:4px;bottom:4px;width:1px;background:var(--z-gold);transform-origin:top center;display:block}
-.ab-name{font-family:var(--font-serif),Georgia,serif;font-weight:400;font-size:clamp(24px,2.2vw,30px);line-height:1.25;color:var(--z-fg)}
-.ab-role{display:block;font-family:var(--font-sans),system-ui,sans-serif;font-size:14px;font-weight:500;letter-spacing:.01em;color:var(--z-gold-text);margin-bottom:8px}
-[dir="rtl"] .ab-role{font-family:var(--font-arabic),sans-serif}
-.ab-statement{font-family:var(--font-serif),Georgia,serif;font-weight:330;font-size:clamp(34px,3.9vw,58px);line-height:1.06;letter-spacing:-.022em;color:var(--z-fg);margin:30px 0 34px;max-width:15ch;text-wrap:balance}
+/* From hospitality */
+.ab-statement{font-family:var(--font-serif),Georgia,serif;font-weight:330;font-size:clamp(34px,3.9vw,58px);line-height:1.06;letter-spacing:-.022em;color:var(--z-fg);max-width:15ch;text-wrap:balance}
 [dir="rtl"] .ab-statement{font-family:var(--font-arabic-serif),serif;font-weight:600;letter-spacing:0;line-height:1.4;font-size:clamp(30px,3.2vw,46px)}
-.ab-body{font-size:17px;line-height:1.78;color:var(--z-fg-2);max-width:60ch}
-.ab-body+.ab-body{margin-top:18px}
-.ab-means{margin:36px 0 0;display:grid;gap:18px}
-.ab-means dt{font-size:17px;font-weight:600;color:var(--z-fg)}
-.ab-means dd{margin:4px 0 0;font-size:16.5px;line-height:1.6;color:var(--z-fg-2);max-width:60ch}
-.ab-quote{margin:40px 0 0;padding:26px 0 0;border-top:1px solid var(--z-rule)}
-.ab-quote p{font-family:var(--font-serif),Georgia,serif;font-size:clamp(20px,1.7vw,24px);line-height:1.45;color:var(--z-fg);max-width:38ch}
-[dir="rtl"] .ab-quote p{font-family:var(--font-arabic-serif),serif;line-height:1.7}
-.ab-quote footer{margin-top:12px}
-.ab-quote cite{font-style:normal;font-size:14px;color:var(--z-fg-3)}
-.ab-facts{margin:40px 0 0;border-top:1px solid var(--z-rule)}
-.ab-facts>div{display:grid;grid-template-columns:minmax(118px,max-content) 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--z-rule);align-items:baseline}
-.ab-facts dt{font-family:var(--font-serif),Georgia,serif;font-size:20px;color:var(--z-gold-text);font-variant-numeric:lining-nums}
-[dir="rtl"] .ab-facts dt{font-family:var(--font-arabic-serif),serif;font-size:18px}
-.ab-facts dd{margin:0;font-size:15px;line-height:1.55;color:var(--z-fg-2)}
-
-/* The one moment: scroll-linked, CSS only */
-@media (prefers-reduced-motion: no-preference){
-  @supports (animation-timeline: view()){
-    .ab-founder{view-timeline-name:--founder}
-    .ab-founder-photo img{animation:ab-emerge linear both;animation-timeline:--founder;animation-range:entry 0% entry 80%}
-    .ab-rule{animation:ab-draw linear both;animation-timeline:--founder;animation-range:entry 25% entry 100%}
-  }
-}
-@keyframes ab-emerge{from{opacity:0;transform:scale(1.045);filter:brightness(.55)}to{opacity:1;transform:none;filter:none}}
-@keyframes ab-draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ab-dark .ab-body-lg{color:var(--z-fg-2);max-width:56ch}
+.ab-means{margin:36px 0 0;border-top:1px solid var(--z-rule)}
+.ab-means>div{padding:20px 0;border-bottom:1px solid var(--z-rule)}
+.ab-means dt{font-family:var(--font-serif),Georgia,serif;font-size:22px;line-height:1.3;color:var(--z-fg)}
+[dir="rtl"] .ab-means dt{font-family:var(--font-arabic-serif),serif}
+.ab-means dd{margin:6px 0 0;font-size:16.5px;line-height:1.6;color:var(--z-fg-2);max-width:60ch}
 
 /* Disciplines: typographic, set like a specification sheet */
 .ab-disc{list-style:none;margin:52px 0 0;padding:0;display:grid;grid-template-columns:1fr;border-top:1px solid var(--ab-rule-ink)}
