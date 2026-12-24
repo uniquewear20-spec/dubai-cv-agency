@@ -35,7 +35,7 @@ export const BRIEF_QUESTIONS: BriefQuestion[] = [
   { id: "siteStyle", admin: "Portfolio website: example they like", kind: "text", tiers: ["apex"], items: ["branding"],
     q: L("A portfolio from our collection you like (optional)", "Un portfolio de notre collection qui vous plaît (facultatif)", "موقع تعريفي أعجبك من مجموعتنا (اختياري)") },
   { id: "siteAddress", admin: "Portfolio website: address", kind: "text", tiers: ["apex"], items: ["branding"],
-    q: L("The web address you own or would like (optional)", "L'adresse web que vous possédez ou souhaitez (facultatif)", "عنوان الموقع الذي تملكه أو تريده (اختياري)") },
+    q: L("The web address you own or would like (optional)", "L'adresse web que vous possédez ou souhaitez (facultatif)", "عنوان الموقع الذي تملكه أو تريده (اختياري)"), hint: L("A new domain name isn't part of the price. We tell you what it costs before anything is bought.", "Un nouveau nom de domaine n'est pas compris dans le prix. Nous vous indiquons son coût avant tout achat.", "اسم النطاق الجديد غير مشمول في السعر، ونخبرك بتكلفته قبل شراء أي شيء.") },
 ];
 
 /** Services that open the agent or arrive by email: nothing to tell us first. */

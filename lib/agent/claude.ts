@@ -10,10 +10,17 @@
 // AGENT_AI_MODELS: models to try in order (defaults below). Spending caps: AGENT_AI_DAILY_BUDGET_USD and
 // AGENT_AI_MONTHLY_BUDGET_USD (lib/agent/limits.ts).
 //
+// Claude Sonnet 5.6 always thinks before it answers, and what it thinks counts towards the length allowed. So every
+// call asks for low effort and leaves about twice the room the answer needs (Arabic takes the most).
+//
+// When the provider refuses for a reason only the owner can solve (a card to confirm, no credit, a wrong key), AI
+// writing is paused for ten minutes, customers are told that nothing was used, and the owner gets one email a day.
+//
 // What is sent: the CV text without contact details, name and links, the headline, target roles, languages and listed
 // skills, and the job listing. Zenith stores none of it.
 
-import { aiBudgetAllows, firstTime, recordAiCost, wasMarked } from "./limits";
+import { adminAddress, emailConfigured, sendMail } from "@/lib/email";
+import { aiBudgetAllows, firstTime, recordAiCost, takeDaily, unmark, wasMarked } from "./limits";
 import { quotedFrom, unsupportedFigures, unsupportedSkills } from "./text";
 import type { Draft, DraftWarning, TailorRequest } from "./types";
 
@@ -52,7 +59,9 @@ const CF_BASE = (!process.env.VERCEL && process.env.CF_API_BASE_TEST?.trim()) ||
 
 const LANGUAGE = { en: "English", fr: "French", ar: "Modern Standard Arabic" } as const;
 
-const MAX_TOKENS = 6000;
+/** Room for one written application, thinking included; for one reading of twelve listings. */
+const MAX_TOKENS = 12_000, LIGHT_TOKENS = 4000;
+const EFFORT = "low";
 const price = (name: string, fallback: number) => {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && v > 0 ? v : fallback;
@@ -67,9 +76,9 @@ export const costOf = (inputTokens: number, outputTokens: number, model = ""): n
 /** The most one call can cost: the prompt counted at one token per two characters (more than any
  *  script needs) and an answer of full length. */
 export const maxCallCost = (promptChars: number, light = false): number =>
-  light ? costOf(Math.ceil(promptChars / 2), 1500, "haiku-5") : costOf(Math.ceil(promptChars / 2), MAX_TOKENS);
+  light ? costOf(Math.ceil(promptChars / 2), LIGHT_TOKENS, "haiku-5") : costOf(Math.ceil(promptChars / 2), MAX_TOKENS);
 
-/** AI drafting is paused: today's or this month's spending cap would be passed. */
+/** AI writing is paused: today's or this month's spending cap would be passed, or the provider wants something from the owner. */
 export class AiBudgetError extends Error {
   constructor() { super("ai-budget"); this.name = "AiBudgetError"; }
 }
@@ -194,6 +203,7 @@ async function messages(via: "anthropic" | "gateway", ask: Ask, user: string, ti
   const models = !ask.light && workingModel ? [workingModel, ...all.filter(m => m !== workingModel)] : all;
   const until = Date.now() + timeoutMs;
   let last: AiError = new AiError("No AI model is available right now. Try again later.");
+  let owner: { status: number; type: string; message: string } | null = null;
 
   for (const model of models) {
     let res: Response;
@@ -204,7 +214,7 @@ async function messages(via: "anthropic" | "gateway", ask: Ask, user: string, ti
         body: JSON.stringify({
           model, max_tokens: ask.maxTokens, system: ask.system,
           messages: [{ role: "user", content: user }],
-          output_config: { format: { type: "json_schema", schema: ask.schema } },
+          output_config: { effort: EFFORT, format: { type: "json_schema", schema: ask.schema } },
           // Only providers that don't train on what they receive may answer.
           ...(via === "gateway" ? { providerOptions: { gateway: { disallowPromptTraining: true } } } : {}),
         }),
@@ -231,14 +241,17 @@ async function messages(via: "anthropic" | "gateway", ask: Ask, user: string, ti
       console.error(`[agent/ai] ${via} ${model}: HTTP ${res.status} ${data?.error?.type ?? ""} ${(data?.error?.message ?? "").slice(0, 160)}`);
       if (res.status === 429 || res.status >= 500) { last = new AiError("The AI service is busy. Try again in a minute.", true); if (via === "gateway") continue; throw last; }
       last = new AiError("The AI service refused the request.");
+      if (res.status === 401 || res.status === 402 || res.status === 403) owner = { status: res.status, type: data?.error?.type ?? "", message: (data?.error?.message ?? "").slice(0, 300) };
       if (via === "gateway" && (res.status === 402 || res.status === 403 || res.status === 404)) continue; // not in this account's reach: the next model
-      throw last;
+      break;
     }
     if (data?.stop_reason === "refusal") throw new AiError("The AI declined to write this draft.");
     if (data?.stop_reason === "max_tokens") throw new AiError("The draft came back incomplete. Try again.", true);
     if (!ask.light) workingModel = model;
-    return { text: data?.content?.find(b => b.type === "text")?.text ?? "", model };
+    // The answer comes after what the model thought, which arrives as blocks of another type.
+    return { text: data?.content?.filter(b => b.type === "text").map(b => b.text ?? "").join("") ?? "", model };
   }
+  if (owner) { await blockAi(via, owner.status, owner.type, owner.message); throw new AiBudgetError(); }
   throw last;
 }
 
@@ -308,10 +321,46 @@ async function workersAi(ask: Ask, user: string, timeoutMs: number): Promise<{ t
   throw last;
 }
 
+/** What the owner has to solve, in words: the provider answered 401, 402 or 403 for every model. */
+const BLOCKED = "ai-blocked";
+export const aiBlocked = (): Promise<boolean> => wasMarked(BLOCKED).catch(() => false);
+async function blockAi(via: string, status: number, type: string, message: string): Promise<void> {
+  await firstTime(BLOCKED, 600).catch(() => true);
+  const to = adminAddress();
+  if (!to || !emailConfigured() || !(await firstTime(`ai-blocked-mail:${new Date().toISOString().slice(0, 10)}`, 86_400).catch(() => false))) return;
+  await sendMail({
+    to, subject: "The AI job agent can't write right now",
+    text: `The AI provider (${via}) refuses the site's requests, so customers can't have applications written. Nothing was taken from their packages.\n\nIts answer: ${status} ${type} ${message}\n\nThe usual reasons: no credit left, a card to confirm, or a key that no longer works. The site tries again every ten minutes.\n\nTo check it yourself: https://zenithdubaicv.com/api/agent/status/?check=ai`,
+  }).catch(err => console.error("[agent/ai] could not tell the owner:", err instanceof Error ? err.message : err));
+}
+
 const askAi = (ask: Ask, user: string, timeoutMs: number, identity?: string): Promise<{ text: string; model: string }> => {
   const via = aiProvider();
   return via === "workers-ai" ? workersAi(ask, user, timeoutMs) : messages(via === "gateway" ? "gateway" : "anthropic", ask, user, timeoutMs, identity);
 };
+
+export interface AiCheck { ok: boolean; provider: AiProvider | null; model?: string; ms?: number; /** "owner": a card, credit or a key is missing. */ problem?: "off" | "owner" | "failed" | "limit"; checkedAt: string }
+let lastCheck: { at: number; result: AiCheck } | null = null;
+/** Asks the writing model for one word, to know whether it answers. A fifth of a cent; remembered for five minutes. */
+export async function checkAi(identity?: string): Promise<AiCheck> {
+  if (lastCheck && Date.now() - lastCheck.at < 5 * 60_000) return lastCheck.result;
+  const provider = aiProvider(), started = Date.now(), base = { provider, checkedAt: new Date().toISOString() };
+  if (!provider) return { ok: false, problem: "off", ...base };
+  if (!(await takeDaily("ai-check", 24).catch(() => false))) return { ok: false, problem: "limit", ...base };
+  let result: AiCheck;
+  try {
+    const out = await askAi({
+      system: "You check that a connection works.", words: '\n\nAnswer with one JSON object only: {"ok":true}', maxTokens: 1000,
+      schema: { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"], additionalProperties: false },
+    }, "Set ok to true.", 40_000, identity);
+    await unmark(BLOCKED);
+    result = { ok: true, model: out.model, ms: Date.now() - started, ...base };
+  } catch (err) {
+    result = { ok: false, problem: await aiBlocked() ? "owner" : err instanceof AiBudgetError ? "limit" : "failed", ms: Date.now() - started, ...base };
+  }
+  lastCheck = { at: Date.now(), result };
+  return result;
+}
 
 // ── Which of these jobs to apply to first ────────────────────────────────────
 
@@ -346,7 +395,7 @@ export async function shortlist(
     ...jobs.map((j, i) => `<job n="${i + 1}">\n${cap(j.title, 160)}\n${cap(j.company, 120)}, ${cap(j.location, 120)}\n${cap(j.description, 2400)}\n</job>`),
   ].join("\n");
   const raw = await askAi({
-    system: SHORTLIST, schema: SHORTLIST_SCHEMA, maxTokens: 1500, light: true,
+    system: SHORTLIST, schema: SHORTLIST_SCHEMA, maxTokens: LIGHT_TOKENS, light: true,
     words: "\n\nAnswer with one JSON object only: {\"jobs\":[{\"n\":1,\"verdict\":\"strong|possible|weak\",\"reason\":\"...\"}]}. No other text.",
   }, user, 60_000, identity);
   let parsed: { jobs?: { n?: unknown; verdict?: unknown; reason?: unknown }[] };

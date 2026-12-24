@@ -7,10 +7,10 @@
 
 import type { NextRequest } from "next/server";
 import { AccessError, verifyCached } from "@/lib/agent/access";
-import { accountsReady, takeKit, undoKit } from "@/lib/agent/account";
-import { AiBudgetError, AiError, aiConfigured, draftWithRetry, maxCallCost } from "@/lib/agent/claude";
+import { accountsReady, noteAiDown, openAccount, takeKit, undoKit } from "@/lib/agent/account";
+import { AiBudgetError, AiError, aiBlocked, aiConfigured, draftWithRetry, maxCallCost } from "@/lib/agent/claude";
 import { pseudonymise } from "@/lib/agent/privacy";
-import { aiBudgetAllows, allow, clientIp, giveBackSiteDraft, takeSiteDraft } from "@/lib/agent/limits";
+import { aiBudgetAllows, allow, clientIp, giveBackSiteDraft, noteWriter, takeSiteDraft } from "@/lib/agent/limits";
 import { fail, ok, readJson, strings, text } from "@/lib/agent/http";
 import { redactContacts } from "@/lib/agent/text";
 import type { TailorRequest } from "@/lib/agent/types";
@@ -52,9 +52,13 @@ export async function POST(req: NextRequest) {
   }
 
   // The dollar caps, then today's site-wide ceiling, before the customer's own allowance is touched.
+  // When the AI is paused on our side, today is added to the customer's access and nothing is taken.
+  const paused = async () => { await noteAiDown(); return fail("ai-budget", undefined, { account: await openAccount(v).catch(() => undefined) }); };
+  if (await aiBlocked()) return paused();
+  await noteWriter(v.key);
   const budgetOk = await aiBudgetAllows(maxCallCost(40_000)).catch(() => null);
   if (budgetOk === null) return fail("unavailable");
-  if (!budgetOk) return fail("ai-budget");
+  if (!budgetOk) return paused();
 
   const siteOk = await takeSiteDraft().catch(() => null);
   if (siteOk === null) return fail("unavailable");
@@ -74,7 +78,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     await undoKit(v, jobId, credit.charged);
     await giveBackSiteDraft();
-    if (err instanceof AiBudgetError) return fail("ai-budget");
+    if (err instanceof AiBudgetError) return paused();
     const message = err instanceof AiError ? err.message : "The draft could not be written. Try again.";
     if (!(err instanceof AiError)) console.error("[agent/tailor] failed:", err instanceof Error ? err.message : err);
     return fail(message, 502);

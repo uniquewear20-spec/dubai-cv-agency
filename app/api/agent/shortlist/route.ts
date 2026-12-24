@@ -5,9 +5,9 @@
 import type { NextRequest } from "next/server";
 import { AccessError, verifyCached } from "@/lib/agent/access";
 import { accountsReady, openAccount } from "@/lib/agent/account";
-import { AiBudgetError, AiError, aiConfigured, shortlist } from "@/lib/agent/claude";
+import { AiBudgetError, AiError, aiBlocked, aiConfigured, shortlist } from "@/lib/agent/claude";
 import { pseudonymise } from "@/lib/agent/privacy";
-import { allow, clientIp, takeDaily } from "@/lib/agent/limits";
+import { allow, clientIp, giveBackDaily, takeDaily } from "@/lib/agent/limits";
 import { fail, ok, readJson, text } from "@/lib/agent/http";
 import { redactContacts } from "@/lib/agent/text";
 
@@ -27,15 +27,19 @@ export async function POST(req: NextRequest) {
   })).filter(j => j.id && j.title);
   if (!kind || !proof || cvText.length < 200 || !jobs.length) return fail("invalid");
 
+  let taken = "";
   try {
     const p = await verifyCached({ kind, proof });
     if (!p.grant.applications) return fail("not-eligible");
     if (!(await openAccount(p)).active) return fail("ended");
+    if (await aiBlocked()) return fail("ai-budget");
     if (!(await takeDaily(`shortlist:${p.key}`, PER_DAY))) return fail("daily-readings", 429);
+    taken = `shortlist:${p.key}`;
     const cv = pseudonymise(redactContacts(cvText), name).text;
     const out = await shortlist(cv, lang, jobs, req.headers.get("x-vercel-oidc-token") ?? undefined);
     return ok({ verdicts: out.map(v => ({ id: jobs[v.n - 1].id, verdict: v.verdict, reason: v.reason })) });
   } catch (err) {
+    if (taken) await giveBackDaily(taken); // a reading that came to nothing doesn't count
     if (err instanceof AccessError) return fail(err.code);
     if (err instanceof AiBudgetError) return fail("ai-budget");
     if (err instanceof AiError) return fail(err.message, 502);

@@ -47,9 +47,14 @@ const kits = (p: Purchase) => `zkits:${p.key}`;
 const today = () => `day:${new Date().toISOString().slice(0, 10)}`;
 const jobKey = (id: string) => createHash("sha256").update(id).digest("hex").slice(0, 24);
 
-function view(p: Purchase, a: Record<string, string>): AccountView {
+/** Days on which the AI could not write because of us (a cap, the provider's refusal). Each one is added to every account open on it. */
+const DOWN = "zagent:ai-down";
+export const noteAiDown = (): Promise<unknown> => run([["HSETNX", DOWN, new Date().toISOString().slice(0, 10), "1"], ["EXPIRE", DOWN, KEEP]]).catch(() => undefined);
+
+function view(p: Purchase, a: Record<string, string>, down: string[] = []): AccountView {
   const start = Date.parse(a.start ?? "") || p.paidAt;
-  const end = start + p.grant.days * DAY;
+  let end = start + p.grant.days * DAY;
+  for (const d of [...down].sort()) if (Date.parse(d) + DAY > start && Date.parse(d) < end) end += DAY;
   const used = Math.min(Math.max(Number(a.used ?? 0), 0), p.grant.applications);
   return {
     applications: { total: p.grant.applications, used, left: p.grant.applications - used },
@@ -68,8 +73,9 @@ export async function openAccount(p: Purchase): Promise<AccountView> {
     ["HSETNX", acct(p), "start", new Date(sharedLimits() ? Date.now() : p.paidAt).toISOString()],
     ["EXPIRE", acct(p), KEEP],
     ["HGETALL", acct(p)],
+    ["HGETALL", DOWN],
   ]);
-  return view(p, toMap(out[2]));
+  return view(p, toMap(out[2]), Object.keys(toMap(out[3])));
 }
 
 export type TakeResult = { ok: true; charged: boolean; version: number; account: AccountView } | { ok: false; why: "ended" | "used-up" | "daily"; account: AccountView };
@@ -105,9 +111,9 @@ export async function returnKit(p: Purchase, jobId: string): Promise<{ ok: boole
   const [k, a] = (await run([["HGETALL", kits(p)], ["HGETALL", acct(p)]])).map(toMap);
   const written = Number(k[job] ?? 0), returned = Number(a.returned ?? 0);
   const most = Math.max(1, Math.ceil(p.grant.applications * RETURN_SHARE));
-  if (written < 1 || returned >= most) return { ok: false, account: view(p, a) };
+  if (written < 1 || returned >= most) return { ok: false, account: await openAccount(p) };
   const [first] = (await run([["HSETNX", kits(p), `back:${job}`, "1"]])).map(Number);
-  if (first !== 1) return { ok: false, account: view(p, a) };
+  if (first !== 1) return { ok: false, account: await openAccount(p) };
   await run([["HINCRBY", acct(p), "used", -Math.ceil(written / VERSIONS)], ["HINCRBY", acct(p), "returned", 1], ["HDEL", kits(p), job]]);
   return { ok: true, account: await openAccount(p) };
 }

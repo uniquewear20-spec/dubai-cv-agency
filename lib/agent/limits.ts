@@ -70,14 +70,29 @@ export const sendsToday = async (key: string): Promise<Usage> => sendsUsage(awai
 
 // ── Site-wide AI ceiling ─────────────────────────────────────────────────────
 //   AGENT_AI_DRAFTS_SITE_PER_DAY   AI drafts per UTC day for the whole site, all customers together
-//                                  (default 150; 0 switches AI drafting off). A hard ceiling on AI
-//                                  spending, on top of each order's own allowance.
+//                                  (0 switches AI drafting off). Left out: 150, and 20 more for every
+//                                  customer who writes that day, so that nobody's ten applications a day
+//                                  are stopped by somebody else's.
+
+/** Customers who had something written today and this month. */
+const writersKey = (span: "day" | "month") => `zagent:ai-writers:${span}:${new Date().toISOString().slice(0, span === "day" ? 10 : 7)}`;
+export async function noteWriter(key: string): Promise<void> {
+  await Promise.all((["day", "month"] as const).map(async span => {
+    const ttl = span === "day" ? 2 * 86400 : 40 * 86400;
+    if (await firstTime(`${writersKey(span)}:${key}`, ttl)) await incr(writersKey(span), 1, ttl);
+  })).catch(() => undefined);
+}
+async function writers(): Promise<{ day: number; month: number }> {
+  const [day, month] = await Promise.all([incr(writersKey("day"), 0, 2 * 86400), incr(writersKey("month"), 0, 40 * 86400)]);
+  return { day, month };
+}
 
 const siteKey = () => `zagent:site-drafts:${new Date().toISOString().slice(0, 10)}`;
 
 /** Takes one AI draft from today's site-wide ceiling. False when the ceiling is reached. */
 export async function takeSiteDraft(): Promise<boolean> {
-  const cap = num("AGENT_AI_DRAFTS_SITE_PER_DAY", 150);
+  const fixed = process.env.AGENT_AI_DRAFTS_SITE_PER_DAY?.trim();
+  const cap = fixed ? num("AGENT_AI_DRAFTS_SITE_PER_DAY", 150) : 150 + 2 * PER_DAY * (await writers()).day;
   const used = await incr(siteKey(), 1, 2 * 86400);
   if (used > cap) {
     await incr(siteKey(), -1, 2 * 86400);
@@ -91,8 +106,11 @@ export async function giveBackSiteDraft(): Promise<void> {
 }
 
 // ── AI spending caps, in US dollars ─────────────────────────────────────────
-//   AGENT_AI_DAILY_BUDGET_USD     most the site may spend on AI per UTC day        (default 2; 0 = AI paused)
-//   AGENT_AI_MONTHLY_BUDGET_USD   most it may spend per calendar month (UTC)       (default 20; 0 = AI paused)
+//   AGENT_AI_DAILY_BUDGET_USD     most the site may spend on AI per UTC day        (0 = AI paused)
+//   AGENT_AI_MONTHLY_BUDGET_USD   most it may spend per calendar month (UTC)       (0 = AI paused)
+// Left out, the caps grow with the customers who are writing: US$2 a day and US$1.50 more for each of them, US$20 a
+// month and US$10 more for each. One customer's work is far below that, so a promise that was paid for is never
+// stopped by the site's own cap, while a fault still is.
 // Spending is counted from the token counts Anthropic returns with every answer, at the prices set
 // in lib/agent/claude.ts, in millionths of a dollar. A call is refused before it is made when the
 // most it could cost would take today's or this month's total past its cap. With Redis these totals
@@ -110,8 +128,11 @@ export interface AiSpend { dayUsd: number; monthUsd: number; dayCapUsd: number; 
 
 /** What AI drafting has cost today and this month, and the caps. */
 export async function aiSpend(): Promise<AiSpend> {
-  const [day, month] = await Promise.all([incr(dayCostKey(), 0, 2 * 86400), incr(monthCostKey(), 0, 40 * 86400)]);
-  return { dayUsd: day / 1e6, monthUsd: month / 1e6, dayCapUsd: dollars("AGENT_AI_DAILY_BUDGET_USD", 2), monthCapUsd: dollars("AGENT_AI_MONTHLY_BUDGET_USD", 20) };
+  const [day, month, w] = await Promise.all([incr(dayCostKey(), 0, 2 * 86400), incr(monthCostKey(), 0, 40 * 86400), writers()]);
+  return {
+    dayUsd: day / 1e6, monthUsd: month / 1e6,
+    dayCapUsd: dollars("AGENT_AI_DAILY_BUDGET_USD", 2 + 1.5 * w.day), monthCapUsd: dollars("AGENT_AI_MONTHLY_BUDGET_USD", 20 + 10 * w.month),
+  };
 }
 
 /** Whether a call that could cost up to `maxUsd` still fits under both caps. */
@@ -171,6 +192,12 @@ export async function firstTime(key: string, ttl: number): Promise<boolean> {
   return true;
 }
 
+/** Forgets a mark set by firstTime. */
+export async function unmark(key: string): Promise<void> {
+  seen.delete(key);
+  if (redisConfig()) await redis([["DEL", `zonce:${key}`]]).catch(() => undefined);
+}
+
 /** Whether `key` was marked by firstTime (without marking it). */
 export async function wasMarked(key: string): Promise<boolean> {
   if (redisConfig()) {
@@ -195,4 +222,5 @@ export async function takeDaily(name: string, max: number): Promise<boolean> {
   if (used > max) { await incr(k, -1, 2 * 86400); return false; }
   return true;
 }
-
+/** Puts back a call that came to nothing. */
+export const giveBackDaily = (name: string): Promise<unknown> => incr(`zagent:calls:${name}:${new Date().toISOString().slice(0, 10)}`, -1, 2 * 86400).catch(() => undefined);
