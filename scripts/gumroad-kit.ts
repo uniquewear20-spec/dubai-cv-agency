@@ -9,7 +9,7 @@ import { PACKAGES, packagePrice, type PackageDef } from "../lib/packages";
 const OUT = process.argv[2] ?? "gumroad-kit";
 const share = `one in ${["", "", "two", "three", "four", "five"][Math.round(1 / RETURN_SHARE)] ?? Math.round(1 / RETURN_SHARE)}`;
 const li = (x: string[]) => `<ul>${x.map(i => `<li>${i}</li>`).join("")}</ul>`;
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const lower = (s: string) => (/^(LinkedIn|AI|CV|ATS)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 /** What the product page says. */
 function page(p: PackageDef): string {

@@ -203,7 +203,7 @@ html[data-theme="light"] .rv-paper{background:#ECE4D8}
 .rv-choice{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.55;color:var(--ink2);cursor:pointer}
 .rv-choice input{width:20px;height:20px;margin-top:2px;accent-color:#7D5F22;flex:none}
 .rv-consent span{max-width:64ch}
-.rv-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rv-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 .rv-privacy{font-size:14px;line-height:1.6;color:var(--ink3)}
 .rv-privacy a,.rv-done a{color:#7D5F22;text-decoration:underline;text-underline-offset:3px}
 .rv-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
