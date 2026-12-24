@@ -921,3 +921,8 @@
 
 /* Native boxes, lists and sliders match the light page; the rest of Zenith is dark. */
 .ve { color-scheme: light; }
+
+/* On a phone the name and the small buttons stand on the brightest part of the sky. */
+@media (max-width: 760px) {
+  .ve-fh-shade { background: linear-gradient(180deg, rgb(30 26 20 / 0.58), rgb(30 26 20 / 0.5) 100px, rgb(30 26 20 / 0.32) 230px, rgb(30 26 20 / 0) 340px, rgb(30 26 20 / 0) 58%, rgb(30 26 20 / 0.5)); }
+}

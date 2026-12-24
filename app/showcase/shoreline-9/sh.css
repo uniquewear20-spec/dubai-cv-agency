@@ -1120,3 +1120,16 @@ html.sh-locked body {
     background: linear-gradient(rgb(9 40 45 / 0.35), rgb(9 40 45 / 0.2) 14%, rgb(9 40 45 / 0.66) 34%, rgb(9 40 45 / 0.74) 66%, rgb(9 40 45 / 0.9));
   }
 }
+
+/* The caption of the view stands on pale stone. */
+.sh-view-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(9 40 45 / 0.8), rgb(9 40 45 / 0.6) 120px, rgb(9 40 45 / 0) 330px);
+}
+.sh-view h2 { z-index: 1; }
+@media (max-width: 760px) {
+  .sh-view h2 { padding-bottom: 72px; }
+}

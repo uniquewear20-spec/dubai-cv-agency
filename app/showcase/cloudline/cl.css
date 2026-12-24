@@ -1167,3 +1167,8 @@
   .cl-table td:nth-child(6)::before { content: "Price"; }
   .cl-table td:nth-child(7)::before { content: "Status"; }
 }
+
+/* On a phone the name in the bar stands on open sky. */
+@media (max-width: 760px) {
+  .cl-bar:not(.is-solid) { background: linear-gradient(rgb(20 22 24 / 0.62), rgb(20 22 24 / 0.52) 40%, rgb(20 22 24 / 0)); }
+}

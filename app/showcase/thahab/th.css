@@ -1087,3 +1087,8 @@ html.th-locked body {
 /* Until the picture arrives on a slow connection, a colour close to it keeps the words on it readable. */
 .th-hero,
 .th-arrive { background-color: #6a4526; }
+
+/* On a phone the words stand on the pale tents and the sand. */
+@media (max-width: 760px) {
+  .th-hero::after { background: linear-gradient(to top, rgb(42 28 16 / 0.84), rgb(42 28 16 / 0.62) 240px, rgb(42 28 16 / 0.36) 410px, rgb(42 28 16 / 0) 570px); }
+}

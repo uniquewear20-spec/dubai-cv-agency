@@ -1293,3 +1293,12 @@
       linear-gradient(rgb(15 53 80 / 0) 60%, rgb(15 53 80 / 0.6));
   }
 }
+
+/* On a phone the words cross the whole sky and the lamps. */
+@media (max-width: 760px) {
+  .tt-hero-img::after {
+    background:
+      linear-gradient(rgb(15 53 80 / 0.6), rgb(15 53 80 / 0.62) 300px, rgb(15 53 80 / 0.58) 400px, rgb(15 53 80 / 0) 520px),
+      linear-gradient(to top, rgb(15 53 80 / 0.55), rgb(15 53 80 / 0.1) 210px, rgb(15 53 80 / 0.1));
+  }
+}
