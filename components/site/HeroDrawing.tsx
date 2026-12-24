@@ -195,6 +195,8 @@ html[data-theme="light"] .hx{--hx-line:rgba(26,20,16,.07);--hx-line-2:rgba(26,20
 .hx-l2{text-wrap:balance}
 .hx-l1:lang(fr){font-size:clamp(26px,8.6vw,34px)}
 @media (min-width:640px){.hx-l1:lang(fr){font-size:clamp(34px,4.6vw,76px)}}
+/* On one line, "engineer" hangs its g below the baseline: the measuring line sits under it. */
+@media (min-width:640px){.hx-l2:lang(en){padding-bottom:.8em}.hx-l2:lang(en) .hx-dim{bottom:calc(-1 * clamp(18px,2.1vw,38px))}}
 @media (min-width:1100px){.hx-l2:lang(fr){font-size:clamp(50px,calc(22vw - 170px),min(8vw,140px))}}
 [dir="rtl"] .hx-title{font-family:var(--font-arabic-serif),var(--font-arabic),serif;font-weight:600}
 [dir="rtl"] .hx-l1{font-size:clamp(26px,3.4vw,52px);line-height:1.35;letter-spacing:0}

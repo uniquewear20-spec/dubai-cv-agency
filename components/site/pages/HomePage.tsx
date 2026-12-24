@@ -261,7 +261,7 @@ const CSS = `
 .wy-l{list-style:none;margin:clamp(28px,3.6vw,46px) 0 0;padding:0;display:flex;gap:14px;height:clamp(500px,46vw,620px)}
 .wy-i{flex:1 1 0;min-width:0;border-radius:18px;overflow:hidden;background:var(--z-surface-2);transition:flex-grow .7s cubic-bezier(.22,1,.36,1)}
 .wy-i>a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;color:#f5f1ea;text-decoration:none;isolation:isolate}
-.wy-i>a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,9,7,.96) 22%,rgba(10,9,7,.72) 50%,rgba(10,9,7,.12) 82%)}
+.wy-i>a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,9,7,.97) 34%,rgba(10,9,7,.86) 53%,rgba(10,9,7,.08) 82%)}
 .wy-text{display:grid;gap:6px;padding:26px 26px 24px;min-width:min(100%,280px)}
 .wy-name{font-size:clamp(26px,2.5vw,36px);line-height:1.12;font-weight:500;letter-spacing:-.012em;text-wrap:balance}
 [dir="rtl"] .wy-name{font-weight:700;line-height:1.4;font-size:clamp(23px,2.1vw,30px);letter-spacing:0}
@@ -286,7 +286,7 @@ const CSS = `
   .wy-i:hover .wy-cvs>div:nth-child(2){transform:rotate(4deg) translateX(18px)}
   .wy-i:hover .wy-pf img:nth-child(odd){transform:translateY(-14px)}
 }
-@media (max-width:899px){.wy-l{flex-direction:column;height:auto}.wy-i{flex:none}.wy-i>a{min-height:430px}}
+@media (max-width:899px){.wy-l{flex-direction:column;height:auto}.wy-i{flex:none}.wy-i>a{min-height:460px}.wy-i>a::after{background:linear-gradient(to top,rgba(10,9,7,.98) 46%,rgba(10,9,7,.88) 57%,rgba(10,9,7,.06) 82%)}}
 
 .cx{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.8vw,26px)}
 .cx a{display:grid;gap:12px;color:var(--z-fg);text-decoration:none}
